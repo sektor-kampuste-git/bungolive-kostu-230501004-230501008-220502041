@@ -330,9 +330,9 @@ Bu README taslağı, proje kapsamı, mimari ve değerlendirme önerileri **OpenA
 
 | Üye | Birincil sorumluluk | Kod katkısı |
 |---|---|---|
-| Üye 1 — doldurulacak | Misafir deneyimi ve ürün | Keşif, filtre, karşılaştırma ve talep arayüzü |
-| Üye 2 — doldurulacak | AI, veri ve değerlendirme | Tercih çıkarımı, RAG, şemalar ve eval koşucusu |
-| Üye 3 — doldurulacak | Platform, güvenlik ve yayın | Veritabanı, roller, işletmeci paneli, CI ve maliyet |
+| Üye 1 — Beyza Bayrak | Misafir deneyimi ve ürün | Keşif, filtre, karşılaştırma ve talep arayüzü |
+| Üye 2 — Gürel Bilgin | AI, veri ve değerlendirme | Tercih çıkarımı, RAG, şemalar ve eval koşucusu |
+| Üye 3 — Sudenaz Gündoğdu | Platform, güvenlik ve yayın | Veritabanı, roller, işletmeci paneli, CI ve maliyet |
 
 Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dokümantasyon, güvenlik ve sunum ortak sorumluluktur. Anlamlı commit geçmişi ile `TESLIM.md` katkı tablosu uyumlu tutulacaktır.
 
