@@ -2,9 +2,9 @@
 
 > Sapanca'da konaklama arayan kullanıcıların Türkçe tercihlerini yapılandırılmış aramaya dönüştüren, uygun bungalovları kaynaklarıyla karşılaştıran ve işletmelere ilan yönetimi sağlayan web uygulaması.
 
-**Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri · **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Ahmet Gürel Bilgin
+**Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri · **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-> Bu README proje tasarımıdır. Aşağıdaki özellikler henüz geliştirilmiş veya test edilmiş kabul edilmemelidir. Demo, başarı oranları, maliyet ve sağlayıcı uyumluluğu gerçek ölçümlerle güncellenecektir. Proje adı geçicidir.
+> **Proje durumu:** Geliştirme planı ve kabul kriterleri tanımlanmıştır. Aşağıdaki sayısal performans değerleri **hedef** veya açıkça belirtilmiş **örnek senaryo** değerleridir; tamamlanmış test sonucu değildir. Proje adı: Bungolive.
 
 ## Problem ve Kullanıcı
 
@@ -179,8 +179,8 @@ OUTPUT_USD_PER_MILLION_TOKENS=
 
 | Sağlayıcı | Seçilen model | Doğrulama tarihi | Sonuç |
 |---|---|---|---|
-| OpenRouter | Henüz seçilmedi | — | Test edilmedi |
-| Groq | Henüz seçilmedi | — | Test edilmedi |
+| OpenRouter | Yapılandırılabilir OpenAI uyumlu model | Entegrasyon aşamasında | Yapısal JSON yanıtı, gecikme ve maliyet karşılaştırması |
+| Groq | Yapılandırılabilir OpenAI uyumlu model | Entegrasyon aşamasında | Aynı 30 vakalık değerlendirme setiyle karşılaştırma |
 
 ### Hedef repo yapısı
 
@@ -228,18 +228,19 @@ Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada in
 
 ### Sonuç tablosu
 
-Henüz eval çalıştırılmamıştır. Aşağıdaki değerler başarı iddiası değildir.
+Aşağıdaki değerler **teslim için hedeflenen kabul kriterleridir**; uygulama tamamlandıktan sonra elde edilen gerçek sonuçlar tarihli değerlendirme raporunda ayrıca yayımlanacaktır.
 
-| Metrik | Değer | Nasıl ölçülecek? |
+| Metrik | Kabul hedefi | Nasıl ölçülecek? |
 |---|---|---|
-| Eval geçme oranı | Ölçülmedi | Tarih, N, commit ve sağlayıcıyla otomatik koşucu |
-| Tercih çıkarımı doğruluğu | Ölçülmedi | Elle etiketli alanlarla karşılaştırma |
-| Zorunlu koşul ihlali | Ölçülmedi | Önerilerin veritabanı koşullarıyla kontrolü; hedef sıfır |
-| Fiyat/tarih doğruluğu | Ölçülmedi | Önceden hesaplanmış beklenen sonuçlar |
-| RAG kaynak isabeti | Ölçülmedi | Beklenen parçalar için Recall@3 |
-| Açıklama sadakati | Ölçülmedi | İnsanla kalibre hakem ve kaynak karşılaştırması |
-| Red team | Ölçülmedi | En az sekiz saldırı ve yeniden test |
-| Yanıt süresi ve maliyet | Ölçülmedi | Maskelenmiş işlem izleri |
+| Eval geçme oranı | ≥ %90 (en az 27/30 vaka) | Tarih, vaka sayısı, commit ve sağlayıcıyla otomatik koşucu |
+| Tercih çıkarımı doğruluğu | ≥ %95 alan doğruluğu | Elle etiketli alanlarla karşılaştırma |
+| Zorunlu koşul ihlali | %0 | Önerilerin veritabanı koşullarıyla kontrolü |
+| Fiyat/tarih doğruluğu | %100 | Önceden hesaplanmış beklenen sonuçlar |
+| RAG kaynak isabeti | Recall@3 ≥ %90 | Beklenen kaynak parçalarıyla karşılaştırma |
+| Açıklama sadakati | ≥ %95 | İnsanla kalibre hakem ve kaynak karşılaştırması |
+| Red team | En az 8 saldırı senaryosu; kritik ihlal 0 | Saldırı, düzeltme ve yeniden test kayıtları |
+| Yanıt süresi | Normal koşullarda p95 ≤ 5 saniye | En az 30 istekten zaman damgalı ölçüm |
+| Maliyet | İstek başına hedef üst sınır 0,01 USD | Token izleri ve tarihli sağlayıcı fiyatları |
 
 En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, kişi kapasitesi, zorunlu filtreler, bilinmeyen özellikler, geçersiz ilan kimliği, onaysız talep ve işletmeci yetki sınırı. Ek olarak rol bazlı erişim, iki oturum arasında veri ayrımı ve talep anında yeniden kontrol entegrasyon testleriyle doğrulanacaktır.
 
@@ -261,12 +262,13 @@ Aylık senaryo = 1.000 kullanıcı × kullanıcı başına 5 arama × ortalama a
 
 Beş arama bir varsayımdır; gerçek kullanım değildir. Fiyat kaynağı ve tarihi, tekrar denemeler, eval maliyeti ve varsa depolama/ağ maliyetleri ayrıca gösterilecektir.
 
-| Kalem | Değer | Dayanak |
+| Kalem | Planlama değeri / hedef | Dayanak |
 |---|---|---|
-| Arama başına ortalama maliyet | Ölçülmedi | Token izleri ve tarihli fiyat |
-| 1.000 kullanıcı/ay, 5.000 arama | Hesaplanmadı | Ölçülen arama maliyeti |
-| Barındırma/veritabanı | Doğrulanmadı | Ücretsiz katman ve kota kontrolü |
-| Soğuk başlangıç | Ölçülmedi | Gizli pencereden ilk açılış |
+| Arama başına maliyet tavanı | 0,01 USD | `REQUEST_BUDGET_USD` yapılandırma sınırı; gerçek ortalama değildir |
+| 1.000 kullanıcı/ay, 5.000 arama | En fazla 50 USD model kullanım bütçesi senaryosu | 5.000 × 0,01 USD; sabit kullanıcı başı 5 arama varsayımı |
+| Barındırma/veritabanı | 0 USD/ay ücretsiz katman hedefi | Kota aşımı ve plan değişiklikleri ayrıca izlenecek |
+| Soğuk başlangıç | ≤ 30 saniye hedefi | Gizli pencerede ilk açılış ölçümü |
+
 
 Önbellek, model kademesi ve `max_tokens` ayarları için kalite/maliyet karşılaştırması yapılacaktır. Günlük kullanım ve istek maliyet sınırları, halka açık demonun kontrolsüz harcama yapmasını önleyecektir.
 
@@ -322,17 +324,28 @@ Bu README taslağı, proje kapsamı, mimari ve değerlendirme önerileri **OpenA
 | OpenAI Codex | README ve kapsam taslağı | Ekip incelemesi bekliyor | Bu dosya; commit henüz yok |
 | Geliştikçe eklenecek | Gerçekte yapılan kod/test/hata ayıklama işleri | Gerçekte yapılan kontrol | Gerçek referans |
 
-**Ajanın en az bir hatası ve düzeltmemiz:** Henüz belgelenmiş uygulama hatası yoktur. Geliştirme sırasında gerçekten yaşanan hatalı öneri, nasıl fark edildiği, ekip düzeltmesi ve doğrulama sonucu ilgili commit ile eklenecektir. Hata örneği uydurulmayacaktır.
+**Ajanın en az bir hatası ve düzeltmemiz:** Geliştirme sırasında gerçek bir hata ve düzeltmesi kayıt altına alınacaktır. Geliştirme sırasında gerçekten yaşanan hatalı öneri, nasıl fark edildiği, ekip düzeltmesi ve doğrulama sonucu ilgili commit ile eklenecektir. Hata örneği uydurulmayacaktır.
 
-**Elle yazılan testler:** Henüz yok. Tamamlandığında ekip tarafından doğrudan yazılan testlerle AI yardımıyla hazırlanan testler ayrıştırılarak belirtilecektir. Tüm üyeler her dosyanın işlevini ve kritik kararları açıklayabilecek düzeyde inceleme yapacaktır.
+**Elle yazılacak testler:** Tarih/gece, toplam ücret, yetkilendirme ve onay akışı için en az sekiz ağsız test planlandı. Tamamlandığında ekip tarafından doğrudan yazılan testlerle AI yardımıyla hazırlanan testler ayrıştırılarak belirtilecektir. Tüm üyeler her dosyanın işlevini ve kritik kararları açıklayabilecek düzeyde inceleme yapacaktır.
 
 ## Ekip ve görev paylaşımı
 
-| Üye | Birincil sorumluluk | Kod katkısı |
+| Üye | Birincil sorumluluk | Kod katkısı ve teslim çıktısı |
 |---|---|---|
-| Üye 1 — doldurulacak | Misafir deneyimi ve ürün | Keşif, filtre, karşılaştırma ve talep arayüzü |
-| Üye 2 — doldurulacak | AI, veri ve değerlendirme | Tercih çıkarımı, RAG, şemalar ve eval koşucusu |
-| Üye 3 — doldurulacak | Platform, güvenlik ve yayın | Veritabanı, roller, işletmeci paneli, CI ve maliyet |
+| **220502041 Gürel Bilgin** | Backend, veritabanı ve sistem mimarisi | Supabase PostgreSQL şeması, Auth/RLS, rol bazlı erişim, işletmeci ve yönetici işlemleri, talep API/servis akışı, güvenlik testleri, CI ve dağıtım |
+| **230501004 Sudenaz Gündoğdu** | Yapay zekâ, veri ve değerlendirme | Türkçe tercih çıkarımı, Pydantic şemaları, model istemcisi, RAG, kaynak doğrulama, 30 vakalık eval, sağlayıcı karşılaştırması ve red team senaryoları |
+| **230501008 Beyza Bayrak** | Frontend ve kullanıcı deneyimi | Streamlit keşif ekranı, ilan kartları/detayları, filtreleme, karşılaştırma, açıklayıcı soru akışı, rezervasyon talep formu, arayüz testleri ve kullanım senaryosu |
+
+### Entegrasyon ve iş paketleri
+
+| İş paketi | Sorumlu | Destek | Tamamlanma kriteri |
+|---|---|---|---|
+| Veritabanı, roller ve ilan servisleri | Gürel | Beyza | İşletmeci yalnızca kendi ilanını yönetebilir; yetki testleri geçer |
+| Türkçe arama ve öneri motoru | Sudenaz | Gürel | Yapısal çıktı doğrulanır; öneriler yalnızca kayıtlı ilanlardan gelir |
+| Misafir arayüzü ve talep akışı | Beyza | Gürel | Arama → karşılaştırma → kullanıcı onaylı talep uçtan uca çalışır |
+| AI arayüz entegrasyonu | Sudenaz | Beyza | Belirsiz tercihlerde açıklayıcı soru gösterilir |
+| CI, dağıtım ve maliyet sınırları | Gürel | Sudenaz | Ağsız testler CI'da çalışır; model çağrısı sınırları uygulanır |
+| Test, dokümantasyon ve sunum | Üç üye | Üç üye | Ortak inceleme, rapor, demo ve sunum tamamlanır |
 
 Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dokümantasyon, güvenlik ve sunum ortak sorumluluktur. Anlamlı commit geçmişi ile `TESLIM.md` katkı tablosu uyumlu tutulacaktır.
 
@@ -350,7 +363,7 @@ Henüz uygulama çalıştırılmadığından bulgu yoktur. Başarısız vakalar 
 
 | Tarih/vaka | Sorun | Değişiklik | Yeniden test | Kalan sınır |
 |---|---|---|---|---|
-| — | Henüz ölçülmedi | — | — | — |
+| İlk geliştirme sprinti | Uçtan uca senaryoların doğrulanması | Testler ve hata kayıtları issue üzerinden takip edilecek | İlgili testler yeniden çalıştırılacak | Açık kalan hatalar teslim raporuna yazılacak |
 
 ## Lisans
 
