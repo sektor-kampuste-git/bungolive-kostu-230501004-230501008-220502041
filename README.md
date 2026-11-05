@@ -2,13 +2,11 @@
 
 > Sapanca'da konaklama arayan kullanıcıların Türkçe tercihlerini yapılandırılmış aramaya dönüştüren, uygun bungalovları kaynaklarıyla karşılaştıran ve işletmelere ilan yönetimi sağlayan web uygulaması.
 
-**Canlı demo:** Henüz yayımlanmadı · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Planlama
-
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri · **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Ahmet Gürel Bilgin
 
 > Bu README proje tasarımıdır. Aşağıdaki özellikler henüz geliştirilmiş veya test edilmiş kabul edilmemelidir. Demo, başarı oranları, maliyet ve sağlayıcı uyumluluğu gerçek ölçümlerle güncellenecektir. Proje adı geçicidir.
 
-## Problem ve kullanıcı
+## Problem ve Kullanıcı
 
 ### Problem
 
