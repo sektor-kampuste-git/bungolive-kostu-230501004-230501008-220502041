@@ -10,7 +10,7 @@
 
 ### Problem
 
-Projenin doğrulanacak problem varsayımı, Sapanca'da konaklama arayan kullanıcıların farklı ilanlardaki fiyatları, olanakları ve koşulları karşılaştırmakta zorlanmasıdır. Mevcut platformların bulunmadığı veya bölgede tek çözüm olduğumuz iddia edilmez. Farklılaşma hedefi, bölgeye odaklanan Türkçe tercih araması ve açıklanabilir karşılaştırmadır.
+Projenin doğrulanacak problem varsayımı, Sapanca'da konaklama arayan kullanıcıların farklı ilanlardaki fiyatları, olanakları ve koşulları karşılaştırmakta zorlanmasıdır. Konaklama platformlarında uygulanan komisyon ve hizmet bedelleri, hem işletmelerin kazançlarını hem de kullanıcıların konaklama maliyetlerini olumsuz etkileyebilmektedir. Ayrıca Sapanca'daki bungalovların farklı platformlarda listelenmesi, kullanıcıların fiyatları, özellikleri ve müsaitlik durumlarını karşılaştırmasını zorlaştırmaktadır. Eksik veya güncel olmayan ilan bilgileri güven sorunlarına yol açarken, küçük işletmelerin müşterilere ulaşması da güçleşebilmektedir. Mevcut platformlardaki standart filtreleme sistemleri ise kullanıcıların kişisel beklentilerini her zaman yeterince karşılayamamaktadır. Bungolive, bu sorunlara çözüm olarak Sapanca'ya özel, yapay zekâ destekli, şeffaf ve kullanıcı dostu bir bungalov keşif ve karşılaştırma platformu geliştirmeyi hedeflemektedir.
 
 Örneğin kullanıcı şöyle bir talep iletebilir:
 
