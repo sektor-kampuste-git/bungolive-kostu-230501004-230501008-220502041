@@ -24,6 +24,10 @@ def create_app(database_path=None):
     def index():
         return render_template("index.html", ai_enabled=ai_search.enabled())
 
+    @app.get("/healthz")
+    def health():
+        return jsonify(status="ok")
+
     @app.get("/api/listings")
     def listings():
         try:

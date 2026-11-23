@@ -40,6 +40,16 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 
 Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, rezervasyon talepleri, RAG, canlı yayına alma ve eval raporları sonraki aşamadadır. Yerel sürüm Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
 
+## Render üzerinde demo yayını
+
+1. Render panosunda **New → Blueprint** seç ve ortak GitHub reposunun `main` dalını bağla. Özel repo için Render GitHub uygulamasına bu repo erişimini ver.
+2. Repo kökündeki `render.yaml`, ücretsiz web servisini Waitress ile başlatır. Render, `/healthz` üzerinden uygulamanın açıldığını kontrol eder.
+3. İlk dağıtım bittiğinde Render URL’sini gizli pencerede aç. Ana sayfanın ve `/api/listings` adresinin dört demo ilanını sunduğunu doğrula.
+
+SQLite dosyası geçici disktedir. Yeni dağıtım veya yeniden başlatma sonrasında uygulama sentetik ilanları yeniden oluşturur. Ücretsiz servis boşta kaldığında uykuya geçebilir. Açık demo standart filtrelerle çalışır. Özel test ortamında AI aramasını açmak için model ayarlarını Render servisinin ortam değişkenlerine ekle.
+
+Kaynaklar: [Render Blueprint](https://render.com/docs/blueprint-spec) ve [ücretsiz plan sınırları](https://render.com/docs/free).
+
 ## Problem ve Kullanıcı
 
 ### Problem
@@ -120,7 +130,7 @@ Her ilanda kaynak kimliği, veri sağlayan işletme, son güncelleme tarihi ve a
 
 ```mermaid
 flowchart TD
-    U[Misafir] --> UI[Streamlit arayüzü]
+    U[Misafir] --> UI[Web arayüzü]
     UI --> P[Pydantic tercih çıkarımı ve doğrulama]
     P --> C{Bilgi yeterli mi?}
     C -->|Hayır| Q[Açıklayıcı soru]
@@ -145,7 +155,7 @@ flowchart TD
 
 | Katman | Planlanan teknoloji | Gerekçe |
 |---|---|---|
-| Uygulama | Python + Streamlit çok sayfalı arayüz | Python ağırlıklı, yönetilebilir geliştirme |
+| Uygulama | Flask ve HTML/CSS/JavaScript | Mevcut API ve arayüz üzerine geliştirme |
 | Veri ve oturum | Supabase PostgreSQL + Auth | Kalıcı veri ve rol bazlı erişim |
 | Yetkilendirme | Row Level Security ve sunucu kontrolleri | İşletmeciyi yalnızca kendi kayıtlarıyla sınırlandırma |
 | Yapısal çıktı | Pydantic | Model çıktısını ve iş kurallarını doğrulama |
@@ -153,7 +163,7 @@ flowchart TD
 | Model erişimi | OpenAI uyumlu istemci | Sağlayıcıyı yapılandırmayla değiştirme |
 | Sağlayıcı hedefleri | OpenRouter + Groq | Aynı akışı iki sağlayıcıda test etme |
 | İzler | Anonimleştirilmiş JSONL + örnek rapor | Gecikme, kaynak, token ve maliyet takibi |
-| Yayın | Streamlit Community Cloud hedefi | Ücretsiz barındırma |
+| Yayın | Render Web Service hedefi | Flask demosu için ücretsiz barındırma |
 | CI | GitHub Actions + pytest | Ağsız testler ve eval |
 
 Ücretsiz katmanların güncel limitleri ve teknik uygunluğu yayın öncesinde kontrol edilecektir. Supabase bağlantıları oturumlar arasında kullanıcı verisi sızdırmayacak şekilde kurulacaktır; ayrıcalıklı anahtarlar istemciye verilmez.
@@ -182,19 +192,7 @@ En az şu doğrulayıcılar uygulanacaktır:
 
 ## Kurulum ve Çalıştırma
 
-**Henüz uygulanmamış hedef kurulumdur.** Aşağıdaki komutlar uygulama dosyaları geliştirildikten sonra doğrulanacak; `.env.example` ile yaklaşık beş dakikalık yerel kurulum hedeflenecektir.
-
-Python 3.11 hedeflenmektedir:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-python scripts/load_demo_data.py
-streamlit run app.py
-pytest -q
-```
+Çalışan sürüm için [yerel prototip](#yerel-prototipi-çalıştırma) veya [Render demo yayını](#render-üzerinde-demo-yayını) adımlarını kullan.
 
 Veritabanı şeması, erişim politikaları ve demo kullanıcıları kurulum belgesinde sağlanacaktır. Demo verisi yükleme işlemi gerçek üretim verisini silmeyecektir.
 
