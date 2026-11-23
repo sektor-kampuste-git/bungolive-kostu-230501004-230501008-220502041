@@ -7,7 +7,7 @@ const comparisonTable = document.querySelector("#comparison-table");
 const favoritesToggle = document.querySelector("#favorites");
 const listingSort = document.querySelector("#listing-sort");
 const listingDialog = document.querySelector("#listing-dialog");
-const detailPhoto = document.querySelector("#listing-detail-photo");
+const detailPhotos = document.querySelector("#listing-detail-photos");
 const detailReserve = document.querySelector("#listing-detail-reserve");
 const reservationDialog = document.querySelector("#reservation-dialog");
 const reservationForm = document.querySelector("#reservation-form");
@@ -38,6 +38,49 @@ let searching = false;
 let reservation;
 let inspectedListing;
 
+function setupCarousel(root) {
+  const track = root.querySelector(".carousel-track");
+  const previous = root.querySelector("[data-prev]");
+  const next = root.querySelector("[data-next]");
+  const count = root.querySelector("[data-count]");
+  let index = 0;
+
+  function update() {
+    const length = track.children.length;
+    count.textContent = length ? `${index + 1} / ${length}` : "";
+    previous.disabled = index <= 0;
+    next.disabled = index >= length - 1;
+  }
+
+  function move(direction) {
+    const target = Math.max(0, Math.min(index + direction, track.children.length - 1));
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    track.scrollTo({ left: target * track.clientWidth, behavior });
+  }
+
+  previous.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  track.addEventListener("scroll", () => {
+    if (!track.clientWidth) return;
+    index = Math.round(track.scrollLeft / track.clientWidth);
+    update();
+  }, { passive: true });
+  track.addEventListener("keydown", (event) => {
+    if (event.target !== track || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === "ArrowLeft" ? -1 : 1);
+  });
+  update();
+  return () => {
+    index = 0;
+    track.scrollLeft = 0;
+    update();
+  };
+}
+
+setupCarousel(document.querySelector(".hero[data-carousel]"));
+const resetGallery = setupCarousel(document.querySelector(".detail-gallery"));
+
 function element(tag, content, className) {
   const node = document.createElement(tag);
   node.textContent = content;
@@ -58,12 +101,20 @@ function listingPhoto(item) {
 
 function openListing(item) {
   inspectedListing = item;
-  detailPhoto.hidden = false;
-  detailPhoto.src = listingPhoto(item);
+  const photos = [[listingPhoto(item), "Dış görünüm"]];
+  if ([1, 2, 3, 4].includes(item.id)) {
+    photos.push([listingPhoto(item).replace(".webp", "-interior.webp"), "İç mekân"]);
+  }
+  detailPhotos.replaceChildren(...photos.map(([src, description]) => {
+    const photo = element("img", "");
+    photo.src = src;
+    photo.alt = item.name + " · Temsili " + description.toLocaleLowerCase("tr");
+    return photo;
+  }));
   document.querySelector("#listing-detail-area").textContent = item.area;
   document.querySelector("#listing-detail-title").textContent = item.name;
   document.querySelector("#listing-detail-description").textContent = item.description;
-  document.querySelector("#listing-detail-source").textContent = item.source + " · " + item.updated_on;
+  document.querySelector("#listing-detail-source").textContent = item.source + " · Temsili fotoğraflar · " + item.updated_on;
   const facts = [
     ["Kapasite", item.capacity + " kişi"],
     ["Fiyat", priceLabel(item)],
@@ -77,9 +128,9 @@ function openListing(item) {
     return group;
   }));
   listingDialog.showModal();
+  resetGallery();
 }
 
-detailPhoto.addEventListener("error", () => { detailPhoto.hidden = true; });
 detailReserve.addEventListener("click", () => {
   listingDialog.close();
   openReservation(inspectedListing);

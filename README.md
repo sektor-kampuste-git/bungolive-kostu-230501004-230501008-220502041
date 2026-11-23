@@ -27,7 +27,7 @@ Keşif arayüzü masaüstü ve mobil ekranlara uyarlanır. Açılıştaki hazır
 
 İlan kartlarındaki bungalov fotoğrafları demo için yapay zekâyla üretilmiş temsili görsellerdir. Arayüzdeki sık sorulan sorular yerel prototipin fiyat ve olanak kurallarını açıklar.
 
-Ana sayfadaki **Bungalovları keşfet** bağlantısı ilanlara götürür. Bir kartın fotoğrafına veya başlığına tıklayarak kapasiteyi, fiyatı, olanakları ve veri kaynağını görebilir, ayrıntı ekranından demo talebi oluşturabilirsin.
+Türkçe AI araması menünün altında yer alır. Ana sayfadaki kaydırmalı rehber keşif, fiyat hesabı ve karşılaştırmayı gösterir. Bir ilan kartına tıklayarak temsili dış ve iç mekân fotoğrafları arasında geçebilir, fiyatı ve olanakları inceleyip demo talebi oluşturabilirsin.
 
 Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla kopyala ve
 `LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Yerel canlı testte adres olarak `https://api.groq.com/openai/v1`, model olarak `openai/gpt-oss-20b` kullanıldı. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular.
