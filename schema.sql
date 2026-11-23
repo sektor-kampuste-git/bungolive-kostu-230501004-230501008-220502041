@@ -33,3 +33,17 @@ CREATE TABLE IF NOT EXISTS reservation_requests (
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS operators (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS operator_listings (
+    listing_id INTEGER PRIMARY KEY REFERENCES listings(id),
+    operator_id INTEGER NOT NULL REFERENCES operators(id)
+);
+
+CREATE INDEX IF NOT EXISTS reservation_listing_status
+    ON reservation_requests (listing_id, status);

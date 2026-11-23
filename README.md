@@ -38,13 +38,21 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, RAG ve nihai eval raporları sonraki aşamadadır. Misafir prototipi Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ilan yönetimi, yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
 
 ### Demo rezervasyon talebi
 
 Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine bas. Tarihleri ve kişi sayısını seç, toplamı hesapla ve ardından fiyatı onayla. API, onay sırasında fiyatı ve müsaitliği yeniden doğrular ve eşleşme varsa SQLite’a `pending` durumunda bir talep yazar. Aynı referansla aynı istek yeniden gönderilirse yeni kayıt açılmaz.
 
-`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` açık onayla talebi kaydeder. Demo akışında iletişim ve ödeme bilgisi alınmaz. İşletmeci yanıtı ve kesin rezervasyon sonraki aşamadadır. Bu dalı yerelde test etmek için `python -m unittest discover -s tests` komutunu kullan.
+`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` açık onayla talebi kaydeder. Demo akışında iletişim ve ödeme bilgisi alınmaz. Bu dalı yerelde test etmek için `python -m unittest discover -s tests` komutunu kullan.
+
+### Demo işletmeci paneli
+
+1. `python -c "import secrets; print(secrets.token_urlsafe(32))"` komutuyla oturum anahtarı üret ve yerel `.env` dosyasına `BUNGOLIVE_SESSION_KEY` olarak ekle.
+2. `python -m flask --app app create-operator orman-isletmecisi 1` komutuyla Orman Evi ilanına işletmeci ata. Parolayı gizli giriş istemiyle gir. Komuta başka ilan kimlikleri ekleyerek aynı işletmeciye birden fazla ilan atayabilirsin.
+3. Uygulamayı başlat ve `/isletmeci/` adresinde giriş yap. Panel yalnızca atanan ilanlara gelen talepleri gösterir. Kabul, fiyatı ve müsaitliği yeniden kontrol eder ve ilgili geceleri tek işlemde kapatır. Ret kararı takvimi etkilemez.
+
+İşletmeci hesabı ve talepler yerel SQLite dosyasında tutulur. Kalıcı bulut verisi ve ilan yönetimi daha sonraki aşamadadır.
 
 ## Render üzerinde demo yayını
 

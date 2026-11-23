@@ -14,6 +14,7 @@
       <a href="#kesfet">Keşfet</a>
       <button type="button" id="favorites" class="secondary" aria-pressed="false">♡ Favoriler</button>
       <a href="#sorular">Sık sorulan sorular</a>
+      {% if config.SECRET_KEY %}<a href="{{ url_for('operator.dashboard') }}">İşletmeci</a>{% endif %}
     </nav>
   </header>
   <main>

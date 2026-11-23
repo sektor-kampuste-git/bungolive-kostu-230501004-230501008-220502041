@@ -111,7 +111,8 @@ reservationForm.addEventListener("submit", async (event) => {
       submitted = true;
       confirmButton.hidden = true;
       quoteButton.hidden = true;
-      reservationStatus.textContent = "Demo talebi kaydedildi ve onay bekliyor. Referans " + result.reference;
+      const statuses = { pending: "Onay bekliyor", accepted: "Kabul edildi", rejected: "Reddedildi" };
+      reservationStatus.textContent = statuses[result.status] + ". Referans " + result.reference;
     } else {
       current.quote = { quoted_total: result.quoted_total, reference: result.reference };
       confirmButton.hidden = false;

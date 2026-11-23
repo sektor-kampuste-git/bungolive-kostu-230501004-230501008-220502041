@@ -1,0 +1,77 @@
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from app import create_app
+
+
+class OperatorPanelTests(unittest.TestCase):
+    password = "test-only-password"
+
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        with patch.dict("os.environ", {"BUNGOLIVE_SESSION_KEY": "test-only-session-key", "RENDER": "false"}):
+            self.app = create_app(Path(directory.name) / "test.sqlite3")
+        self.client = self.app.test_client()
+        result = self.app.test_cli_runner().invoke(
+            args=["create-operator", "test-operator", "1"],
+            input=f"{self.password}\n{self.password}\n",
+        )
+        self.assertEqual(result.exit_code, 0, result.output)
+
+    def login(self):
+        self.client.get("/isletmeci/giris")
+        with self.client.session_transaction() as session:
+            csrf = session["operator_csrf"]
+        result = self.client.post("/isletmeci/giris", data={
+            "csrf": csrf, "username": "test-operator", "password": self.password,
+        })
+        self.assertEqual(result.status_code, 303)
+        with self.client.session_transaction() as session:
+            return session["operator_csrf"]
+
+    def reservation(self, listing_id):
+        today = date.today()
+        terms = {"listing_id": listing_id, "guests": 2, "check_in": today.isoformat(),
+                 "check_out": (today + timedelta(days=1)).isoformat()}
+        price = self.client.post("/api/reservation-quote", json=terms)
+        self.assertEqual(price.status_code, 200)
+        submitted = self.client.post("/api/reservation-requests", json={**terms, **price.json, "confirmed": True})
+        self.assertEqual(submitted.status_code, 201)
+        return submitted.json["reference"], terms
+
+    def test_login_and_ownership(self):
+        own, _ = self.reservation(1)
+        other, _ = self.reservation(2)
+        self.assertEqual(self.client.get("/isletmeci/").status_code, 302)
+        csrf = self.login()
+        dashboard = self.client.get("/isletmeci/").get_data(as_text=True)
+        self.assertIn(own, dashboard)
+        self.assertNotIn(other, dashboard)
+        self.assertEqual(self.client.post(f"/isletmeci/talepler/{other}", data={
+            "csrf": csrf, "decision": "accepted",
+        }).status_code, 404)
+
+    def test_acceptance_requires_csrf_and_closes_overlapping_nights(self):
+        reference, terms = self.reservation(1)
+        overlapping, _ = self.reservation(1)
+        csrf = self.login()
+        endpoint = f"/isletmeci/talepler/{reference}"
+        self.assertEqual(self.client.post(endpoint, data={"decision": "accepted"}).status_code, 400)
+        outcome = self.client.post(endpoint, data={"csrf": csrf, "decision": "accepted"}, follow_redirects=True)
+        self.assertIn("Kabul edildi", outcome.get_data(as_text=True))
+        self.assertEqual(self.client.post("/api/reservation-quote", json=terms).status_code, 409)
+        second = self.client.post(f"/isletmeci/talepler/{overlapping}",
+                                  data={"csrf": csrf, "decision": "accepted"}, follow_redirects=True)
+        self.assertIn("artık müsait değil", second.get_data(as_text=True))
+
+    def test_rejection_does_not_close_nights(self):
+        reference, terms = self.reservation(1)
+        csrf = self.login()
+        result = self.client.post(f"/isletmeci/talepler/{reference}",
+                                  data={"csrf": csrf, "decision": "rejected"}, follow_redirects=True)
+        self.assertIn("Reddedildi", result.get_data(as_text=True))
+        self.assertEqual(self.client.post("/api/reservation-quote", json=terms).status_code, 200)

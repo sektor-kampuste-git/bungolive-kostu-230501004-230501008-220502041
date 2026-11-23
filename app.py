@@ -1,3 +1,4 @@
+import os
 from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
@@ -8,6 +9,7 @@ from flask import Flask, jsonify, render_template, request
 import ai_search
 import reservations
 from database import connect, initialize
+from operator_panel import register_operator_panel
 from search import find_listings
 
 
@@ -15,8 +17,14 @@ def create_app(database_path=None):
     load_dotenv()
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 4096
+    app.config.update(
+        SECRET_KEY=os.getenv("BUNGOLIVE_SESSION_KEY") or None,
+        SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true",
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
     database = database_path or Path(app.instance_path) / "bungolive.sqlite3"
     initialize(database)
+    register_operator_panel(app, database)
 
     def results(filters):
         with closing(connect(database)) as connection:

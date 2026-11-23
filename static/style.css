@@ -83,6 +83,10 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 #reservation-form p { margin: 0; }
 #reservation-fields > label { margin-top: 8px; }
 .reservation-button { margin-top: 12px; }
+.operator-page { max-width: 1200px; margin: auto; padding: 24px; }
+.operator-page h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+.operator-login { max-width: 480px; }
+.operator-login form { display: grid; gap: 14px; }
 @media (max-width: 780px) {
   .hero-inner, .layout, .faq { grid-template-columns: 1fr; }
   .assistant { grid-column: 1; grid-row: auto; margin-top: 24px; }
@@ -90,6 +94,6 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 @media (max-width: 480px) {
   .site-header, .hero-inner, .layout, .faq, footer { padding-inline: 16px; }
   .site-header nav { gap: 8px; }
-  .site-header nav a:last-child { display: none; }
+  .site-header nav a[href="#sorular"] { display: none; }
   .listings { grid-template-columns: 1fr; }
 }

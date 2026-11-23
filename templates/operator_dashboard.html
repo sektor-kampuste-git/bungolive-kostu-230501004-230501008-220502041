@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İşletmeci paneli | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <form method="post" action="{{ url_for('operator.logout') }}">
+      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+      <button class="secondary" type="submit">Çıkış yap</button>
+    </form>
+  </header>
+  <main class="operator-page">
+    <h1>Rezervasyon talepleri</h1>
+    <p>Demo ilanlarına gelen talepleri burada yanıtlayabilirsin.</p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
+    {% if requests %}
+    <div class="table-wrap panel">
+      <table>
+        <thead><tr><th>İlan ve referans</th><th>Konaklama</th><th>Toplam</th><th>Durum</th><th>Yanıt</th></tr></thead>
+        <tbody>
+          {% for item in requests %}
+          <tr>
+            <th scope="row">{{ item.name }}<br><small>{{ item.reference }}</small></th>
+            <td>{{ item.check_in }} – {{ item.check_out }}<br>{{ item.guests }} kişi</td>
+            <td>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</td>
+            <td>{{ labels[item.status] }}</td>
+            <td>
+              {% if item.status == 'pending' %}
+              <form class="actions" method="post" action="{{ url_for('operator.decision', reference=item.reference) }}">
+                <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+                <button type="submit" name="decision" value="accepted">Kabul et</button>
+                <button class="secondary" type="submit" name="decision" value="rejected">Reddet</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>İlanlarına henüz talep gelmedi.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

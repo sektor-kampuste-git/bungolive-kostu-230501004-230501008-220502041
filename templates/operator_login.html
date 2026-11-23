@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İşletmeci girişi | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="/">Bungolive<span>.</span></a></header>
+  <main class="operator-page operator-login">
+    <form class="panel" method="post">
+      <h1>İşletmeci girişi</h1>
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+      <label>Kullanıcı adı <input name="username" autocomplete="username" required maxlength="64"></label>
+      <label>Parola <input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <button type="submit">Giriş yap</button>
+    </form>
+  </main>
+</body>
+</html>
