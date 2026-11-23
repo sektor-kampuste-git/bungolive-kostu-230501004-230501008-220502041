@@ -38,7 +38,13 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, rezervasyon talepleri, RAG ve nihai eval raporları sonraki aşamadadır. Misafir prototipi Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, RAG ve nihai eval raporları sonraki aşamadadır. Misafir prototipi Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
+
+### Demo rezervasyon talebi
+
+Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine bas. Tarihleri ve kişi sayısını seç, toplamı hesapla ve ardından fiyatı onayla. API, onay sırasında fiyatı ve müsaitliği yeniden doğrular ve eşleşme varsa SQLite’a `pending` durumunda bir talep yazar. Aynı referansla aynı istek yeniden gönderilirse yeni kayıt açılmaz.
+
+`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` açık onayla talebi kaydeder. Demo akışında iletişim ve ödeme bilgisi alınmaz. İşletmeci yanıtı ve kesin rezervasyon sonraki aşamadadır. Bu dalı yerelde test etmek için `python -m unittest discover -s tests` komutunu kullan.
 
 ## Render üzerinde demo yayını
 

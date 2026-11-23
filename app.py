@@ -1,10 +1,12 @@
 from contextlib import closing
 from pathlib import Path
+from uuid import uuid4
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 
 import ai_search
+import reservations
 from database import connect, initialize
 from search import find_listings
 
@@ -50,5 +52,22 @@ def create_app(database_path=None):
             return jsonify(error=str(error)), 503
         except ValueError as error:
             return jsonify(question=str(error))
+
+    @app.post("/api/reservation-quote")
+    @app.post("/api/reservation-requests")
+    def reservation():
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify(error="Talep bilgilerini JSON nesnesi olarak gönder."), 400
+        try:
+            with closing(connect(database)) as connection:
+                if request.path.endswith("/reservation-quote"):
+                    return jsonify(quoted_total=reservations.quote(connection, payload), reference=str(uuid4()))
+                reference, status, created = reservations.submit(connection, payload)
+                return jsonify(reference=reference, status=status), 201 if created else 200
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+        except LookupError as error:
+            return jsonify(error=str(error)), 409
 
     return app

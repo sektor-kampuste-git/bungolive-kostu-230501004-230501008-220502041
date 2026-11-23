@@ -42,10 +42,12 @@ def validate_filters(params):
     return guests, budget, budget_type, nights, required
 
 
-def find_listings(connection, params):
+def find_listings(connection, params, *, listing_id=None):
     guests, budget, budget_type, nights, required = validate_filters(params)
     listings = connection.execute(
-        "SELECT * FROM listings WHERE capacity >= ? ORDER BY nightly_price, id", (guests or 1,)
+        """SELECT * FROM listings WHERE capacity >= ? AND (? IS NULL OR id = ?)
+           ORDER BY nightly_price, id""",
+        (guests or 1, listing_id, listing_id),
     ).fetchall()
     results = []
     for row in listings:

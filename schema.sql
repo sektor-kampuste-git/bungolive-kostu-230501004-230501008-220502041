@@ -22,3 +22,14 @@ CREATE TABLE IF NOT EXISTS listing_nights (
     price INTEGER CHECK (price >= 0),
     PRIMARY KEY (listing_id, night)
 );
+
+CREATE TABLE IF NOT EXISTS reservation_requests (
+    reference TEXT PRIMARY KEY NOT NULL,
+    listing_id INTEGER NOT NULL REFERENCES listings(id),
+    check_in TEXT NOT NULL,
+    check_out TEXT NOT NULL CHECK (check_out > check_in),
+    guests INTEGER NOT NULL CHECK (guests > 0),
+    quoted_total INTEGER NOT NULL CHECK (quoted_total >= 0),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

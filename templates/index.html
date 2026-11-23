@@ -91,10 +91,30 @@
         <details><summary>Toplam fiyat nasıl hesaplanıyor?</summary><p>Giriş ve çıkış tarihi seçildiğinde konaklanan gecelerin fiyatları toplanır ve kayıtlı temizlik ücreti eklenir.</p></details>
         <details><summary>Isıtmalı havuz seçeneğini nasıl bulurum?</summary><p>Isıtmalı havuz filtresini açtığında bu olanağın bulunduğu kayıtlı ilanları görürsün.</p></details>
         <details><summary>Evcil hayvanımla gelebilir miyim?</summary><p>Evcil hayvan kabul eden demo ilanlarını ilgili filtreyle görebilirsin.</p></details>
-        <details><summary>Bu sitede rezervasyon yapabilir miyim?</summary><p>Bu prototip sentetik ilanlarla keşif ve karşılaştırma sunuyor. Rezervasyon, ödeme ve iptal işlemleri proje yol haritasında yer alıyor.</p></details>
+        <details><summary>Bu sitede rezervasyon yapabilir miyim?</summary><p>Sentetik bir ilan için demo talebi gönderebilirsin. Talep onay bekleyen bir kayıt oluşturur. Kesin rezervasyon ve ödeme proje yol haritasında.</p></details>
       </div>
     </section>
   </main>
+  <dialog id="reservation-dialog" aria-labelledby="reservation-title">
+    <form id="reservation-form" class="panel">
+      <h2 id="reservation-title">Demo rezervasyon talebi</h2>
+      <p id="reservation-listing"></p>
+      <p>Bu işlem onay bekleyen bir demo kaydı oluşturur. İletişim veya ödeme bilgisi istenmez.</p>
+      <fieldset id="reservation-fields">
+        <div class="dates">
+          <label>Giriş <input type="date" name="check_in" required></label>
+          <label>Çıkış <input type="date" name="check_out" required></label>
+        </div>
+        <label>Kişi sayısı <input type="number" name="guests" min="1" required></label>
+      </fieldset>
+      <p id="reservation-status" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="submit" name="quote">Toplam fiyatı hesapla</button>
+        <button type="submit" name="confirm" hidden>Fiyatı onayla ve demo talebi gönder</button>
+        <button type="button" id="reservation-close" class="secondary">Kapat</button>
+      </div>
+    </form>
+  </dialog>
   <footer>Bungolive · Bulut Bilişim ve Yapay Zeka Teknolojileri ders projesi</footer>
 </body>
 </html>

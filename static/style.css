@@ -77,6 +77,12 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .faq details { padding: 15px 18px; border: 1px solid var(--border); border-radius: 12px; background: white; }
 .faq summary { cursor: pointer; font-weight: 650; }
 .faq details p { margin-bottom: 0; }
+#reservation-dialog { width: min(32rem, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: 16px; color: inherit; }
+#reservation-dialog::backdrop { background: #16291ec0; }
+#reservation-form { display: grid; gap: 12px; }
+#reservation-form p { margin: 0; }
+#reservation-fields > label { margin-top: 8px; }
+.reservation-button { margin-top: 12px; }
 @media (max-width: 780px) {
   .hero-inner, .layout, .faq { grid-template-columns: 1fr; }
   .assistant { grid-column: 1; grid-row: auto; margin-top: 24px; }

@@ -6,6 +6,12 @@ const comparison = document.querySelector("#comparison");
 const comparisonTable = document.querySelector("#comparison-table");
 const favoritesToggle = document.querySelector("#favorites");
 const listingSort = document.querySelector("#listing-sort");
+const reservationDialog = document.querySelector("#reservation-dialog");
+const reservationForm = document.querySelector("#reservation-form");
+const reservationFields = document.querySelector("#reservation-fields");
+const reservationStatus = document.querySelector("#reservation-status");
+const quoteButton = reservationForm.elements.quote;
+const confirmButton = reservationForm.elements.confirm;
 const selected = new Map();
 const favorites = new Set();
 const favoritesKey = "bungolive-favorites";
@@ -26,6 +32,7 @@ const features = {
 let currentRequest;
 let currentListings = [];
 let searching = false;
+let reservation;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -40,6 +47,86 @@ function priceLabel(item) {
     ? "Toplam fiyat eksik"
     : money.format(item.total_price) + " / " + item.nights + " gece";
 }
+
+function openReservation(item) {
+  reservationForm.reset();
+  reservation = { listingId: item.id, quote: null };
+  document.querySelector("#reservation-listing").textContent = item.name;
+  reservationForm.elements.guests.max = item.capacity;
+  reservationForm.elements.guests.value = Math.min(Number(filters.elements.guests.value) || 1, item.capacity);
+  for (const key of ["check_in", "check_out"]) {
+    reservationForm.elements[key].value = filters.elements[key].value;
+  }
+  reservationFields.disabled = false;
+  quoteButton.disabled = false;
+  quoteButton.hidden = false;
+  confirmButton.disabled = false;
+  confirmButton.hidden = true;
+  reservationStatus.textContent = "";
+  reservationDialog.showModal();
+}
+
+document.querySelector("#reservation-close").addEventListener("click", () => reservationDialog.close());
+reservationFields.addEventListener("input", () => {
+  reservation.quote = null;
+  confirmButton.hidden = true;
+  reservationStatus.textContent = "";
+});
+reservationForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (quoteButton.disabled) return;
+  const current = reservation;
+  const confirmed = event.submitter === confirmButton;
+  if (confirmed && !current.quote) return;
+  const fields = reservationForm.elements;
+  const terms = {
+    listing_id: current.listingId,
+    check_in: fields.check_in.value,
+    check_out: fields.check_out.value,
+    guests: Number(fields.guests.value),
+  };
+  const path = confirmed ? "/api/reservation-requests" : "/api/reservation-quote";
+  const payload = confirmed ? { ...terms, ...current.quote, confirmed: true } : terms;
+  reservationFields.disabled = true;
+  quoteButton.disabled = true;
+  confirmButton.disabled = true;
+  reservationStatus.textContent = confirmed ? "Talep gönderiliyor…" : "Toplam fiyat hesaplanıyor…";
+  let submitted = false;
+  try {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (reservation !== current || !reservationDialog.open) return;
+    if (!response.ok) {
+      if (!confirmed || response.status === 409) {
+        current.quote = null;
+        confirmButton.hidden = true;
+      }
+      throw new Error(result.error || "İşlem tamamlanamadı.");
+    }
+    if (confirmed) {
+      submitted = true;
+      confirmButton.hidden = true;
+      quoteButton.hidden = true;
+      reservationStatus.textContent = "Demo talebi kaydedildi ve onay bekliyor. Referans " + result.reference;
+    } else {
+      current.quote = { quoted_total: result.quoted_total, reference: result.reference };
+      confirmButton.hidden = false;
+      reservationStatus.textContent = "Konaklama toplamı " + money.format(result.quoted_total);
+    }
+  } catch (error) {
+    if (reservation === current && reservationDialog.open) reservationStatus.textContent = error.message;
+  } finally {
+    if (reservation === current && reservationDialog.open) {
+      reservationFields.disabled = submitted;
+      quoteButton.disabled = submitted;
+      confirmButton.disabled = false;
+    }
+  }
+});
 
 function updateComparison() {
   const items = [...selected.values()];
@@ -133,6 +220,10 @@ function renderListings(items) {
     });
     body.append(location, element("h3", item.name), element("p", item.description), tags,
       element("strong", priceLabel(item)), element("small", item.source + " · " + item.updated_on), compareLabel);
+    const reserveButton = element("button", "Demo talebi oluştur", "reservation-button");
+    reserveButton.type = "button";
+    reserveButton.addEventListener("click", () => openReservation(item));
+    body.append(reserveButton);
     card.append(media, body);
     return card;
   });
