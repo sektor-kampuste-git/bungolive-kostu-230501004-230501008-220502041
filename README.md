@@ -1,17 +1,38 @@
 # Bungolive — Yapay Zekâ Destekli Bungalov Keşif Platformu
 
-Yerel geliştirmede ilk adım olarak SQLite şeması ve dört sentetik ilan hazırlandı.
-`schema.sql` ilanları ve gece bazında fiyat/müsaitlik kayıtlarını tanımlar.
-Flask API, kapasite, bütçe, özellik ve takvim filtrelerini veri üzerinden uygular.
-İsteğe bağlı model bağlantısı Türkçe aramayı yapılandırılmış filtrelere çevirir.
-
 > Sapanca'da konaklama arayan kullanıcıların Türkçe tercihlerini yapılandırılmış aramaya dönüştüren, uygun bungalovları kaynaklarıyla karşılaştıran ve işletmelere ilan yönetimi sağlayan web uygulaması.
 
-**Canlı demo:** Henüz yayımlanmadı · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Planlama
+**Canlı demo:** Henüz yayımlanmadı · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Çalışan yerel misafir prototipi
 
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri · **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Ahmet Gürel Bilgin
 
-> Bu README proje tasarımıdır. Aşağıdaki özellikler henüz geliştirilmiş veya test edilmiş kabul edilmemelidir. Demo, başarı oranları, maliyet ve sağlayıcı uyumluluğu gerçek ölçümlerle güncellenecektir. Proje adı geçicidir.
+## Yerel prototipi çalıştırma
+
+PowerShell'de proje klasöründen çalıştır:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m flask --app app run
+```
+
+Tarayıcıda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresini aç.
+İlk açılışta `instance/bungolive.sqlite3` dosyasına dört sentetik ilan ve ilan başına 180 günlük fiyat ve müsaitlik kaydı eklenir. Standart filtreler için API anahtarı gerekmez.
+Tarihli aramada çıkış günü hariç tutulur ve toplam fiyata kayıtlı temizlik ücreti eklenir.
+Gecelik bütçe, tarihli aramada kalınan her geceye uygulanır. Tarihsiz aramada baz gece fiyatı kullanılır.
+Misafirler üç ilana kadar kapasiteyi, fiyatı, özellikleri ve veri kaynağını karşılaştırabilir.
+
+Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla kopyala ve
+`LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular. Canlı sağlayıcı bağlantısı henüz test edilmedi.
+
+| Katman | Yerel prototip |
+|---|---|
+| Veritabanı | `schema.sql`, `database.py` |
+| Backend | `app.py`, `search.py`, `ai_search.py` |
+| Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
+| API | `GET /api/listings`, `POST /api/ai-search` |
+
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, rezervasyon talepleri, RAG, canlı yayına alma ve eval raporları sonraki aşamadadır. Yerel sürüm Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
 
 ## Problem ve kullanıcı
 
@@ -149,7 +170,7 @@ En az şu doğrulayıcılar uygulanacaktır:
 4. Zorunlu koşulu karşılamayan veya ilgili bilgisi bilinmeyen ilan kesin eşleşme olarak sunulmamalıdır.
 5. Talep oluşturma işlemi açık kullanıcı onayı ve sunucu tarafı yeniden kontrol gerektirmelidir.
 
-## Kurulum ve çalıştırma
+## Hedef bulut kurulumu
 
 **Henüz uygulanmamış hedef kurulumdur.** Aşağıdaki komutlar uygulama dosyaları geliştirildikten sonra doğrulanacak; `.env.example` ile yaklaşık beş dakikalık yerel kurulum hedeflenecektir.
 
@@ -215,7 +236,7 @@ LICENSE
 README.md
 ```
 
-Bu liste hedef yapıdır; dosyalar henüz oluşturulmuş değildir.
+Bu liste bulut sürümünün hedef yapısıdır. Çalışan prototipin dosyaları yukarıda listelenmiştir.
 
 ## Değerlendirme
 
@@ -322,11 +343,11 @@ Teslim öncesinde yürürlükteki düzenleme, Omnibus değişikliklerinin günce
 
 ## AI kullanımı
 
-Bu README taslağı, proje kapsamı, mimari ve değerlendirme önerileri **OpenAI Codex** desteğiyle hazırlanmıştır. Bu aşamada çalışan uygulama kodu veya ölçülmüş sonuç üretilmemiştir. Ekip taslağı inceleyerek gerçek uygulamayla uyumlu hâle getirecektir.
+README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** desteğiyle hazırlanmıştır. Canlı model ve ders değerlendirme metrikleri henüz ölçülmedi.
 
 | Araç/model | Kullanıldığı iş | İnsan kontrolü | Dosya/commit |
 |---|---|---|---|
-| OpenAI Codex | README ve kapsam taslağı | Ekip incelemesi bekliyor | Bu dosya; commit henüz yok |
+| OpenAI Codex | SQLite, Flask API, arayüz ve README | Ekip incelemesi bekliyor | Prototip commitleri |
 | Geliştikçe eklenecek | Gerçekte yapılan kod/test/hata ayıklama işleri | Gerçekte yapılan kontrol | Gerçek referans |
 
 **Ajanın en az bir hatası ve düzeltmemiz:** Henüz belgelenmiş uygulama hatası yoktur. Geliştirme sırasında gerçekten yaşanan hatalı öneri, nasıl fark edildiği, ekip düzeltmesi ve doğrulama sonucu ilgili commit ile eklenecektir. Hata örneği uydurulmayacaktır.
@@ -349,11 +370,11 @@ Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dok
 2. **Uçtan uca ürün:** Türkçe RAG, kaynaklı karşılaştırma, fiyat/tarih hesapları, rol bazlı paneller, insan onaylı talep akışı, iki sağlayıcı ve ücretsiz yayın.
 3. **Ölçüm ve teslim:** En az 30 eval, insanla kalibre hakem, en az sekiz red team saldırısı, ağsız testler, CI, tarihli maliyetler, model kartı, kullanım senaryosu, `TESLIM.md`, en fazla altı sayfalık teslim PDF'i, iki dakikalık video ve üç dakikalık sunum.
 
-Şu anda veri izinleri, derlem, uygulama, testler, modeller ve canlı URL hazır değildir. Ücretsiz katman limitleri ve soğuk başlangıç ölçülmemiştir. Portfolyo kontrolünde en az 8/10 ve gizli pencerede girişsiz demo erişimi teslim öncesinde doğrulanacaktır.
+Yerel prototip sentetik veriyle çalışır. İzinli ilan verileri, bulut yayını, canlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 ve gizli pencerede girişi olmayan demo erişimi teslim öncesinde doğrulanacaktır.
 
 ### Ne bozuldu, nasıl düzelttik?
 
-Henüz uygulama çalıştırılmadığından bulgu yoktur. Başarısız vakalar ve çözülemeyen sorunlar da aşağıya eklenecektir.
+Yerel kontroller SQLite demo yüklemesini, kapasite ve özellik filtrelerini, bütçe doğrulamasını, tarihe bağlı fiyat ve müsaitliği ve taklit model yanıtını kapsadı. Ders eval ve red team sonuçları ayrıca eklenecektir.
 
 | Tarih/vaka | Sorun | Değişiklik | Yeniden test | Kalan sınır |
 |---|---|---|---|---|

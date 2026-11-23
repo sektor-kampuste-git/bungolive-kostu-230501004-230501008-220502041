@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bungolive | Sapanca Bungalovları</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <nav aria-label="Ana menü"><a href="#kesfet">İlanları keşfet</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="region">SAPANCA VE ÇEVRESİ</p>
+        <h1>Sapanca’da<br>bungalov keşfet.</h1>
+        <p>Tarihlerini, bütçeni ve aradığın olanakları seç. Sana uyan konaklamaları karşılaştır.</p>
+      </div>
+    </section>
+    <div class="layout" id="kesfet">
+      <aside class="sidebar">
+        <form id="filters" class="panel">
+          <h2>Filtreler</h2>
+          <div class="dates">
+            <label>Giriş <input type="date" name="check_in"></label>
+            <label>Çıkış <input type="date" name="check_out"></label>
+          </div>
+          <label>Kişi sayısı <input type="number" name="guests" min="1" max="30" placeholder="Örn. 2"></label>
+          <label>En yüksek bütçe (₺) <input type="number" name="budget" min="1" max="10000000" placeholder="Örn. 5000"></label>
+          <label>Bütçe türü
+            <select name="budget_type"><option value="nightly">Gecelik</option><option value="total">Toplam</option></select>
+          </label>
+          <fieldset>
+            <legend>Olanaklar</legend>
+            <label><input type="checkbox" name="private_pool" value="1"> Özel havuz</label>
+            <label><input type="checkbox" name="heated_pool" value="1"> Isıtmalı havuz</label>
+            <label><input type="checkbox" name="pets_allowed" value="1"> Evcil hayvan kabulü</label>
+          </fieldset>
+          <div class="actions"><button type="submit">Sonuçları göster</button><button class="secondary" type="reset">Temizle</button></div>
+        </form>
+      </aside>
+      <div class="content">
+        <form id="ai-search" class="panel assistant">
+          <h2>Türkçe AI araması</h2>
+          {% if ai_enabled %}
+          <label for="message">Nasıl bir konaklama arıyorsun?</label>
+          <textarea id="message" name="message" maxlength="800" required placeholder="İki kişiyiz, özel havuz olsun. Gecelik en fazla 5.000 TL."></textarea>
+          <button type="submit">AI ile ara</button>
+          {% else %}
+          <p>AI araması için model bağlantısı gerekiyor. İlanları filtrelerle keşfedebilirsin.</p>
+          {% endif %}
+        </form>
+        <section aria-labelledby="results-title">
+          <div class="section-heading"><h2 id="results-title">Bungalovlar</h2><span class="tag">Sentetik demo ilanları</span></div>
+          <p id="status" role="status" aria-live="polite"></p>
+          <div id="listings" class="listings"></div>
+        </section>
+        <section id="comparison" class="panel comparison" aria-labelledby="comparison-title" hidden>
+          <h2 id="comparison-title">Karşılaştırma</h2>
+          <div class="table-wrap" id="comparison-table"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer>Bungolive · Bulut Bilişim ve Yapay Zeka Teknolojileri ders projesi</footer>
+</body>
+</html>

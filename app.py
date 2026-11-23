@@ -2,7 +2,7 @@ from contextlib import closing
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 import ai_search
 from database import connect, initialize
@@ -19,6 +19,10 @@ def create_app(database_path=None):
     def results(filters):
         with closing(connect(database)) as connection:
             return find_listings(connection, filters)
+
+    @app.get("/")
+    def index():
+        return render_template("index.html", ai_enabled=ai_search.enabled())
 
     @app.get("/api/listings")
     def listings():
