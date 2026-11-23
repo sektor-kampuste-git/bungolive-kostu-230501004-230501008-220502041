@@ -38,7 +38,7 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
 
 ### Demo rezervasyon talebi
 
@@ -54,9 +54,13 @@ Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
-**İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını güncelleyebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. Demo ilanlarının değişiklikleri kaydedildiğinde misafir arayüzüne yansır. Yayın onayı yönetici paneliyle eklenecek.
+**İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını incelemeye gönderebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. İlan başına bir değişiklik inceleme bekleyebilir. Misafir arayüzü yönetici kararı verilene kadar son onaylı içeriği gösterir.
 
 İşletmeci hesabı, talepler, takvim ve ilan değişiklikleri seçili veritabanında tutulur.
+
+### Demo yönetici paneli
+
+`python -m flask --app app create-admin bungolive-admin` komutuyla bir yönetici hesabı oluştur. Oturum anahtarını ayarladıktan sonra `/isletmeci/giris` adresinde yönetici olarak giriş yap. Panel, yayımdaki ve önerilen değerleri yan yana gösterir. **Onayla ve yayımla** değişikliği arama sonuçlarına yansıtır. **Reddet** kararı yayımdaki içeriği korur. Yönetici onayı işletmenin yasal olarak doğrulandığı anlamına gelmez.
 
 ### Supabase ile kalıcı önizleme
 

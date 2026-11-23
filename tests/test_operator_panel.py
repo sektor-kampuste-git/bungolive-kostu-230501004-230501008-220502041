@@ -1,4 +1,5 @@
 import unittest
+import re
 from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -22,12 +23,12 @@ class OperatorPanelTests(unittest.TestCase):
         )
         self.assertEqual(result.exit_code, 0, result.output)
 
-    def login(self):
+    def login(self, username="test-operator"):
         self.client.get("/isletmeci/giris")
         with self.client.session_transaction() as session:
             csrf = session["operator_csrf"]
         result = self.client.post("/isletmeci/giris", data={
-            "csrf": csrf, "username": "test-operator", "password": self.password,
+            "csrf": csrf, "username": username, "password": self.password,
         })
         self.assertEqual(result.status_code, 303)
         with self.client.session_transaction() as session:
@@ -114,7 +115,28 @@ class OperatorPanelTests(unittest.TestCase):
         self.assertEqual(self.client.post(endpoint, data={**update, "name": ""}).status_code, 400)
         self.assertEqual(self.client.post(endpoint, data={**update, "csrf": ""}).status_code, 400)
         response = self.client.post(endpoint, data=update, follow_redirects=True)
-        self.assertIn("İlan içeriği kaydedildi", response.get_data(as_text=True))
+        self.assertIn("incelemeye gönderildi", response.get_data(as_text=True))
+        self.assertEqual(self.client.post(endpoint, data=update).status_code, 409)
+        self.assertEqual(self.client.get("/isletmeci/yonetim").status_code, 403)
+        old_item = next(item for item in self.client.get("/api/listings?heated_pool=1").json["listings"]
+                        if item["id"] == 1)
+        self.assertEqual(old_item["name"], "Orman Evi")
+
+        admin = self.app.test_cli_runner().invoke(
+            args=["create-admin", "test-admin"], input=f"{self.password}\n{self.password}\n"
+        )
+        self.assertEqual(admin.exit_code, 0, admin.output)
+        for decision in ("rejected", "approved"):
+            admin_csrf = self.login("test-admin")
+            queue = self.client.get("/isletmeci/yonetim").get_data(as_text=True)
+            self.assertIn(update["name"], queue)
+            action = re.search(r'action="(/isletmeci/yonetim/[0-9a-f-]+)"', queue).group(1)
+            self.assertEqual(self.client.post(action, data={"decision": decision}).status_code, 400)
+            self.assertEqual(self.client.post(action, data={"csrf": admin_csrf, "decision": decision}).status_code, 303)
+            self.assertEqual(self.client.post(action, data={"csrf": admin_csrf, "decision": decision}).status_code, 409)
+            if decision == "rejected":
+                self.assertEqual(self.client.get("/api/listings?heated_pool=1").json["listings"][0]["name"], "Orman Evi")
+                self.assertEqual(self.client.post(endpoint, data={**update, "csrf": self.login()}).status_code, 303)
         listings = self.client.get("/api/listings?pets_allowed=1").json["listings"]
         item = next(entry for entry in listings if entry["id"] == 1)
         self.assertEqual((item["name"], item["area"], item["description"]),

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İlan inceleme | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <form method="post" action="{{ url_for('operator.logout') }}">
+      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+      <button type="submit" class="secondary">Çıkış yap</button>
+    </form>
+  </header>
+  <main class="operator-page">
+    <h1>İlan değişikliklerini incele</h1>
+    {% set values = {1: 'Var', 0: 'Yok', none: 'Bilinmiyor'} %}
+    {% for revision in revisions %}
+    <section class="panel review-panel">
+      <h2>{{ revision.published_name }}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alan</th><th>Yayımdaki değer</th><th>Önerilen değer</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ad</th><td>{{ revision.published_name }}</td><td>{{ revision.name }}</td></tr>
+            <tr><th scope="row">Bölge</th><td>{{ revision.published_area }}</td><td>{{ revision.area }}</td></tr>
+            <tr><th scope="row">Açıklama</th><td>{{ revision.published_description }}</td><td>{{ revision.description }}</td></tr>
+            {% for key, label in features.items() %}
+            <tr><th scope="row">{{ label }}</th><td>{{ values[revision['published_' ~ key]] }}</td><td>{{ values[revision[key]] }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <form class="actions" method="post" action="{{ url_for('operator.review_listing', reference=revision.reference) }}">
+        <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+        <button type="submit" name="decision" value="approved">Onayla ve yayımla</button>
+        <button type="submit" class="secondary" name="decision" value="rejected">Reddet</button>
+      </form>
+    </section>
+    {% else %}
+    <p>İnceleme bekleyen ilan değişikliği yok.</p>
+    {% endfor %}
+  </main>
+</body>
+</html>

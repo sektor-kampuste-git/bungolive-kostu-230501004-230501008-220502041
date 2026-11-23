@@ -45,3 +45,25 @@ CREATE TABLE IF NOT EXISTS operator_listings (
 
 CREATE INDEX IF NOT EXISTS reservation_listing_status
     ON reservation_requests (listing_id, status);
+
+CREATE TABLE IF NOT EXISTS administrators (
+    operator_id INTEGER PRIMARY KEY REFERENCES operators(id)
+);
+
+CREATE TABLE IF NOT EXISTS listing_revisions (
+    reference TEXT PRIMARY KEY NOT NULL,
+    listing_id INTEGER NOT NULL REFERENCES listings(id),
+    author_id INTEGER NOT NULL REFERENCES operators(id),
+    name TEXT NOT NULL,
+    area TEXT NOT NULL,
+    description TEXT NOT NULL,
+    private_pool INTEGER CHECK (private_pool IN (0, 1)),
+    heated_pool INTEGER CHECK (heated_pool IN (0, 1)),
+    pets_allowed INTEGER CHECK (pets_allowed IN (0, 1)),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    reviewer_id INTEGER REFERENCES administrators(operator_id),
+    created_at TEXT NOT NULL DEFAULT (CAST(CURRENT_TIMESTAMP AS TEXT))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS listing_one_pending_revision
+    ON listing_revisions (listing_id) WHERE status = 'pending';

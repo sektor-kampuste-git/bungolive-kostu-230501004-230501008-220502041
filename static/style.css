@@ -91,6 +91,8 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .operator-listings a { color: var(--green); text-decoration: underline; }
 .operator-listings > div { display: grid; gap: 6px; }
 .operator-calendar-edit { margin-top: 12px; }
+.review-panel { margin-block: 16px; }
+.review-panel form { margin-top: 12px; }
 @media (max-width: 780px) {
   .hero-inner, .layout, .faq { grid-template-columns: 1fr; }
   .assistant { grid-column: 1; grid-row: auto; margin-top: 24px; }

@@ -15,6 +15,10 @@
     <h1>İlanı düzenle</h1>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+    {% if revision %}
+    {% set review_labels = {'pending': 'İnceleme bekliyor', 'approved': 'Onaylandı', 'rejected': 'Reddedildi'} %}
+    <p>Son değişiklik durumu <strong>{{ review_labels[revision.status] }}</strong></p>
+    {% endif %}
     <form class="panel" method="post">
       <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
       <label>İlan adı <input name="name" value="{{ form.get('name', '') if form is defined else listing.name }}" required maxlength="100"></label>
@@ -30,7 +34,7 @@
         </select>
       </label>
       {% endfor %}
-      <button type="submit">İçeriği kaydet</button>
+      <button type="submit" {% if revision and revision.status == 'pending' %}disabled{% endif %}>İncelemeye gönder</button>
     </form>
   </main>
 </body>
