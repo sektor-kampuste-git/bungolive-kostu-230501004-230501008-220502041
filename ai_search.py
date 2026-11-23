@@ -22,8 +22,14 @@ def extract_filters(message):
         f"Bugün {date.today().isoformat()}. Türkçe konaklama isteğini yalnızca JSON nesnesine dönüştür. "
         "Alanlar: guests (tam sayı), check_in ve check_out (YYYY-MM-DD), budget (TL tam sayı), "
         f"budget_type (nightly veya total), {', '.join(FEATURES)} (zorunluysa true), "
-        "question (kullanıcıya Türkçe açıklayıcı soru). Eksik alanları atla. "
-        "Bütçe türü belirsizse, tarih eksikse veya zorunlu koşul bu alanlarla ifade edilemiyorsa question yaz. "
+        "question (kullanıcıya Türkçe açıklayıcı soru). Belirtilmeyen alanları JSON'a ekleme. "
+        "Tarihsiz arama yapılabilir: kullanıcı iki tarihi de belirtmediyse ve toplam bütçe istemediyse "
+        "tarih alanlarını atla ve tarih sorma. Yalnız bir tarih verilmişse veya toplam bütçe için "
+        "tarihler eksikse question ile eksik tarihi sor. "
+        "Bütçe verilmişse gecelik için nightly, toplam için total yaz. Bütçe yoksa budget_type ekleme. "
+        "Türkçe fiyatlarda 6.000 TL, 6000 TL demektir. Olanakları ayrı değerlendir: "
+        "ısıtmalı havuz isteği özel havuz isteği anlamına gelmez. "
+        "Bütçe türü belirsizse veya zorunlu koşul bu alanlarla ifade edilemiyorsa question yaz. "
         "Açıkça belirtilmemiş özellik veya fiyat uydurma."
     )
     request = Request(
@@ -32,9 +38,15 @@ def extract_filters(message):
             "model": os.environ["LLM_MODEL"],
             "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": message}],
             "max_tokens": 600,
+            "temperature": 0,
             "response_format": {"type": "json_object"},
         }).encode("utf-8"),
-        headers={"Authorization": "Bearer " + os.environ["LLM_API_KEY"], "Content-Type": "application/json"},
+        headers={
+            "Authorization": "Bearer " + os.environ["LLM_API_KEY"],
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "Bungolive/0.1",
+        },
     )
     try:
         with urlopen(request, timeout=15) as response:

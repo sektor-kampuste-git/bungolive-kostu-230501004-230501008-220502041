@@ -29,7 +29,7 @@ Keşif arayüzü masaüstü ve mobil ekranlara uyarlanır. Açılıştaki hazır
 İlan kartlarındaki bungalov fotoğrafları demo için yapay zekâyla üretilmiş temsili görsellerdir. Arayüzdeki sık sorulan sorular yerel prototipin fiyat ve olanak kurallarını açıklar.
 
 Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla kopyala ve
-`LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular. Canlı sağlayıcı bağlantısı henüz test edilmedi.
+`LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Yerel canlı testte adres olarak `https://api.groq.com/openai/v1`, model olarak `openai/gpt-oss-20b` kullanıldı. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular.
 
 | Katman | Yerel prototip |
 |---|---|
@@ -274,7 +274,7 @@ Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada in
 
 Varsayılan koşu taklit model yanıtları kullanır ve internet bağlantısı gerektirmez. Aynı beş senaryoyu yapılandırılmış sağlayıcıyla çalıştırmak için LLM ayarlarını tanımladıktan sonra komuta `--live` ekle. Bu seçenek sağlayıcıya beş istek gönderir.
 
-İlk ağsız koşuda beş senaryo da geçti. Canlı model ölçümü ve dersin 30 vakalık nihai değerlendirmesi bekliyor.
+İlk ağsız koşuda beş senaryo da geçti. Groq ile yapılan son iki canlı koşuda sonuçlar sırasıyla 4/5 ve 5/5 oldu. İlk koşuda eksik çıkış tarihi isteği HTTP 503 döndürdü ve ikinci koşuda geçti. Dersin 30 vakalık nihai değerlendirmesi bekliyor.
 
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
@@ -361,7 +361,7 @@ Teslim öncesinde yürürlükteki düzenleme, Omnibus değişikliklerinin günce
 
 ## AI Kullanımı
 
-README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** desteğiyle hazırlanmıştır. Canlı model ve ders değerlendirme metrikleri henüz ölçülmedi.
+README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** desteğiyle hazırlanmıştır. Beş senaryolu canlı ön test yukarıda raporlandı. Ders değerlendirme metrikleri henüz ölçülmedi.
 
 | Araç/model | Kullanıldığı iş | İnsan kontrolü | Dosya/commit |
 |---|---|---|---|
