@@ -5,7 +5,7 @@
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
 **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-**Canlı demo:** Henüz yayımlanmadı · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Çalışan yerel misafir prototipi
+**Canlı demo:** [Bungolive](https://bungolive-demo.onrender.com/) · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Misafir prototipi yayında
 
 ## Yerel prototipi çalıştırma
 
@@ -38,7 +38,7 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, rezervasyon talepleri, RAG, canlı yayına alma ve eval raporları sonraki aşamadadır. Yerel sürüm Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, rezervasyon talepleri, RAG ve nihai eval raporları sonraki aşamadadır. Misafir prototipi Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
 
 ## Render üzerinde demo yayını
 
@@ -386,7 +386,7 @@ Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dok
 2. **Uçtan uca ürün:** Türkçe RAG, kaynaklı karşılaştırma, fiyat/tarih hesapları, rol bazlı paneller, insan onaylı talep akışı, iki sağlayıcı ve ücretsiz yayın.
 3. **Ölçüm ve teslim:** En az 30 eval, insanla kalibre hakem, en az sekiz red team saldırısı, ağsız testler, CI, tarihli maliyetler, model kartı, kullanım senaryosu, `TESLIM.md`, en fazla altı sayfalık teslim PDF'i, iki dakikalık video ve üç dakikalık sunum.
 
-Yerel prototip sentetik veriyle çalışır. İzinli ilan verileri, bulut yayını, canlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 ve gizli pencerede girişi olmayan demo erişimi teslim öncesinde doğrulanacaktır.
+Yerel ve Render demo sürümleri sentetik veriyle çalışır. Render ana sayfasına, sağlık kontrolüne ve ilan API’sine giriş yapmadan erişim doğrulandı. İzinli ilan verileri, kapsamlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 hedefleniyor.
 
 ### Ne Bozuldu, Nasıl Düzelttik?
 
