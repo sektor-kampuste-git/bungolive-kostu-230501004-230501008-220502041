@@ -13,6 +13,8 @@ from database import INTEGRITY_ERRORS, connect, write_transaction
 from reservations import quote
 from search import FEATURES
 
+LISTING_CONTENT_FIELDS = ("name", "area", "description", *FEATURES)
+
 
 def decide(connection, operator_id, reference, decision):
     with write_transaction(connection):
@@ -215,13 +217,12 @@ def register_operator_panel(app, database):
                 try:
                     with write_transaction(connection):
                         owned_listing(connection, operator_id, listing_id)
+                        fields = ("reference", "listing_id", "author_id", *LISTING_CONTENT_FIELDS, "created_at")
+                        placeholders = ", ".join("?" for _ in fields)
                         connection.execute(
-                            """INSERT INTO listing_revisions
-                               (reference, listing_id, author_id, name, area, description, private_pool,
-                                heated_pool, pets_allowed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                            (str(uuid4()), listing_id, operator_id, content["name"], content["area"],
-                             content["description"], content["private_pool"], content["heated_pool"],
-                             content["pets_allowed"], datetime.now(UTC).isoformat(timespec="microseconds")),
+                            f"INSERT INTO listing_revisions ({', '.join(fields)}) VALUES ({placeholders})",
+                            (str(uuid4()), listing_id, operator_id, *(content[key] for key in LISTING_CONTENT_FIELDS),
+                             datetime.now(UTC).isoformat(timespec="microseconds")),
                         )
                 except INTEGRITY_ERRORS:
                     return "Bu ilan için inceleme bekleyen bir değişiklik var.", 409
@@ -235,10 +236,9 @@ def register_operator_panel(app, database):
         with closing(connect(database)) as connection:
             if not is_admin(connection, session["operator_id"]):
                 abort(403)
+            published_fields = ", ".join(f"l.{key} AS published_{key}" for key in LISTING_CONTENT_FIELDS)
             revisions = connection.execute(
-                """SELECT r.*, l.name AS published_name, l.area AS published_area,
-                          l.description AS published_description, l.private_pool AS published_private_pool,
-                          l.heated_pool AS published_heated_pool, l.pets_allowed AS published_pets_allowed
+                f"""SELECT r.*, {published_fields}
                    FROM listing_revisions r JOIN listings l ON l.id = r.listing_id
                    WHERE r.status = 'pending' ORDER BY r.created_at, r.reference"""
             ).fetchall()
@@ -261,11 +261,10 @@ def register_operator_panel(app, database):
             if revision["status"] != "pending":
                 abort(409)
             if decision == "approved":
+                fields = ", ".join(f"{key} = ?" for key in LISTING_CONTENT_FIELDS)
                 connection.execute(
-                    """UPDATE listings SET name = ?, area = ?, description = ?, private_pool = ?,
-                       heated_pool = ?, pets_allowed = ?, updated_on = ? WHERE id = ?""",
-                    (revision["name"], revision["area"], revision["description"], revision["private_pool"],
-                     revision["heated_pool"], revision["pets_allowed"], date.today().isoformat(),
+                    f"UPDATE listings SET {fields}, updated_on = ? WHERE id = ?",
+                    (*(revision[key] for key in LISTING_CONTENT_FIELDS), date.today().isoformat(),
                      revision["listing_id"]),
                 )
             connection.execute(

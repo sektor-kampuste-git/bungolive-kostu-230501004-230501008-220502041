@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from app import create_app
+from amenities import FEATURES
 
 
 class OperatorPanelTests(unittest.TestCase):
@@ -106,9 +107,9 @@ class OperatorPanelTests(unittest.TestCase):
     def test_listing_edit_is_owned_and_updates_public_filters(self):
         csrf = self.login()
         endpoint = "/isletmeci/ilanlar/1/icerik"
-        update = {"csrf": csrf, "name": "Orman Evi Demo", "area": "Sapanca",
+        update = {**dict.fromkeys(FEATURES, "unknown"), "csrf": csrf, "name": "Orman Evi Demo", "area": "Sapanca",
                   "description": "Ağaçların arasında demo konaklama.",
-                  "private_pool": "unknown", "heated_pool": "0", "pets_allowed": "1"}
+                  "heated_pool": "0", "pets_allowed": "1", "wifi": "0", "barbecue": "1"}
         self.assertEqual(self.client.get(endpoint).status_code, 200)
         self.assertEqual(self.client.get("/isletmeci/ilanlar/2/icerik").status_code, 404)
         self.assertEqual(self.client.post("/isletmeci/ilanlar/2/icerik", data=update).status_code, 404)
@@ -121,6 +122,8 @@ class OperatorPanelTests(unittest.TestCase):
         old_item = next(item for item in self.client.get("/api/listings?heated_pool=1").json["listings"]
                         if item["id"] == 1)
         self.assertEqual(old_item["name"], "Orman Evi")
+        self.assertEqual(old_item["wifi"], 1)
+        self.assertIsNone(old_item["barbecue"])
 
         admin = self.app.test_cli_runner().invoke(
             args=["create-admin", "test-admin"], input=f"{self.password}\n{self.password}\n"
@@ -143,5 +146,9 @@ class OperatorPanelTests(unittest.TestCase):
                          (update["name"], update["area"], update["description"]))
         self.assertIsNone(item["private_pool"])
         self.assertEqual(item["heated_pool"], 0)
+        self.assertEqual((item["wifi"], item["barbecue"]), (0, 1))
+        matched = self.client.get("/api/listings?barbecue=1&pets_allowed=1").json["listings"]
+        self.assertEqual({entry["id"] for entry in matched}, {1, 3})
+        self.assertNotIn(1, {entry["id"] for entry in self.client.get("/api/listings?wifi=1").json["listings"]})
         self.assertEqual((item["capacity"], item["nightly_price"]), (2, 4800))
         self.assertEqual(self.client.get("/api/listings?heated_pool=1").json["listings"], [])

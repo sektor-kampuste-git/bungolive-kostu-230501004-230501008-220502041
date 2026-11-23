@@ -8,6 +8,7 @@ from flask import Flask, jsonify, render_template, request
 
 import ai_search
 import reservations
+from amenities import FEATURES, FEATURE_GROUPS
 from database import connect, initialize, is_postgres
 from operator_panel import register_operator_panel
 from search import find_listings
@@ -35,7 +36,8 @@ def create_app(database_path=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html", ai_enabled=ai_search.enabled())
+        return render_template("index.html", ai_enabled=ai_search.enabled(),
+                               amenity_groups=FEATURE_GROUPS, amenities=FEATURES)
 
     @app.get("/healthz")
     def health():

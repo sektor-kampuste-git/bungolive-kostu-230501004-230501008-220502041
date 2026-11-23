@@ -1,10 +1,6 @@
 from datetime import date, timedelta
 
-FEATURES = {
-    "private_pool": "Özel havuz",
-    "heated_pool": "Isıtmalı havuz",
-    "pets_allowed": "Evcil hayvan kabulü",
-}
+from amenities import FEATURES
 
 
 def validate_filters(params):

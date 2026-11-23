@@ -29,6 +29,8 @@ Keşif arayüzü masaüstü ve mobil ekranlara uyarlanır. Açılıştaki hazır
 
 Türkçe AI araması menünün altında yer alır. Ana sayfadaki kaydırmalı rehber keşif, fiyat hesabı ve karşılaştırmayı gösterir. Bir ilan kartına tıklayarak temsili dış ve iç mekân fotoğrafları arasında geçebilir, fiyatı ve olanakları inceleyip demo talebi oluşturabilirsin.
 
+Arama, ilan ayrıntıları ve karşılaştırma 14 olanağı destekler. Filtreler havuz ve dinlenme, konfor ve erişim, manzara ve açık hava başlıkları altında toplanır. Birden fazla olanak seçtiğinde ilanların hepsini karşılaması gerekir. Bilgisi belirsiz bir olanak zorunlu eşleşme sayılmaz.
+
 Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla kopyala ve
 `LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Yerel canlı testte adres olarak `https://api.groq.com/openai/v1`, model olarak `openai/gpt-oss-20b` kullanıldı. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular.
 

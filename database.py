@@ -6,6 +6,8 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
+from amenities import FEATURES
+
 ROOT = Path(__file__).resolve().parent
 INTEGRITY_ERRORS = (sqlite3.IntegrityError, psycopg.IntegrityError)
 DEMO_LISTINGS = [
@@ -14,6 +16,13 @@ DEMO_LISTINGS = [
     (3, "Sedir Bungalov", "Maşukiye", "Bahçeli, şömineli aile bungalovu.", 5, 1, 0, 1, 5200, 500),
     (4, "Çam Teras", "Kurtköy", "Ormana bakan, iki kişilik teraslı bungalov.", 2, 0, None, 1, 3200, 0),
 ]
+EXTRA_AMENITIES = [key for key in FEATURES if key not in {"private_pool", "heated_pool", "pets_allowed"}]
+DEMO_AMENITIES = {
+    1: {"wifi", "kitchen", "parking", "forest_view", "terrace", "hot_tub"},
+    2: {"wifi", "air_conditioning", "kitchen", "parking", "lake_view", "private_garden"},
+    3: {"fireplace", "wifi", "kitchen", "parking", "private_garden", "barbecue"},
+    4: {"air_conditioning", "kitchen", "forest_view", "terrace"},
+}
 
 
 class PostgresConnection(psycopg.Connection):
@@ -57,6 +66,14 @@ def write_transaction(connection):
             yield
 
 
+def add_amenity_columns(connection, table):
+    existing = {column[0] for column in connection.execute(f"SELECT * FROM {table} LIMIT 0").description}
+    added = [key for key in EXTRA_AMENITIES if key not in existing]
+    for key in added:
+        connection.execute(f"ALTER TABLE {table} ADD COLUMN {key} INTEGER CHECK ({key} IN (0, 1))")
+    return added
+
+
 def initialize(database, start=None):
     if not is_postgres(database):
         Path(database).parent.mkdir(parents=True, exist_ok=True)
@@ -76,10 +93,27 @@ def initialize(database, start=None):
         for statement in schema.split(";"):
             if statement.strip():
                 connection.execute(statement)
+        added = add_amenity_columns(connection, "listings")
+        added_to_revisions = add_amenity_columns(connection, "listing_revisions")
         connection.executemany(
-            "INSERT INTO listings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+            """INSERT INTO listings (id, name, area, description, capacity, private_pool, heated_pool,
+               pets_allowed, nightly_price, cleaning_fee, source, updated_on)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING""",
             [(*listing, "Sentetik demo verisi", start.isoformat()) for listing in DEMO_LISTINGS],
         )
+        for key in added:
+            for listing_id, amenities in DEMO_AMENITIES.items():
+                if key in amenities:
+                    connection.execute(
+                        f"UPDATE listings SET {key} = 1 WHERE id = ? AND source = ?",
+                        (listing_id, "Sentetik demo verisi"),
+                    )
+        for key in added_to_revisions:
+            connection.execute(
+                f"""UPDATE listing_revisions SET {key} = (
+                    SELECT {key} FROM listings WHERE listings.id = listing_revisions.listing_id
+                )"""
+            )
         connection.executemany(
             "INSERT INTO listing_nights VALUES (?, ?, ?, ?) ON CONFLICT (listing_id, night) DO NOTHING",
             [

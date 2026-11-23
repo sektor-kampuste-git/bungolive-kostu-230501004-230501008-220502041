@@ -67,6 +67,10 @@ input[type=checkbox] { accent-color: var(--green); }
 fieldset { margin: 0; padding: 0; border: 0; }
 legend { font-size: .86rem; font-weight: 700; margin-bottom: 6px; }
 fieldset label { display: flex; gap: 6px; align-items: center; margin-block: 5px; }
+.amenity-filters { display: grid; gap: 10px; }
+.amenity-filters h3 { margin: 0; font-size: 1rem; color: var(--green); }
+.amenity-filters fieldset + fieldset { border-top: 1px solid var(--border); }
+.amenity-filters legend { color: var(--muted); }
 button { background: var(--green); color: white; border: 1px solid var(--green); padding: 9px 12px; border-radius: 24px; font: inherit; font-size: .87rem; cursor: pointer; }
 button:hover { background: #27624a; }
 button.secondary { background: white; color: var(--green); border-color: var(--border); }

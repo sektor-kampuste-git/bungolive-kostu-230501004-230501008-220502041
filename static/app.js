@@ -27,11 +27,7 @@ try {
 const money = new Intl.NumberFormat("tr-TR", {
   style: "currency", currency: "TRY", maximumFractionDigits: 0,
 });
-const features = {
-  private_pool: "Özel havuz",
-  heated_pool: "Isıtmalı havuz",
-  pets_allowed: "Evcil hayvan kabulü",
-};
+const features = JSON.parse(document.querySelector("#amenities-data").textContent);
 let currentRequest;
 let currentListings = [];
 let searching = false;
@@ -288,8 +284,8 @@ function renderListings(items) {
     const body = element("div", "", "card-body");
     const tags = element("ul", "", "features");
     tags.append(element("li", item.capacity + " kişi"));
-    for (const [key, label] of Object.entries(features)) {
-      if (item[key] === 1) tags.append(element("li", label));
+    for (const [, label] of Object.entries(features).filter(([key]) => item[key] === 1).slice(0, 3)) {
+      tags.append(element("li", label));
     }
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";

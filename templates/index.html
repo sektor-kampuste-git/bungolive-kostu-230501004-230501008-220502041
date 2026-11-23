@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bungolive | Sapanca Bungalovları</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="application/json" id="amenities-data">{{ amenities|tojson }}</script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
@@ -80,12 +81,17 @@
           <label>Bütçe türü
             <select name="budget_type"><option value="nightly">Gecelik</option><option value="total">Toplam</option></select>
           </label>
-          <fieldset>
-            <legend>Olanaklar</legend>
-            <label><input type="checkbox" name="private_pool" value="1"> Özel havuz</label>
-            <label><input type="checkbox" name="heated_pool" value="1"> Isıtmalı havuz</label>
-            <label><input type="checkbox" name="pets_allowed" value="1"> Evcil hayvan kabulü</label>
-          </fieldset>
+          <div class="amenity-filters" role="group" aria-labelledby="amenity-heading">
+            <h3 id="amenity-heading">Olanaklar</h3>
+            {% for group, options in amenity_groups.items() %}
+            <fieldset>
+              <legend>{{ group }}</legend>
+              {% for key, label in options.items() %}
+              <label><input type="checkbox" name="{{ key }}" value="1"> {{ label }}</label>
+              {% endfor %}
+            </fieldset>
+            {% endfor %}
+          </div>
           <div class="actions"><button type="submit">Sonuçları göster</button><button class="secondary" type="reset">Temizle</button></div>
         </form>
       </aside>

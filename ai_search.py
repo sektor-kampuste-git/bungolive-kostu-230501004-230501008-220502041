@@ -21,7 +21,8 @@ def extract_filters(message):
     system_prompt = (
         f"Bugün {date.today().isoformat()}. Türkçe konaklama isteğini yalnızca JSON nesnesine dönüştür. "
         "Alanlar: guests (tam sayı), check_in ve check_out (YYYY-MM-DD), budget (TL tam sayı), "
-        f"budget_type (nightly veya total), {', '.join(FEATURES)} (zorunluysa true), "
+        "budget_type (nightly veya total), "
+        f"olanaklar (zorunluysa true): {', '.join(f'{key} = {label}' for key, label in FEATURES.items())}, "
         "question (kullanıcıya Türkçe açıklayıcı soru). Belirtilmeyen alanları JSON'a ekleme. "
         "Tarihsiz arama yapılabilir: kullanıcı iki tarihi de belirtmediyse ve toplam bütçe istemediyse "
         "tarih alanlarını atla ve tarih sorma. Yalnız bir tarih verilmişse veya toplam bütçe için "
