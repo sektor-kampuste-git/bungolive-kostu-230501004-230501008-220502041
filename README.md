@@ -5,7 +5,7 @@
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
 **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-**Canlı demo:** [Bungolive](https://bungolive-demo.onrender.com/) · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Misafir prototipi yayında
+**Canlı demo:** Geliştirme süresince askıda · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Yerel geliştirme ve test
 
 ## Yerel prototipi çalıştırma
 
@@ -413,7 +413,7 @@ Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dok
 2. **Uçtan uca ürün:** Türkçe RAG, kaynaklı karşılaştırma, fiyat/tarih hesapları, rol bazlı paneller, insan onaylı talep akışı, iki sağlayıcı ve ücretsiz yayın.
 3. **Ölçüm ve teslim:** En az 30 eval, insanla kalibre hakem, en az sekiz red team saldırısı, ağsız testler, CI, tarihli maliyetler, model kartı, kullanım senaryosu, `TESLIM.md`, en fazla altı sayfalık teslim PDF'i, iki dakikalık video ve üç dakikalık sunum.
 
-Yerel ve Render demo sürümleri sentetik veriyle çalışır. Render ana sayfasına, sağlık kontrolüne ve ilan API’sine giriş yapmadan erişim doğrulandı. İzinli ilan verileri, kapsamlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 hedefleniyor.
+Yerel prototip sentetik veriyle çalışır. Render misafir demosunun girişsiz erişimi daha önce doğrulandı ve servis geliştirme süresince askıya alındı. İzinli ilan verileri, kapsamlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 hedefleniyor.
 
 ### Ne Bozuldu, Nasıl Düzelttik?
 
