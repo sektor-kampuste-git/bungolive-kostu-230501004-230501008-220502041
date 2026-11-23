@@ -75,3 +75,29 @@ class OperatorPanelTests(unittest.TestCase):
                                   data={"csrf": csrf, "decision": "rejected"}, follow_redirects=True)
         self.assertIn("Reddedildi", result.get_data(as_text=True))
         self.assertEqual(self.client.post("/api/reservation-quote", json=terms).status_code, 200)
+
+    def test_calendar_changes_quotes_and_protects_owned_and_reserved_nights(self):
+        reference, terms = self.reservation(1)
+        csrf = self.login()
+        endpoint = "/isletmeci/ilanlar/1/takvim"
+        other = "/isletmeci/ilanlar/2/takvim"
+        update = {"csrf": csrf, "night": terms["check_in"], "price": "7250", "available": "1"}
+
+        self.assertIn("Orman Evi takvimi", self.client.get(endpoint).get_data(as_text=True))
+        self.assertEqual(self.client.get(other).status_code, 404)
+        self.assertEqual(self.client.post(other, data=update).status_code, 404)
+        self.assertEqual(self.client.post(endpoint, data={**update, "price": "-1"}).status_code, 400)
+        self.assertEqual(self.client.post(endpoint, data=update).status_code, 303)
+        self.assertEqual(self.client.post("/api/reservation-quote", json=terms).json["quoted_total"], 7650)
+
+        changed = self.client.post(f"/isletmeci/talepler/{reference}",
+                                   data={"csrf": csrf, "decision": "accepted"}, follow_redirects=True)
+        self.assertIn("Fiyat değişti", changed.get_data(as_text=True))
+        current, _ = self.reservation(1)
+        self.client.post(f"/isletmeci/talepler/{current}", data={"csrf": csrf, "decision": "accepted"})
+        blocked = self.client.post(endpoint, data=update)
+        self.assertEqual(blocked.status_code, 400)
+        self.assertIn("tekrar açılamaz", blocked.get_data(as_text=True))
+        self.assertEqual(self.client.post("/api/reservation-quote", json=terms).status_code, 409)
+        next_night = self.client.post(endpoint, data={**update, "night": terms["check_out"]})
+        self.assertEqual(next_night.status_code, 303)

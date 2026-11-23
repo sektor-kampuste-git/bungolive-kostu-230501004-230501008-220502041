@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ listing.name }} takvimi | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <a href="{{ url_for('operator.dashboard') }}">Taleplere dön</a>
+  </header>
+  <main class="operator-page operator-login">
+    <h1>{{ listing.name }} takvimi</h1>
+    <form class="panel" method="get">
+      <label>Gece <input name="night" type="date" min="{{ today }}" value="{{ night }}" required></label>
+      <button type="submit">Geceyi göster</button>
+    </form>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+    {% if entry %}
+    <form class="panel operator-calendar-edit" method="post">
+      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+      <input type="hidden" name="night" value="{{ night }}">
+      <label>Gecelik fiyat (₺) <input name="price" type="number" min="0" max="10000000" value="{{ entry.price if entry.price is not none else '' }}" required></label>
+      <label>Müsaitlik
+        <select name="available">
+          <option value="1" {% if entry.available %}selected{% endif %}>Açık</option>
+          <option value="0" {% if not entry.available %}selected{% endif %}>Kapalı</option>
+        </select>
+      </label>
+      <button type="submit">Takvimi kaydet</button>
+    </form>
+    {% endif %}
+  </main>
+</body>
+</html>

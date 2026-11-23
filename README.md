@@ -38,7 +38,7 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ilan yönetimi, yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, ilan içeriği yönetimi, yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
 
 ### Demo rezervasyon talebi
 
@@ -52,7 +52,9 @@ Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine
 2. `python -m flask --app app create-operator orman-isletmecisi 1` komutuyla Orman Evi ilanına işletmeci ata. Parolayı gizli giriş istemiyle gir. Komuta başka ilan kimlikleri ekleyerek aynı işletmeciye birden fazla ilan atayabilirsin.
 3. Uygulamayı başlat ve `/isletmeci/` adresinde giriş yap. Panel yalnızca atanan ilanlara gelen talepleri gösterir. Kabul, fiyatı ve müsaitliği yeniden kontrol eder ve ilgili geceleri tek işlemde kapatır. Ret kararı takvimi etkilemez.
 
-İşletmeci hesabı ve talepler yerel SQLite dosyasında tutulur. Kalıcı bulut verisi ve ilan yönetimi daha sonraki aşamadadır.
+Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
+
+İşletmeci hesabı, talepler ve takvim değişiklikleri yerel SQLite dosyasında tutulur. Kalıcı bulut verisi ve ilan içeriği yönetimi daha sonraki aşamadadır.
 
 ## Render üzerinde demo yayını
 

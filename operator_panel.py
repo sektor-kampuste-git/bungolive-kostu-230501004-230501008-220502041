@@ -2,6 +2,7 @@ import hmac
 import re
 import sqlite3
 from contextlib import closing
+from datetime import date
 from secrets import token_urlsafe
 
 import click
@@ -39,6 +40,38 @@ def decide(connection, operator_id, reference, decision):
                 (reservation["listing_id"], reservation["check_in"], reservation["check_out"]),
             )
         connection.execute("UPDATE reservation_requests SET status = ? WHERE reference = ?", (decision, reference))
+
+
+def owned_listing(connection, operator_id, listing_id):
+    listing = connection.execute(
+        """SELECT l.id, l.name FROM listings l
+           JOIN operator_listings o ON o.listing_id = l.id
+           WHERE o.operator_id = ? AND l.id = ?""",
+        (operator_id, listing_id),
+    ).fetchone()
+    if listing is None:
+        abort(404)
+    return listing
+
+
+def update_night(connection, operator_id, listing_id, night, price, available):
+    with connection:
+        connection.execute("BEGIN IMMEDIATE")
+        owned_listing(connection, operator_id, listing_id)
+        reserved = connection.execute(
+            """SELECT 1 FROM reservation_requests
+               WHERE listing_id = ? AND status = 'accepted' AND check_in <= ? AND check_out > ?
+               LIMIT 1""",
+            (listing_id, night, night),
+        ).fetchone()
+        if reserved and available:
+            raise ValueError("Kabul edilmiş talebin gecesi tekrar açılamaz.")
+        updated = connection.execute(
+            "UPDATE listing_nights SET price = ?, available = ? WHERE listing_id = ? AND night = ?",
+            (price, available, listing_id, night),
+        )
+        if not updated.rowcount:
+            raise ValueError("Bu gece demo takviminde bulunamadı.")
 
 
 def register_operator_panel(app, database):
@@ -84,6 +117,11 @@ def register_operator_panel(app, database):
     @panel.get("/")
     def dashboard():
         with closing(connect(database)) as connection:
+            listings = connection.execute(
+                """SELECT l.id, l.name FROM listings l JOIN operator_listings o ON o.listing_id = l.id
+                   WHERE o.operator_id = ? ORDER BY l.name""",
+                (session["operator_id"],),
+            ).fetchall()
             requests = connection.execute(
                 """SELECT r.*, l.name FROM reservation_requests r
                    JOIN operator_listings o ON o.listing_id = r.listing_id
@@ -92,7 +130,48 @@ def register_operator_panel(app, database):
                    ORDER BY (r.status = 'pending') DESC, r.created_at DESC""",
                 (session["operator_id"],),
             ).fetchall()
-        return render_template("operator_dashboard.html", requests=requests, error=session.pop("operator_error", None))
+        return render_template("operator_dashboard.html", requests=requests, listings=listings,
+                               error=session.pop("operator_error", None))
+
+    @panel.route("/ilanlar/<int:listing_id>/takvim", methods=["GET", "POST"])
+    def calendar(listing_id):
+        if listing_id > 2**63 - 1:
+            abort(404)
+        today = date.today().isoformat()
+        values = request.form if request.method == "POST" else request.args
+        night = values.get("night", today)
+        error = None
+        entry = None
+        with closing(connect(database)) as connection:
+            listing = owned_listing(connection, session["operator_id"], listing_id)
+            try:
+                parsed = date.fromisoformat(night)
+            except ValueError:
+                parsed = None
+            if parsed is None or parsed.isoformat() != night or night < today:
+                error = "Bugün veya sonrası için geçerli bir tarih seç."
+            else:
+                entry = connection.execute(
+                    "SELECT price, available FROM listing_nights WHERE listing_id = ? AND night = ?",
+                    (listing_id, night),
+                ).fetchone()
+                if entry is None:
+                    error = "Bu gece demo takviminde bulunamadı."
+            if request.method == "POST" and error is None:
+                price = values.get("price", "")
+                available = values.get("available")
+                if not re.fullmatch(r"[0-9]{1,8}", price) or int(price) > 10_000_000 or available not in ("0", "1"):
+                    error = "Geçerli bir fiyat ve müsaitlik durumu seç."
+                else:
+                    try:
+                        update_night(connection, session["operator_id"], listing_id, night, int(price), int(available))
+                    except ValueError as problem:
+                        error = str(problem)
+                    else:
+                        session["calendar_notice"] = "Takvim güncellendi."
+                        return redirect(url_for("operator.calendar", listing_id=listing_id, night=night), code=303)
+        return render_template("operator_calendar.html", listing=listing, entry=entry, today=today,
+                               night=night, error=error, notice=session.pop("calendar_notice", None)), 400 if error else 200
 
     @panel.post("/talepler/<uuid:reference>")
     def decision(reference):

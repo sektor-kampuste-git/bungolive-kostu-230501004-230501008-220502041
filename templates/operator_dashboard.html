@@ -15,6 +15,13 @@
     </form>
   </header>
   <main class="operator-page">
+    {% if listings %}
+    <nav class="panel operator-listings" aria-label="İlan takvimleri">
+      {% for listing in listings %}
+      <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">{{ listing.name }} takvimi</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
     <h1>Rezervasyon talepleri</h1>
     <p>Demo ilanlarına gelen talepleri burada yanıtlayabilirsin.</p>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}

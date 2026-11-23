@@ -87,6 +87,9 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .operator-page h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
 .operator-login { max-width: 480px; }
 .operator-login form { display: grid; gap: 14px; }
+.operator-listings { display: flex; flex-wrap: wrap; gap: 16px; }
+.operator-listings a { color: var(--green); text-decoration: underline; }
+.operator-calendar-edit { margin-top: 12px; }
 @media (max-width: 780px) {
   .hero-inner, .layout, .faq { grid-template-columns: 1fr; }
   .assistant { grid-column: 1; grid-row: auto; margin-top: 24px; }
