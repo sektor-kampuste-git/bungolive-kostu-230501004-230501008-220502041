@@ -1,0 +1,46 @@
+from contextlib import closing
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify, request
+
+import ai_search
+from database import connect, initialize
+from search import find_listings
+
+
+def create_app(database_path=None):
+    load_dotenv()
+    app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 4096
+    database = database_path or Path(app.instance_path) / "bungolive.sqlite3"
+    initialize(database)
+
+    def results(filters):
+        with closing(connect(database)) as connection:
+            return find_listings(connection, filters)
+
+    @app.get("/api/listings")
+    def listings():
+        try:
+            return jsonify(listings=results(request.args))
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+
+    @app.post("/api/ai-search")
+    def ai_listings():
+        payload = request.get_json(silent=True)
+        message = payload.get("message") if isinstance(payload, dict) else None
+        if not isinstance(message, str) or not 1 <= len(message.strip()) <= 800:
+            return jsonify(error="1–800 karakter arasında bir konaklama isteği yaz."), 400
+        try:
+            filters, question = ai_search.extract_filters(message.strip())
+            if question:
+                return jsonify(question=question)
+            return jsonify(filters=filters, listings=results(filters)[:3])
+        except ai_search.ModelUnavailable as error:
+            return jsonify(error=str(error)), 503
+        except ValueError as error:
+            return jsonify(question=str(error))
+
+    return app
