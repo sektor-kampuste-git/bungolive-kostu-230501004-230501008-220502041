@@ -1,5 +1,3 @@
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS listings (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
@@ -31,7 +29,7 @@ CREATE TABLE IF NOT EXISTS reservation_requests (
     guests INTEGER NOT NULL CHECK (guests > 0),
     quoted_total INTEGER NOT NULL CHECK (quoted_total >= 0),
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT (CAST(CURRENT_TIMESTAMP AS TEXT))
 );
 
 CREATE TABLE IF NOT EXISTS operators (

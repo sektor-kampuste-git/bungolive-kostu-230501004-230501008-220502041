@@ -1,6 +1,5 @@
 import hmac
 import re
-import sqlite3
 from contextlib import closing
 from datetime import date
 from secrets import token_urlsafe
@@ -9,13 +8,12 @@ import click
 from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from database import connect
+from database import INTEGRITY_ERRORS, connect, write_transaction
 from reservations import quote
 
 
 def decide(connection, operator_id, reference, decision):
-    with connection:
-        connection.execute("BEGIN IMMEDIATE")
+    with write_transaction(connection):
         reservation = connection.execute(
             """SELECT r.* FROM reservation_requests r
                JOIN operator_listings o ON o.listing_id = r.listing_id
@@ -55,8 +53,7 @@ def owned_listing(connection, operator_id, listing_id):
 
 
 def update_night(connection, operator_id, listing_id, night, price, available):
-    with connection:
-        connection.execute("BEGIN IMMEDIATE")
+    with write_transaction(connection):
         owned_listing(connection, operator_id, listing_id)
         reserved = connection.execute(
             """SELECT 1 FROM reservation_requests
@@ -201,16 +198,16 @@ def register_operator_panel(app, database):
         if not 12 <= len(password) <= 128:
             raise click.ClickException("Parola 12–128 karakter olmalı.")
         try:
-            with closing(connect(database)) as connection, connection:
+            with closing(connect(database)) as connection, write_transaction(connection):
                 operator_id = connection.execute(
-                    "INSERT INTO operators (username, password_hash) VALUES (?, ?)",
+                    "INSERT INTO operators (username, password_hash) VALUES (?, ?) RETURNING id",
                     (username, generate_password_hash(password)),
-                ).lastrowid
+                ).fetchone()["id"]
                 connection.executemany(
                     "INSERT INTO operator_listings (listing_id, operator_id) VALUES (?, ?)",
                     [(listing_id, operator_id) for listing_id in dict.fromkeys(listing_ids)],
                 )
-        except sqlite3.IntegrityError:
+        except INTEGRITY_ERRORS:
             raise click.ClickException("Kullanıcı adı kayıtlı veya ilan geçersiz ya da atanmış.") from None
         click.echo("İşletmeci hesabı oluşturuldu.")
 

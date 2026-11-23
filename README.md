@@ -38,7 +38,7 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, ilan içeriği yönetimi, yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. İlan içeriği yönetimi, yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
 
 ### Demo rezervasyon talebi
 
@@ -54,7 +54,18 @@ Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
-İşletmeci hesabı, talepler ve takvim değişiklikleri yerel SQLite dosyasında tutulur. Kalıcı bulut verisi ve ilan içeriği yönetimi daha sonraki aşamadadır.
+İşletmeci hesabı, talepler ve takvim değişiklikleri seçili veritabanında tutulur.
+
+### Supabase ile kalıcı önizleme
+
+1. Bu dal için ayrı bir Supabase projesi aç. **Connect → Session pooler** bölümünden PostgreSQL bağlantı adresini al. Sunucuda TLS için en az `sslmode=require` kullan. Sunucu kimliğini doğrulamak için Supabase sertifikasıyla `sslmode=verify-full` yapılandır. [Supabase PostgreSQL bağlantı belgesi](https://supabase.com/docs/guides/database/connecting-to-postgres)
+2. Bağlantıyı yerel `.env` dosyasında veya ayrı Render önizleme servisinde `BUNGOLIVE_DATABASE_URL` olarak tanımla. İşletmeci paneli için aynı ortamda `BUNGOLIVE_SESSION_KEY` ekle. Bu değerleri Git'e ekleme.
+3. Uygulama başlarken `bungolive` şemasını ve eksik sentetik ilanları oluşturur. Şema yalnızca sunucu bağlantısıyla kullanılır. Supabase Data API ayarlarında bu şemayı açmaya gerek yoktur.
+4. Aynı PostgreSQL adresiyle `create-operator` komutunu çalıştır. Önizlemede misafir talebi gönder, işletmeci olarak kabul et ve servisi yeniden başlattıktan sonra talebin ve kapalı gecenin korunduğunu doğrula.
+
+Boş veritabanı sentetik kayıtlarla başlar. Var olan SQLite dosyasındaki kayıtlar otomatik aktarılmaz. Önizleme servisini `codex/rezervasyon-talebi` dalına bağla. Canlı misafir demosu `main` dalını kullanır.
+
+Yerel PostgreSQL 18 üzerinde hesap açma, talep gönderme, tekrar gönderim, kabul ve yeniden başlatma sonrası kalıcılık doğrulandı. Barındırılan Supabase projesiyle test ve Render önizlemesi bekliyor.
 
 ## Render üzerinde demo yayını
 

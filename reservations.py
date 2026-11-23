@@ -1,6 +1,7 @@
 from datetime import date
 from uuid import UUID
 
+from database import write_transaction
 from search import find_listings
 
 
@@ -41,15 +42,14 @@ def submit(connection, payload):
     if (type(terms[0]) is not int or type(terms[3]) is not int
             or not all(isinstance(value, str) for value in terms[1:3])):
         raise ValueError("Talep bilgileri geçersiz.")
-    with connection:
-        connection.execute("BEGIN IMMEDIATE")
+    with write_transaction(connection):
         existing = connection.execute(
             """SELECT listing_id, check_in, check_out, guests, quoted_total, status
                FROM reservation_requests WHERE reference = ?""",
             (reference,),
         ).fetchone()
         if existing:
-            if tuple(existing)[:-1] != (*terms, expected):
+            if tuple(dict(existing).values())[:-1] != (*terms, expected):
                 raise LookupError("Bu talep referansı farklı bilgilerle kullanıldı.")
             return reference, existing["status"], False
         total = quote(connection, payload)

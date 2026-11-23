@@ -8,7 +8,7 @@ from flask import Flask, jsonify, render_template, request
 
 import ai_search
 import reservations
-from database import connect, initialize
+from database import connect, initialize, is_postgres
 from operator_panel import register_operator_panel
 from search import find_listings
 
@@ -22,7 +22,10 @@ def create_app(database_path=None):
         SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true",
         SESSION_COOKIE_SAMESITE="Lax",
     )
-    database = database_path or Path(app.instance_path) / "bungolive.sqlite3"
+    database_url = os.getenv("BUNGOLIVE_DATABASE_URL")
+    if database_path is None and database_url and not is_postgres(database_url):
+        raise RuntimeError("BUNGOLIVE_DATABASE_URL için PostgreSQL bağlantı adresi gerekli.")
+    database = database_path or database_url or Path(app.instance_path) / "bungolive.sqlite3"
     initialize(database)
     register_operator_panel(app, database)
 
