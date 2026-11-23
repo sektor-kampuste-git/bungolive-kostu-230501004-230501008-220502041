@@ -13,7 +13,6 @@ a { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; }
 .site-header, .search-strip, .hero, .layout, .faq, footer { max-width: 1200px; margin: auto; padding-inline: 32px; }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
-.homepage-header { justify-content: flex-end; gap: clamp(20px, 5vw, 70px); }
 .brand { font-family: Georgia, serif; font-size: 30px; font-weight: 700; color: var(--green); }
 .brand span { color: #a36136; }
 .site-header nav { display: flex; align-items: center; gap: 18px; font-size: .9rem; font-weight: 600; }
@@ -58,7 +57,7 @@ h1 { margin: 12px 0 16px; font: 500 clamp(3rem, 8vw, 5.4rem)/.99 Georgia, serif;
 .panel, .card { background: white; border: 1px solid var(--border); border-radius: 16px; }
 .panel { padding: 20px; }
 h2 { margin: 0; font: 500 clamp(1.6rem, 3vw, 2.55rem)/1.1 Georgia, serif; color: var(--green); }
-#filters h2, .assistant h2 { font-size: 1.45rem; }
+#filters h2 { font-size: 1.45rem; }
 #filters { display: grid; gap: 14px; }
 label { display: block; font-size: .86rem; font-weight: 600; }
 .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
