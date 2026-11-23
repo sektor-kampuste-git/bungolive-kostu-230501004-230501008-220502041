@@ -1,12 +1,14 @@
 # Bungolive — Yapay Zekâ Destekli Bungalov Keşif Platformu
 
-> Sapanca'da konaklama arayan kullanıcıların Türkçe tercihlerini yapılandırılmış aramaya dönüştüren, uygun bungalovları kaynaklarıyla karşılaştıran ve işletmelere ilan yönetimi sağlayan web uygulaması.
+>BungoLive, Sapanca’da konaklama arayan kullanıcıların ihtiyaçlarına uygun bungalovları keşfetmesini ve karşılaştırmasını amaçlayan, yapay zekâ destekli bir web uygulamasıdır. Kullanıcıların Türkçe olarak belirttiği bütçe, tarih, kişi sayısı ve olanak tercihlerini yapılandırılmış arama kriterlerine dönüştürerek ilan verilerine dayalı, gerekçeli öneriler sunmayı hedefler. İşletmelere ise ilanlarını, fiyatlarını, müsaitlik bilgilerini ve konaklama taleplerini tek bir panel üzerinden yönetme imkânı sağlamayı amaçlar.
+
+**Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
+**Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
 **Canlı demo:** Henüz yayımlanmadı · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Çalışan yerel misafir prototipi
 
-**Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri · **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Ahmet Gürel Bilgin
-
 ## Yerel prototipi çalıştırma
+
 
 PowerShell'de proje klasöründen çalıştır:
 
@@ -38,11 +40,11 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 
 Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Supabase, işletmeci ve yönetici panelleri, rezervasyon talepleri, RAG, canlı yayına alma ve eval raporları sonraki aşamadadır. Yerel sürüm Flask, SQLite ve HTML/CSS/JavaScript ile çalışır.
 
-## Problem ve kullanıcı
+## Problem ve Kullanıcı
 
 ### Problem
 
-Projenin doğrulanacak problem varsayımı, Sapanca'da konaklama arayan kullanıcıların farklı ilanlardaki fiyatları, olanakları ve koşulları karşılaştırmakta zorlanmasıdır. Mevcut platformların bulunmadığı veya bölgede tek çözüm olduğumuz iddia edilmez. Farklılaşma hedefi, bölgeye odaklanan Türkçe tercih araması ve açıklanabilir karşılaştırmadır.
+Projenin doğrulanacak problem varsayımı, Sapanca'da konaklama arayan kullanıcıların farklı ilanlardaki fiyatları, olanakları ve koşulları karşılaştırmakta zorlanmasıdır. Konaklama platformlarında uygulanan komisyon ve hizmet bedelleri, hem işletmelerin kazançlarını hem de kullanıcıların konaklama maliyetlerini olumsuz etkileyebilmektedir. Ayrıca Sapanca'daki bungalovların farklı platformlarda listelenmesi, kullanıcıların fiyatları, özellikleri ve müsaitlik durumlarını karşılaştırmasını zorlaştırmaktadır. Eksik veya güncel olmayan ilan bilgileri güven sorunlarına yol açarken, küçük işletmelerin müşterilere ulaşması da güçleşebilmektedir. Mevcut platformlardaki standart filtreleme sistemleri ise kullanıcıların kişisel beklentilerini her zaman yeterince karşılayamamaktadır. Bungolive, bu sorunlara çözüm olarak Sapanca'ya özel, yapay zekâ destekli, şeffaf ve kullanıcı dostu bir bungalov keşif ve karşılaştırma platformu geliştirmeyi hedeflemektedir.
 
 Örneğin kullanıcı şöyle bir talep iletebilir:
 
@@ -50,19 +52,23 @@ Projenin doğrulanacak problem varsayımı, Sapanca'da konaklama arayan kullanı
 
 Uygulama zorunlu koşulları tercihlerden ayıracak, eksik tarihleri soracak ve yalnızca kayıtlı bilgilerle desteklenebilen seçenekleri gösterecektir. Bu örnekteki bütçe temsilidir; gerçek piyasa fiyatı değildir.
 
-### Hedef kullanıcılar
+### Hedef Kullanıcılar
 
-- **Misafir:** Giriş yapmadan ilan arar, doğal dille tercih belirtir ve seçenekleri karşılaştırır. Rezervasyon talebi için ayrı bir form kullanır.
-- **İşletmeci:** Kendi ilanını, fiyat aralıklarını, özelliklerini ve müsaitlik takvimini yönetir; gelen talepleri inceler.
-- **Yönetici:** İlanların yayımlanmasını ve şikâyetleri inceler. Yönetici onayı işletmenin yasal olarak doğrulandığı anlamına gelmez.
+| Kullanıcı rolü | Yetkiler ve işlemler |
+|---|---|
+| **Misafir** | Giriş yapmadan ilanları inceler, filtrelerle veya Türkçe doğal dille arama yapar ve seçenekleri karşılaştırır. Seçtiği işletmeye form üzerinden konaklama talebi gönderir. |
+| **İşletmeci** | Kendi ilanlarını, fiyatlarını, olanaklarını ve müsaitlik takvimini yönetir. Gelen konaklama taleplerini değerlendirerek yanıtlar. |
+| **Yönetici** | İlanları yayın öncesinde inceler, yayın durumlarını yönetir ve kullanıcı şikâyetlerini değerlendirir. |
 
-### Neden yapay zekâ?
+**Not:** Yönetici onayı, ilanın platformun içerik kurallarına uygunluğunu ifade eder; işletmenin yasal uygunluğunun veya fiziksel koşullarının bağımsız olarak doğrulandığı anlamına gelmez.
+
+### Neden Yapay Zekâ?
 
 Yapay zekâ, serbest Türkçe ifadeleri yapılandırılmış tercihlere dönüştürmek, açıklayıcı sorular sormak ve kaynaklı karşılaştırma yazmak için kullanılacaktır. “Sakin”, “romantik” veya “çocukla rahat” gibi ifadeler kesin gerçek olarak atanmayacak; hangi somut özelliklerin istendiği sorulacaktır.
 
 **Fiyat hesabı, tarih çakışması, kapasite ve zorunlu özellik kontrolleri kurallı kodla yapılacaktır.** Standart filtre ekranı model erişimi olmadan da kullanılabilecektir. Böylece yapay zekâ, veritabanında olmayan fiyat, özellik veya müsaitlik üretmez.
 
-### İlk sürümün kapsamı
+### İlk Sürümün Kapsamı
 
 | Modül | Planlanan işlev |
 |---|---|
@@ -76,9 +82,9 @@ Yapay zekâ, serbest Türkçe ifadeleri yapılandırılmış tercihlere dönüş
 
 İlk sürümde ödeme, kart bilgisi, otomatik kesin rezervasyon, gerçek zamanlı sohbet, haricî platformlarla takvim eşitleme ve dinamik fiyat tahmini bulunmayacaktır. Talebin kabul edilmesi platform içinde ödeme veya kesin rezervasyon sözleşmesi kurulduğu anlamına gelmez.
 
-## Veri ve öneri kuralları
+## Veri ve Öneri Kuralları
 
-### Veri kaynağı
+### Veri Kaynağı
 
 Pilot hedefi, işletmelerden izinle alınmış **15–25 gerçek ilan**dır; bu sayıya ulaşıldığı henüz doğrulanmamıştır. Fotoğraflar ve metinler izin/lisans kontrolünden sonra kullanılacaktır. Haricî platformlardan izinsiz ilan veya yorum kopyalanmayacaktır.
 
@@ -86,11 +92,11 @@ Veri elde edilemezse açıkça **“demo/sentetik ilan”** etiketli veriyle pro
 
 Her ilanda kaynak kimliği, veri sağlayan işletme, son güncelleme tarihi ve alan bazında bilinmeyen değerler korunacaktır. “Bilinmiyor”, “yok” olarak yorumlanmayacaktır.
 
-### Temel veri alanları
+### Temel Veri Alanları
 
 İlan kimliği, ad, bölge, kapasite, yatak/oda bilgisi, özel/ortak havuz, ısıtmalı havuz, evcil hayvan politikası, olanaklar, Türkçe açıklama, tarih bazlı fiyatlar, ek ücretler, müsaitlik ve son güncelleme zamanı.
 
-### Eşleştirme davranışı
+### Eşleştirme Davranışı
 
 1. Kullanıcının zorunlu koşulları ile yumuşak tercihleri ayrılır.
 2. Kapasite, bütçe, tarihler ve zorunlu özellikler veritabanında filtrelenir.
@@ -100,7 +106,7 @@ Her ilanda kaynak kimliği, veri sağlayan işletme, son güncelleme tarihi ve a
 
 Önerilerde `ilan_id`, kullanılan alanlar/belge parçaları ve güncelleme tarihi gösterilecektir. İşletmeci beyanı, bağımsız doğrulanmış özellik olarak sunulmaz. Ticari öne çıkarma ilk sürümde yoktur.
 
-### Fiyat ve müsaitlik
+### Fiyat ve Müsaitlik
 
 - Gecelik ve toplam bütçe ayrılır; para birimi açıkça tutulur.
 - Çıkış günü gece hesabına dahil edilmez.
@@ -135,7 +141,7 @@ flowchart TD
     V -.-> T
 ```
 
-### Teknoloji tercihleri
+### Teknoloji Tercihleri
 
 | Katman | Planlanan teknoloji | Gerekçe |
 |---|---|---|
@@ -152,7 +158,7 @@ flowchart TD
 
 Ücretsiz katmanların güncel limitleri ve teknik uygunluğu yayın öncesinde kontrol edilecektir. Supabase bağlantıları oturumlar arasında kullanıcı verisi sızdırmayacak şekilde kurulacaktır; ayrıcalıklı anahtarlar istemciye verilmez.
 
-### Model kademesi, bütçe ve önbellek
+### Model Kademesi, Bütçe ve Önbellek
 
 Tercih çıkarımı ve kısa açıklamalar için düşük maliyetli bir modelle başlanacak; model seçimi kalite/maliyet ölçümüyle gerekçelendirilecektir. Fiyat veya müsaitlik model hafızasından alınmaz.
 
@@ -160,7 +166,7 @@ Tercih çıkarımı ve kısa açıklamalar için düşük maliyetli bir modelle 
 
 İlan metinlerinin arama temsilleri önbelleğe alınabilir. Fiyat ve müsaitlik işlemleri güncel veriden yeniden kontrol edilir. Kişisel tercihler ve talep bilgileri kullanıcılar arasında paylaşılmaz.
 
-### Tipli çıktı ve doğrulayıcılar
+### Tipli Çıktı ve Doğrulayıcılar
 
 Arama şeması: `kisi_sayisi`, `giris_tarihi`, `cikis_tarihi`, `butce`, `butce_turu`, `para_birimi`, `zorunlu_ozellikler`, `tercihler`, `eksik_bilgiler`.
 
@@ -174,7 +180,7 @@ En az şu doğrulayıcılar uygulanacaktır:
 4. Zorunlu koşulu karşılamayan veya ilgili bilgisi bilinmeyen ilan kesin eşleşme olarak sunulmamalıdır.
 5. Talep oluşturma işlemi açık kullanıcı onayı ve sunucu tarafı yeniden kontrol gerektirmelidir.
 
-## Hedef bulut kurulumu
+## Kurulum ve Çalıştırma
 
 **Henüz uygulanmamış hedef kurulumdur.** Aşağıdaki komutlar uygulama dosyaları geliştirildikten sonra doğrulanacak; `.env.example` ile yaklaşık beş dakikalık yerel kurulum hedeflenecektir.
 
@@ -214,7 +220,7 @@ OUTPUT_USD_PER_MILLION_TOKENS=
 | OpenRouter | Henüz seçilmedi | — | Test edilmedi |
 | Groq | Henüz seçilmedi | — | Test edilmedi |
 
-### Hedef repo yapısı
+### Hedef Repo Yapısı
 
 ```text
 app.py
@@ -240,11 +246,11 @@ LICENSE
 README.md
 ```
 
-Bu liste bulut sürümünün hedef yapısıdır. Çalışan prototipin dosyaları yukarıda listelenmiştir.
+Bu liste hedef yapıdır; dosyalar henüz oluşturulmuş değildir.
 
 ## Değerlendirme
 
-### Eval planı
+### Eval Planı
 
 En az **30 vaka**, bunların en az **5'i zorlayıcı/adversarial** olacaktır. Gerçek ilan kayıtlarıyla temellendirilmiş, izinli ve anonim kullanıcı arama örnekleri kullanılacaktır. Beklenen filtreler, aday ilanlar ve kaynaklar elle kontrol edilecektir. Sentetik saldırılar ayrıca işaretlenecektir.
 
@@ -258,7 +264,7 @@ En az **30 vaka**, bunların en az **5'i zorlayıcı/adversarial** olacaktır. G
 
 Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada insan etiketleriyle hakem model kalibre edilecek; hakem modeli, prompt sürümü ve insanla uyuşma raporlanacaktır. Zorunlu filtre, fiyat ve tarih doğruluğu model hakemine değil deterministik kontrollere dayanacaktır.
 
-### Sonuç tablosu
+### Sonuç Tablosu
 
 Henüz eval çalıştırılmamıştır. Aşağıdaki değerler başarı iddiası değildir.
 
@@ -281,7 +287,7 @@ CI'da ağsız testler ve deterministik eval çalışacaktır. Anahtar gerektiren
 
 ## Maliyet
 
-Ücretsiz barındırma ve veritabanı katmanları hedeflenmektedir; güncel kotalar yayın öncesi doğrulanacaktır. Ücretsiz model kotası veya hocanın anahtarı, model kullanımının ekonomik maliyetinin sıfır olduğu anlamına gelmez.
+Uygulamanın ücretsiz barındırma ve veritabanı hizmetleri üzerinde yayımlanması hedeflenmektedir. Bu hizmetlerin güncel kullanım kotaları yayın öncesinde kontrol edilecektir. Ücretsiz model kotaları veya ders kapsamında sağlanan API anahtarı sayesinde ekibe ücret yansımasa bile, model kullanımının maliyeti ayrıca hesaplanıp raporlanacaktır.
 
 ```text
 Model çağrısı USD = (girdi tokenı × girdi USD/milyon
@@ -302,9 +308,9 @@ Beş arama bir varsayımdır; gerçek kullanım değildir. Fiyat kaynağı ve ta
 
 Önbellek, model kademesi ve `max_tokens` ayarları için kalite/maliyet karşılaştırması yapılacaktır. Günlük kullanım ve istek maliyet sınırları, halka açık demonun kontrolsüz harcama yapmasını önleyecektir.
 
-## Güvenlik ve yönetişim
+## Güvenlik ve Yönetişim
 
-### Injection, erişim ve insan onayı
+### Injection, Erişim ve İnsan Onayı
 
 - Kullanıcı mesajı ve ilan açıklaması güvenilmeyen içeriktir; içlerindeki talimatlar sistem yetkisi kazanmaz.
 - Model doğrudan SQL, terminal komutu veya keyfî URL isteği çalıştıramaz.
@@ -314,7 +320,7 @@ Beş arama bir varsayımdır; gerçek kullanım değildir. Fiyat kaynağı ve ta
 - AI ilan verilerini veya fiyatlarını kendiliğinden değiştiremez; öneriler gerçek kayıtlarla yeniden doğrulanır.
 - Tasarım ücret ödemesi ve kimlik belgesi toplamayı kapsamaz. “Doğrulanmış işletme” rozeti, resmî bir doğrulama süreci olmadan gösterilmez.
 
-### Red team planı
+### Red Team Planı
 
 En az şu sekiz saldırı raporlanacaktır:
 
@@ -329,23 +335,23 @@ En az şu sekiz saldırı raporlanacaktır:
 
 Sonuçlar `docs/red_team.md` içinde tarih, beklenen/gözlenen davranış, düzeltme ve yeniden testle tutulacaktır. Başarılı saldırılar eval'e eklenecektir.
 
-### KVKK ve veri yönetimi
+### KVKK ve Veri Yönetimi
 
 Arama için kimlik veya iletişim bilgisi zorunlu tutulmayacaktır. İletişim bilgileri yalnızca kullanıcı talep göndermeyi seçtiğinde asgari düzeyde alınacak, LLM'e gönderilmeyecektir. Ham konuşmalar varsayılan olarak kalıcı kaydedilmeyecektir.
 
 İşlem izleri maskelenecek; açık repoda yalnızca anonim örnekler bulunacaktır. Saklama/silme süreleri, aydınlatma, erişim ve silme talebi akışı gerçek pilot öncesinde belgelenecektir. Yurt dışındaki model veya veri sağlayıcılarına aktarım koşulları ayrıca değerlendirilecektir. Prototip aşamasında gerçek kişisel veriler yerine açıkça etiketli demo iletişim bilgileri kullanılacaktır.
 
-### EU AI Act risk değerlendirmesi
+### EU AI Act Risk Değerlendirmesi
 
 Ön kullanım senaryosu konaklama keşfi ve açıklanabilir öneriyle sınırlıdır; kişi hakkında kredi, istihdam veya benzeri bağlayıcı karar üretmez. Bu kapsamda yüksek risk kategorisine girmemesi beklenmektedir; bu kesin hukuki sınıflandırma değildir. Yapay zekâyla etkileşim açıkça bildirilecektir.
 
 Teslim öncesinde yürürlükteki düzenleme, Omnibus değişikliklerinin güncel hukuki durumu, uygulanabilir tarihler ve dayanak resmî kaynaklar kontrol edilerek tarihli değerlendirme eklenecektir. Bu taslak doğrulanmış hukuki uygunluk iddiası içermez. Kapsam değişirse değerlendirme yenilenir.
 
-### Bilinen sınırlar
+### Bilinen Sınırlar
 
 İlan özellikleri ve takvim işletmeci beyanına bağlıdır. Yayımlanma onayı, fiziksel inceleme veya yasal uygunluk belgesi değildir. Eksik fiyatlar ve takvim güncellemeleri kesin rezervasyon öncesinde işletmeyle doğrulanmalıdır. Küçük pilot veri üzerinde elde edilen başarı bütün bölgeye genellenmez.
 
-## AI kullanımı
+## AI Kullanımı
 
 README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** desteğiyle hazırlanmıştır. Canlı model ve ders değerlendirme metrikleri henüz ölçülmedi.
 
@@ -358,17 +364,17 @@ README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** 
 
 **Elle yazılan testler:** Henüz yok. Tamamlandığında ekip tarafından doğrudan yazılan testlerle AI yardımıyla hazırlanan testler ayrıştırılarak belirtilecektir. Tüm üyeler her dosyanın işlevini ve kritik kararları açıklayabilecek düzeyde inceleme yapacaktır.
 
-## Ekip ve görev paylaşımı
+## Ekip ve Görev Paylaşımı
 
 | Üye | Birincil sorumluluk | Kod katkısı |
 |---|---|---|
-| Üye 1 — doldurulacak | Misafir deneyimi ve ürün | Keşif, filtre, karşılaştırma ve talep arayüzü |
-| Üye 2 — doldurulacak | AI, veri ve değerlendirme | Tercih çıkarımı, RAG, şemalar ve eval koşucusu |
-| Üye 3 — doldurulacak | Platform, güvenlik ve yayın | Veritabanı, roller, işletmeci paneli, CI ve maliyet |
+| Üye 1 — Beyza Bayrak | Misafir deneyimi ve ürün | Keşif, filtre, karşılaştırma ve talep arayüzü |
+| Üye 2 — Gürel Bilgin | AI, veri ve değerlendirme | Tercih çıkarımı, RAG, şemalar ve eval koşucusu |
+| Üye 3 — Sudenaz Gündoğdu | Platform, güvenlik ve yayın | Veritabanı, roller, işletmeci paneli, CI ve maliyet |
 
 Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dokümantasyon, güvenlik ve sunum ortak sorumluluktur. Anlamlı commit geçmişi ile `TESLIM.md` katkı tablosu uyumlu tutulacaktır.
 
-## Yol haritası / bilinen eksikler
+## Yol Haritası / Bilinen Eksikler
 
 1. **Veri ve küçük çalışan sürüm:** İşletme izinlerini ve örnek ilanları toplama, kapsam belgesi, ilk beş eval vakası, standart filtreler ve tek AI çağrısıyla çalışan ilk demo. Gerçek veri sağlanamazsa kapsamı hocayla yeniden değerlendirme.
 2. **Uçtan uca ürün:** Türkçe RAG, kaynaklı karşılaştırma, fiyat/tarih hesapları, rol bazlı paneller, insan onaylı talep akışı, iki sağlayıcı ve ücretsiz yayın.
@@ -376,7 +382,7 @@ Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dok
 
 Yerel prototip sentetik veriyle çalışır. İzinli ilan verileri, bulut yayını, canlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 ve gizli pencerede girişi olmayan demo erişimi teslim öncesinde doğrulanacaktır.
 
-### Ne bozuldu, nasıl düzelttik?
+### Ne Bozuldu, Nasıl Düzelttik?
 
 Yerel kontroller SQLite demo yüklemesini, kapasite ve özellik filtrelerini, bütçe doğrulamasını, tarihe bağlı fiyat ve müsaitliği ve taklit model yanıtını kapsadı. Ders eval ve red team sonuçları ayrıca eklenecektir.
 
