@@ -4,7 +4,17 @@ const listingGrid = document.querySelector("#listings");
 const status = document.querySelector("#status");
 const comparison = document.querySelector("#comparison");
 const comparisonTable = document.querySelector("#comparison-table");
+const favoritesToggle = document.querySelector("#favorites");
+const listingSort = document.querySelector("#listing-sort");
 const selected = new Map();
+const favorites = new Set();
+const favoritesKey = "bungolive-favorites";
+try {
+  const saved = JSON.parse(localStorage.getItem(favoritesKey) || "[]");
+  if (Array.isArray(saved)) saved.forEach((id) => favorites.add(id));
+} catch {
+  // The current page can still track favorites if storage is unavailable.
+}
 const money = new Intl.NumberFormat("tr-TR", {
   style: "currency", currency: "TRY", maximumFractionDigits: 0,
 });
@@ -14,6 +24,8 @@ const features = {
   pets_allowed: "Evcil hayvan kabulü",
 };
 let currentRequest;
+let currentListings = [];
+let searching = false;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -59,11 +71,44 @@ function updateComparison() {
 }
 
 function renderListings(items) {
-  selected.clear();
-  updateComparison();
-  const cards = items.map((item) => {
+  const showFavorites = favoritesToggle.getAttribute("aria-pressed") === "true";
+  const visible = items.filter((item) => !showFavorites || favorites.has(item.id));
+  const direction = listingSort.value === "desc" ? -1 : 1;
+  visible.sort((left, right) => {
+    const leftPrice = left.nights ? left.total_price : left.nightly_price;
+    const rightPrice = right.nights ? right.total_price : right.nightly_price;
+    if (leftPrice === null) return rightPrice === null ? 0 : 1;
+    if (rightPrice === null) return -1;
+    return direction * (leftPrice - rightPrice);
+  });
+  const cards = visible.map((item) => {
     const card = element("article", "", "card");
     const location = element("div", item.area, "card-location");
+    const media = element("div", "", "card-media");
+    const photo = element("img", "");
+    photo.src = "/static/images/cabin-" + encodeURIComponent(item.id) + ".webp";
+    photo.alt = "";
+    photo.loading = "lazy";
+    photo.addEventListener("error", () => { photo.hidden = true; });
+    const favorite = element("button", favorites.has(item.id) ? "♥" : "♡", "favorite");
+    favorite.type = "button";
+    favorite.setAttribute("aria-label", item.name + " favori");
+    favorite.setAttribute("aria-pressed", String(favorites.has(item.id)));
+    favorite.addEventListener("click", () => {
+      if (favorites.has(item.id)) favorites.delete(item.id);
+      else favorites.add(item.id);
+      try {
+        localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
+      } catch {
+        // Keep the selection in memory when the browser blocks persistence.
+      }
+      if (showFavorites) renderListings(items);
+      else {
+        favorite.textContent = favorites.has(item.id) ? "♥" : "♡";
+        favorite.setAttribute("aria-pressed", String(favorites.has(item.id)));
+      }
+    });
+    media.append(photo, favorite);
     const body = element("div", "", "card-body");
     const tags = element("ul", "", "features");
     tags.append(element("li", item.capacity + " kişi"));
@@ -72,6 +117,7 @@ function renderListings(items) {
     }
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
+    checkbox.checked = selected.has(item.id);
     const compareLabel = element("label", "Karşılaştır", "compare");
     compareLabel.prepend(checkbox);
     checkbox.addEventListener("change", () => {
@@ -82,37 +128,44 @@ function renderListings(items) {
       }
       if (checkbox.checked) selected.set(item.id, item);
       else selected.delete(item.id);
-      status.textContent = items.length + " ilan bulundu.";
+      status.textContent = visible.length + " ilan bulundu.";
       updateComparison();
     });
-    body.append(element("h3", item.name), element("p", item.description), tags,
+    body.append(location, element("h3", item.name), element("p", item.description), tags,
       element("strong", priceLabel(item)), element("small", item.source + " · " + item.updated_on), compareLabel);
-    card.append(location, body);
+    card.append(media, body);
     return card;
   });
   listingGrid.replaceChildren(...cards);
+  status.textContent = visible.length ? visible.length + " ilan bulundu."
+    : showFavorites ? "Bu sonuçlarda favori ilan bulunamadı." : "Bu koşullara uygun ilan bulunamadı.";
 }
 
 async function search(url, options = {}) {
   currentRequest?.abort();
   const request = new AbortController();
   currentRequest = request;
+  searching = true;
+  currentListings = [];
+  selected.clear();
+  updateComparison();
+  listingGrid.replaceChildren();
   status.textContent = "İlanlar aranıyor…";
-  renderListings([]);
   try {
     const response = await fetch(url, { ...options, signal: request.signal });
     const data = await response.json();
+    if (request !== currentRequest) return;
     if (!response.ok) throw new Error(data.error || "Arama tamamlanamadı.");
     if (data.question) {
       status.textContent = data.question;
       return;
     }
-    renderListings(data.listings);
-    status.textContent = data.listings.length
-      ? data.listings.length + " ilan bulundu."
-      : "Bu koşullara uygun ilan bulunamadı.";
+    currentListings = data.listings;
+    renderListings(currentListings);
   } catch (error) {
-    if (error.name !== "AbortError") status.textContent = error.message;
+    if (request === currentRequest && error.name !== "AbortError") status.textContent = error.message;
+  } finally {
+    if (request === currentRequest) searching = false;
   }
 }
 
@@ -121,8 +174,45 @@ filters.addEventListener("submit", (event) => {
   search("/api/listings?" + new URLSearchParams(new FormData(filters)));
 });
 filters.addEventListener("reset", () => search("/api/listings"));
+favoritesToggle.addEventListener("click", () => {
+  favoritesToggle.setAttribute("aria-pressed", String(favoritesToggle.getAttribute("aria-pressed") !== "true"));
+  if (!searching) renderListings(currentListings);
+  listingGrid.closest("section").scrollIntoView();
+});
+listingSort.addEventListener("change", () => {
+  if (!searching && currentListings.length) renderListings(currentListings);
+});
+for (const button of assistant.querySelectorAll("[data-filter]")) {
+  button.addEventListener("click", () => {
+    const fields = filters.elements;
+    switch (button.dataset.filter) {
+      case "weekend": {
+        const saturday = new Date();
+        saturday.setDate(saturday.getDate() + (6 - saturday.getDay() + 7) % 7);
+        const monday = new Date(saturday);
+        monday.setDate(monday.getDate() + 2);
+        fields.check_in.value = saturday.toLocaleDateString("sv-SE");
+        fields.check_out.value = monday.toLocaleDateString("sv-SE");
+        break;
+      }
+      case "guests":
+        fields.guests.value = "2";
+        break;
+      case "heated_pool":
+        fields.heated_pool.checked = true;
+        break;
+      case "budget":
+        fields.budget.value = "6000";
+        fields.budget_type.value = "nightly";
+        break;
+    }
+    filters.requestSubmit();
+    listingGrid.closest("section").scrollIntoView();
+  });
+}
 assistant.addEventListener("submit", (event) => {
   event.preventDefault();
+  listingGrid.closest("section").scrollIntoView();
   search("/api/ai-search", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

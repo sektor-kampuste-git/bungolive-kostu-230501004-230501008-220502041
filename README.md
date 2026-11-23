@@ -22,6 +22,10 @@ Tarihli aramada çıkış günü hariç tutulur ve toplam fiyata kayıtlı temiz
 Gecelik bütçe, tarihli aramada kalınan her geceye uygulanır. Tarihsiz aramada baz gece fiyatı kullanılır.
 Misafirler üç ilana kadar kapasiteyi, fiyatı, özellikleri ve veri kaynağını karşılaştırabilir.
 
+Keşif arayüzü masaüstü ve mobil ekranlara uyarlanır. Açılıştaki hazır filtreler hafta sonunu, iki kişilik konaklamayı, ısıtmalı havuzu veya gecelik 6.000 TL bütçeyi aramaya ekler. Sonuçlar fiyata göre sıralanabilir. İlan kartlarındaki kalp düğmesi favorileri tarayıcıda saklar. Menüdeki **Favoriler** düğmesi mevcut arama sonuçlarını favorilerle sınırlar.
+
+İlan kartlarındaki bungalov fotoğrafları demo için yapay zekâyla üretilmiş temsili görsellerdir. Arayüzdeki sık sorulan sorular yerel prototipin fiyat ve olanak kurallarını açıklar.
+
 Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla kopyala ve
 `LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular. Canlı sağlayıcı bağlantısı henüz test edilmedi.
 
