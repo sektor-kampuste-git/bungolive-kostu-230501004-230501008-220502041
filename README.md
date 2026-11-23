@@ -5,12 +5,11 @@
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
 **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-**Canlı demo:** Geliştirme süresince askıda · **Video (en fazla 2 dk):** Hazırlanacak · **Durum:** Yerel geliştirme ve test
+**Teslim biçimi:** Yerel uygulama · **Video (en fazla 2 dk):** Hazırlanacak · **Canlı demo:** Askıda
 
 ## Yerel prototipi çalıştırma
 
-
-PowerShell'de proje klasöründen çalıştır:
+Üç rollü yerel demoyu çalıştırmak için repoyu `codex/rezervasyon-talebi` dalından klonla. Bu repo özel olduğu için GitHub hesabının erişimi olmalı. Python 3.13 ile doğrulanan kurulum için PowerShell’de proje klasöründe şu komutları çalıştır:
 
 ```powershell
 python -m venv .venv
@@ -19,7 +18,7 @@ python -m venv .venv
 ```
 
 Tarayıcıda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresini aç.
-İlk açılışta `instance/bungolive.sqlite3` dosyasına dört sentetik ilan ve ilan başına 180 günlük fiyat ve müsaitlik kaydı eklenir. Standart filtreler için API anahtarı gerekmez.
+İlk açılışta `instance/bungolive.sqlite3` dosyasına dört sentetik ilan ve ilan başına 180 günlük fiyat ve müsaitlik kaydı eklenir. Yerel demo için bir bulut hesabı, PostgreSQL sunucusu veya API anahtarı gerekmez. SQLite kullanmak için `BUNGOLIVE_DATABASE_URL` değerini boş bırak.
 Tarihli aramada çıkış günü hariç tutulur ve toplam fiyata kayıtlı temizlik ücreti eklenir.
 Gecelik bütçe, tarihli aramada kalınan her geceye uygulanır. Tarihsiz aramada baz gece fiyatı kullanılır.
 Misafirler üç ilana kadar kapasiteyi, fiyatı, özellikleri ve veri kaynağını karşılaştırabilir.
@@ -48,9 +47,18 @@ Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine
 
 ### Demo işletmeci paneli
 
-1. `python -c "import secrets; print(secrets.token_urlsafe(32))"` komutuyla oturum anahtarı üret ve yerel `.env` dosyasına `BUNGOLIVE_SESSION_KEY` olarak ekle.
-2. `python -m flask --app app create-operator orman-isletmecisi 1` komutuyla Orman Evi ilanına işletmeci ata. Parolayı gizli giriş istemiyle gir. Komuta başka ilan kimlikleri ekleyerek aynı işletmeciye birden fazla ilan atayabilirsin.
-3. Uygulamayı başlat ve `/isletmeci/` adresinde giriş yap. Panel yalnızca atanan ilanlara gelen talepleri gösterir. Kabul, fiyatı ve müsaitliği yeniden kontrol eder ve ilgili geceleri tek işlemde kapatır. Ret kararı takvimi etkilemez.
+Uygulama açıksa `Ctrl+C` ile durdur. İşletmeci ve yönetici hesaplarını bir kez oluşturmak için aynı PowerShell penceresinde çalıştır:
+
+```powershell
+$env:BUNGOLIVE_SESSION_KEY = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+.\.venv\Scripts\python.exe -m flask --app app create-operator orman-isletmecisi 1
+.\.venv\Scripts\python.exe -m flask --app app create-admin bungolive-admin
+.\.venv\Scripts\python.exe -m flask --app app run
+```
+
+Hesap oluşturma komutları en az 12 karakterli parolayı gizli giriş istemiyle alır. Oturum anahtarı bu PowerShell penceresi için geçerlidir. Yeni bir pencere açarsan uygulamayı başlatmadan önce yalnızca oturum anahtarı ayarını tekrarla. Hesaplar SQLite dosyasında saklanır.
+
+[`/isletmeci/giris`](http://127.0.0.1:5000/isletmeci/giris) adresinde `orman-isletmecisi` hesabıyla giriş yap. Panel yalnızca atanan ilanlara gelen talepleri gösterir. Kabul, fiyatı ve müsaitliği yeniden kontrol eder ve ilgili geceleri tek işlemde kapatır. Ret kararı takvimi etkilemez.
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
@@ -60,9 +68,22 @@ Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyat�
 
 ### Demo yönetici paneli
 
-`python -m flask --app app create-admin bungolive-admin` komutuyla bir yönetici hesabı oluştur. Oturum anahtarını ayarladıktan sonra `/isletmeci/giris` adresinde yönetici olarak giriş yap. Panel, yayımdaki ve önerilen değerleri yan yana gösterir. **Onayla ve yayımla** değişikliği arama sonuçlarına yansıtır. **Reddet** kararı yayımdaki içeriği korur. Yönetici onayı işletmenin yasal olarak doğrulandığı anlamına gelmez.
+İşletmeci oturumunu kapatıp aynı giriş ekranında `bungolive-admin` hesabıyla oturum aç. Panel, yayımdaki ve önerilen değerleri yan yana gösterir. **Onayla ve yayımla** değişikliği arama sonuçlarına yansıtır. **Reddet** kararı yayımdaki içeriği korur. Yönetici onayı işletmenin yasal doğrulaması anlamına gelmez.
 
-### Supabase ile kalıcı önizleme
+### Yerel demo kontrolü
+
+1. Misafir ekranında **Orman Evi** için bugün giriş, yarın çıkış ve iki kişi seç. Toplamı hesaplayıp demo talebini onayla.
+2. `orman-isletmecisi` hesabıyla giriş yap, gelen talebi kabul et ve ilan açıklamasına bir değişiklik öner.
+3. `bungolive-admin` hesabıyla giriş yapıp değişikliği onayla. Misafir ekranında güncellenen açıklamayı ve kabul edilen tarihin artık müsait olmadığını doğrula.
+
+Otomatik kontrolleri proje klasöründen çalıştır:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m eval.eval_calistir
+```
+
+### İsteğe bağlı Supabase önizlemesi
 
 1. Bu dal için ayrı bir Supabase projesi aç. **Connect → Session pooler** bölümünden PostgreSQL bağlantı adresini al. Sunucuda TLS için en az `sslmode=require` kullan. Sunucu kimliğini doğrulamak için Supabase sertifikasıyla `sslmode=verify-full` yapılandır. [Supabase PostgreSQL bağlantı belgesi](https://supabase.com/docs/guides/database/connecting-to-postgres)
 2. Bağlantıyı yerel `.env` dosyasında veya ayrı Render önizleme servisinde `BUNGOLIVE_DATABASE_URL` olarak tanımla. İşletmeci paneli için aynı ortamda `BUNGOLIVE_SESSION_KEY` ekle. Bu değerleri Git'e ekleme.
@@ -71,9 +92,9 @@ Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyat�
 
 Boş veritabanı sentetik kayıtlarla başlar. Var olan SQLite dosyasındaki kayıtlar otomatik aktarılmaz. Render'da **New → Blueprint** ile ortak repoyu bağla, `codex/rezervasyon-talebi` dalını seç ve **Blueprint Path** alanına `render.preview.yaml` yaz. Blueprint bir **Free** web servisi oluşturur, Supabase bağlantı adresini kurulumda ister ve önizleme için ayrı bir oturum anahtarı üretir. Canlı misafir demosu `main` dalındaki `render.yaml` dosyasını kullanır.
 
-Yerel PostgreSQL 18 üzerinde hesap açma, talep gönderme, tekrar gönderim, kabul ve yeniden başlatma sonrası kalıcılık doğrulandı. Supabase Session pooler üzerinden şema kurulumu, dört demo ilanı, talep ve işletmeci kabulü de doğrulandı. Supabase testinde geçici talep, işletmeci ve takvim değişikliği test sonunda geri alındı. Ayrı Render önizlemesi bekliyor.
+Yerel PostgreSQL 18 üzerinde hesap açma, talep gönderme, tekrar gönderim, kabul ve yeniden başlatma sonrası kalıcılık doğrulandı. Supabase Session pooler üzerinden şema kurulumu, dört demo ilanı, talep ve işletmeci kabulü de doğrulandı. Supabase testinde geçici talep, işletmeci ve takvim değişikliği test sonunda geri alındı.
 
-## Render üzerinde demo yayını
+## İsteğe bağlı Render yayını
 
 1. Render panosunda **New → Blueprint** seç ve ortak GitHub reposunun `main` dalını bağla. Özel repo için Render GitHub uygulamasına bu repo erişimini ver.
 2. Repo kökündeki `render.yaml`, ücretsiz web servisini Waitress ile başlatır. Render, `/healthz` üzerinden uygulamanın açıldığını kontrol eder.
@@ -225,7 +246,7 @@ En az şu doğrulayıcılar uygulanacaktır:
 
 ## Kurulum ve Çalıştırma
 
-Çalışan sürüm için [yerel prototip](#yerel-prototipi-çalıştırma) veya [Render demo yayını](#render-üzerinde-demo-yayını) adımlarını kullan.
+Çalışan sürüm için [yerel prototip kurulumunu](#yerel-prototipi-çalıştırma) kullan.
 
 Veritabanı şeması, erişim politikaları ve demo kullanıcıları kurulum belgesinde sağlanacaktır. Demo verisi yükleme işlemi gerçek üretim verisini silmeyecektir.
 
