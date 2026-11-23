@@ -6,6 +6,9 @@ const comparison = document.querySelector("#comparison");
 const comparisonTable = document.querySelector("#comparison-table");
 const favoritesToggle = document.querySelector("#favorites");
 const listingSort = document.querySelector("#listing-sort");
+const listingDialog = document.querySelector("#listing-dialog");
+const detailPhoto = document.querySelector("#listing-detail-photo");
+const detailReserve = document.querySelector("#listing-detail-reserve");
 const reservationDialog = document.querySelector("#reservation-dialog");
 const reservationForm = document.querySelector("#reservation-form");
 const reservationFields = document.querySelector("#reservation-fields");
@@ -33,6 +36,7 @@ let currentRequest;
 let currentListings = [];
 let searching = false;
 let reservation;
+let inspectedListing;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -47,6 +51,39 @@ function priceLabel(item) {
     ? "Toplam fiyat eksik"
     : money.format(item.total_price) + " / " + item.nights + " gece";
 }
+
+function listingPhoto(item) {
+  return "/static/images/cabin-" + encodeURIComponent(item.id) + ".webp";
+}
+
+function openListing(item) {
+  inspectedListing = item;
+  detailPhoto.hidden = false;
+  detailPhoto.src = listingPhoto(item);
+  document.querySelector("#listing-detail-area").textContent = item.area;
+  document.querySelector("#listing-detail-title").textContent = item.name;
+  document.querySelector("#listing-detail-description").textContent = item.description;
+  document.querySelector("#listing-detail-source").textContent = item.source + " · " + item.updated_on;
+  const facts = [
+    ["Kapasite", item.capacity + " kişi"],
+    ["Fiyat", priceLabel(item)],
+    ...Object.entries(features).map(([key, label]) => [
+      label, item[key] === null ? "Bilinmiyor" : item[key] ? "Var" : "Yok",
+    ]),
+  ];
+  document.querySelector("#listing-detail-facts").replaceChildren(...facts.map(([name, value]) => {
+    const group = element("div", "");
+    group.append(element("dt", name), element("dd", value));
+    return group;
+  }));
+  listingDialog.showModal();
+}
+
+detailPhoto.addEventListener("error", () => { detailPhoto.hidden = true; });
+detailReserve.addEventListener("click", () => {
+  listingDialog.close();
+  openReservation(inspectedListing);
+});
 
 function openReservation(item) {
   reservationForm.reset();
@@ -174,7 +211,7 @@ function renderListings(items) {
     const location = element("div", item.area, "card-location");
     const media = element("div", "", "card-media");
     const photo = element("img", "");
-    photo.src = "/static/images/cabin-" + encodeURIComponent(item.id) + ".webp";
+    photo.src = listingPhoto(item);
     photo.alt = "";
     photo.loading = "lazy";
     photo.addEventListener("error", () => { photo.hidden = true; });
@@ -219,7 +256,14 @@ function renderListings(items) {
       status.textContent = visible.length + " ilan bulundu.";
       updateComparison();
     });
-    body.append(location, element("h3", item.name), element("p", item.description), tags,
+    const title = element("h3", "");
+    const details = element("button", item.name, "card-detail-trigger");
+    details.type = "button";
+    details.setAttribute("aria-label", item.name + " ayrıntılarını incele");
+    details.setAttribute("aria-haspopup", "dialog");
+    details.addEventListener("click", () => openListing(item));
+    title.append(details);
+    body.append(location, title, element("p", item.description), tags,
       element("strong", priceLabel(item)), element("small", item.source + " · " + item.updated_on), compareLabel);
     const reserveButton = element("button", "Demo talebi oluştur", "reservation-button");
     reserveButton.type = "button";

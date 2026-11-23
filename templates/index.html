@@ -18,11 +18,14 @@
     </nav>
   </header>
   <main>
-    <section class="hero">
+    <section class="hero" aria-labelledby="hero-title">
       <div class="hero-inner">
-        <p class="region">SAPANCA VE ÇEVRESİ</p>
-        <h1>Sapanca’da<br>bungalov keşfet.</h1>
-        <p>Tarihlerini, bütçeni ve aradığın olanakları seç. Sana uyan konaklamaları karşılaştır.</p>
+        <div class="hero-copy">
+          <p class="region">SAPANCA VE ÇEVRESİ</p>
+          <h1 id="hero-title">Sapanca’da<br>doğaya kaç.</h1>
+          <p>Göl kıyısından orman içindeki ahşap evlere, sana uyan bungalovu keşfet.</p>
+          <a class="hero-link" href="#kesfet">Bungalovları keşfet <span aria-hidden="true">↓</span></a>
+        </div>
         <form id="ai-search" class="panel assistant">
           <h2>Türkçe AI araması</h2>
           {% if ai_enabled %}
@@ -30,7 +33,7 @@
           <textarea id="message" name="message" maxlength="800" required placeholder="İki kişiyiz, özel havuz olsun. Gecelik en fazla 5.000 TL."></textarea>
           <button type="submit">✦ Yapay zekâ ile eşleştir</button>
           {% else %}
-          <p>AI araması için model bağlantısı gerekiyor. Hazır filtrelerle keşfe başlayabilirsin.</p>
+          <p>AI araması için model bağlantısı gerekiyor. Aşağıdaki hazır filtrelerle ilanları keşfedebilirsin.</p>
           {% endif %}
           <div class="quick-filters" aria-label="Hazır filtreler">
             <button type="button" class="secondary" data-filter="weekend">Bu hafta sonu</button>
@@ -66,7 +69,7 @@
       <div class="content">
         <section aria-labelledby="results-title">
           <div class="section-heading">
-            <div><h2 id="results-title">Öne çıkan inziva rotaları</h2><p class="tag">Sentetik demo ilanları</p></div>
+            <div><h2 id="results-title">Sapanca bungalovları</h2><p class="tag">Sentetik demo ilanları</p></div>
             <label>Sıralama
               <select id="listing-sort">
                 <option value="asc">Fiyat artan</option>
@@ -96,6 +99,20 @@
       </div>
     </section>
   </main>
+  <dialog id="listing-dialog" aria-labelledby="listing-detail-title">
+    <img id="listing-detail-photo" alt="">
+    <div class="listing-detail">
+      <p class="card-location" id="listing-detail-area"></p>
+      <h2 id="listing-detail-title"></h2>
+      <p id="listing-detail-description"></p>
+      <dl class="detail-facts" id="listing-detail-facts"></dl>
+      <p class="tag" id="listing-detail-source"></p>
+      <div class="actions">
+        <button type="button" id="listing-detail-reserve">Demo talebi oluştur</button>
+        <form method="dialog"><button type="submit" class="secondary">Kapat</button></form>
+      </div>
+    </div>
+  </dialog>
   <dialog id="reservation-dialog" aria-labelledby="reservation-title">
     <form id="reservation-form" class="panel">
       <h2 id="reservation-title">Demo rezervasyon talebi</h2>
