@@ -16,9 +16,13 @@
   </header>
   <main class="operator-page">
     {% if listings %}
-    <nav class="panel operator-listings" aria-label="İlan takvimleri">
+    <nav class="panel operator-listings" aria-label="İlan yönetimi">
       {% for listing in listings %}
-      <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">{{ listing.name }} takvimi</a>
+      <div>
+        <strong>{{ listing.name }}</strong>
+        <a href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>
+        <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvim</a>
+      </div>
       {% endfor %}
     </nav>
     {% endif %}

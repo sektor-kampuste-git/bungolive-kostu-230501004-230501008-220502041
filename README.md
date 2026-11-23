@@ -38,7 +38,7 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. İlan içeriği yönetimi, yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. Yönetici paneli, RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
 
 ### Demo rezervasyon talebi
 
@@ -54,7 +54,9 @@ Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
-İşletmeci hesabı, talepler ve takvim değişiklikleri seçili veritabanında tutulur.
+**İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını güncelleyebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. Demo ilanlarının değişiklikleri kaydedildiğinde misafir arayüzüne yansır. Yayın onayı yönetici paneliyle eklenecek.
+
+İşletmeci hesabı, talepler, takvim ve ilan değişiklikleri seçili veritabanında tutulur.
 
 ### Supabase ile kalıcı önizleme
 

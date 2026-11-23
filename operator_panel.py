@@ -10,6 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import INTEGRITY_ERRORS, connect, write_transaction
 from reservations import quote
+from search import FEATURES
 
 
 def decide(connection, operator_id, reference, decision):
@@ -42,7 +43,7 @@ def decide(connection, operator_id, reference, decision):
 
 def owned_listing(connection, operator_id, listing_id):
     listing = connection.execute(
-        """SELECT l.id, l.name FROM listings l
+        """SELECT l.* FROM listings l
            JOIN operator_listings o ON o.listing_id = l.id
            WHERE o.operator_id = ? AND l.id = ?""",
         (operator_id, listing_id),
@@ -69,6 +70,20 @@ def update_night(connection, operator_id, listing_id, night, price, available):
         )
         if not updated.rowcount:
             raise ValueError("Bu gece demo takviminde bulunamadı.")
+
+
+def listing_content(form):
+    content = {key: form.get(key, "").strip() for key in ("name", "area", "description")}
+    if not (1 <= len(content["name"]) <= 100 and 1 <= len(content["area"]) <= 80
+            and 1 <= len(content["description"]) <= 500):
+        raise ValueError("İlan adı 1–100, bölge 1–80 ve açıklama 1–500 karakter olmalı.")
+    options = {"1": 1, "0": 0, "unknown": None}
+    for key in FEATURES:
+        value = form.get(key)
+        if value not in options:
+            raise ValueError("Her olanak için geçerli bir durum seç.")
+        content[key] = options[value]
+    return content
 
 
 def register_operator_panel(app, database):
@@ -169,6 +184,32 @@ def register_operator_panel(app, database):
                         return redirect(url_for("operator.calendar", listing_id=listing_id, night=night), code=303)
         return render_template("operator_calendar.html", listing=listing, entry=entry, today=today,
                                night=night, error=error, notice=session.pop("calendar_notice", None)), 400 if error else 200
+
+    @panel.route("/ilanlar/<int:listing_id>/icerik", methods=["GET", "POST"])
+    def edit_listing(listing_id):
+        if listing_id > 2**63 - 1:
+            abort(404)
+        operator_id = session["operator_id"]
+        with closing(connect(database)) as connection:
+            listing = owned_listing(connection, operator_id, listing_id)
+            if request.method == "POST":
+                try:
+                    content = listing_content(request.form)
+                except ValueError as error:
+                    return render_template("operator_listing.html", listing=listing, features=FEATURES,
+                                           form=request.form, error=str(error)), 400
+                with write_transaction(connection):
+                    owned_listing(connection, operator_id, listing_id)
+                    connection.execute(
+                        """UPDATE listings SET name = ?, area = ?, description = ?, private_pool = ?,
+                           heated_pool = ?, pets_allowed = ?, updated_on = ? WHERE id = ?""",
+                        (content["name"], content["area"], content["description"], content["private_pool"],
+                         content["heated_pool"], content["pets_allowed"], date.today().isoformat(), listing_id),
+                    )
+                session["listing_notice"] = "İlan içeriği kaydedildi."
+                return redirect(url_for("operator.edit_listing", listing_id=listing_id), code=303)
+        return render_template("operator_listing.html", listing=listing, features=FEATURES,
+                               notice=session.pop("listing_notice", None))
 
     @panel.post("/talepler/<uuid:reference>")
     def decision(reference):

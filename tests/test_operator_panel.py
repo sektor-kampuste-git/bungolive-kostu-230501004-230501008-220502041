@@ -101,3 +101,25 @@ class OperatorPanelTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/reservation-quote", json=terms).status_code, 409)
         next_night = self.client.post(endpoint, data={**update, "night": terms["check_out"]})
         self.assertEqual(next_night.status_code, 303)
+
+    def test_listing_edit_is_owned_and_updates_public_filters(self):
+        csrf = self.login()
+        endpoint = "/isletmeci/ilanlar/1/icerik"
+        update = {"csrf": csrf, "name": "Orman Evi Demo", "area": "Sapanca",
+                  "description": "Ağaçların arasında demo konaklama.",
+                  "private_pool": "unknown", "heated_pool": "0", "pets_allowed": "1"}
+        self.assertEqual(self.client.get(endpoint).status_code, 200)
+        self.assertEqual(self.client.get("/isletmeci/ilanlar/2/icerik").status_code, 404)
+        self.assertEqual(self.client.post("/isletmeci/ilanlar/2/icerik", data=update).status_code, 404)
+        self.assertEqual(self.client.post(endpoint, data={**update, "name": ""}).status_code, 400)
+        self.assertEqual(self.client.post(endpoint, data={**update, "csrf": ""}).status_code, 400)
+        response = self.client.post(endpoint, data=update, follow_redirects=True)
+        self.assertIn("İlan içeriği kaydedildi", response.get_data(as_text=True))
+        listings = self.client.get("/api/listings?pets_allowed=1").json["listings"]
+        item = next(entry for entry in listings if entry["id"] == 1)
+        self.assertEqual((item["name"], item["area"], item["description"]),
+                         (update["name"], update["area"], update["description"]))
+        self.assertIsNone(item["private_pool"])
+        self.assertEqual(item["heated_pool"], 0)
+        self.assertEqual((item["capacity"], item["nightly_price"]), (2, 4800))
+        self.assertEqual(self.client.get("/api/listings?heated_pool=1").json["listings"], [])
