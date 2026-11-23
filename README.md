@@ -266,7 +266,15 @@ Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada in
 
 ### Sonuç Tablosu
 
-Henüz eval çalıştırılmamıştır. Aşağıdaki değerler başarı iddiası değildir.
+İlk beş Türkçe arama senaryosu, Flask API’sini geçici SQLite veritabanıyla çalıştırır. Bütçe, kapasite, zorunlu olanak, tarihli toplam fiyat ve eksik tarih senaryolarını kapsar.
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.eval_calistir
+```
+
+Varsayılan koşu taklit model yanıtları kullanır ve internet bağlantısı gerektirmez. Aynı beş senaryoyu yapılandırılmış sağlayıcıyla çalıştırmak için LLM ayarlarını tanımladıktan sonra komuta `--live` ekle. Bu seçenek sağlayıcıya beş istek gönderir.
+
+İlk ağsız koşuda beş senaryo da geçti. Canlı model ölçümü ve dersin 30 vakalık nihai değerlendirmesi bekliyor.
 
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
