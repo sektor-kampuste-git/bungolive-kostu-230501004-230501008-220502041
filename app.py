@@ -1,15 +1,17 @@
 import os
 from contextlib import closing
 from pathlib import Path
+from secrets import token_urlsafe
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from flask import Flask, Response, abort, jsonify, render_template, request, url_for
+from flask import Flask, Response, abort, jsonify, render_template, request, session, url_for
 
 import ai_search
 import reservations
 from amenities import FEATURES, FEATURE_GROUPS
 from database import connect, initialize, is_postgres
+from guest_accounts import register_guest_accounts, valid_guest_token
 from listing_photos import published_photo_ids
 from operator_panel import register_operator_panel
 from search import find_listings
@@ -20,7 +22,7 @@ def create_app(database_path=None):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 4096
     app.config.update(
-        SECRET_KEY=os.getenv("BUNGOLIVE_SESSION_KEY") or None,
+        SECRET_KEY=os.getenv("BUNGOLIVE_SESSION_KEY") or token_urlsafe(32),
         SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true",
         SESSION_COOKIE_SAMESITE="Lax",
     )
@@ -30,6 +32,7 @@ def create_app(database_path=None):
     database = database_path or database_url or Path(app.instance_path) / "bungolive.sqlite3"
     initialize(database)
     register_operator_panel(app, database)
+    register_guest_accounts(app, database)
 
     def results(filters):
         with closing(connect(database)) as connection:
@@ -97,7 +100,12 @@ def create_app(database_path=None):
             with closing(connect(database)) as connection:
                 if request.path.endswith("/reservation-quote"):
                     return jsonify(quoted_total=reservations.quote(connection, payload), reference=str(uuid4()))
-                reference, status, created = reservations.submit(connection, payload)
+                guest_id = session.get("guest_id")
+                if not guest_id:
+                    return jsonify(error="Talep göndermek için misafir hesabınla giriş yap."), 401
+                if not valid_guest_token(request.headers.get("X-Guest-CSRF", "")):
+                    return jsonify(error="Oturum doğrulanamadı. Sayfayı yenileyip tekrar dene."), 400
+                reference, status, created = reservations.submit(connection, payload, guest_id)
                 return jsonify(reference=reference, status=status), 201 if created else 200
         except ValueError as error:
             return jsonify(error=str(error)), 400

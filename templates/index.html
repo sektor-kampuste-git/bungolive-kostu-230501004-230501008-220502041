@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if session.guest_id %}<meta name="guest-csrf" content="{{ session.guest_csrf }}">{% endif %}
   <title>Bungolive | Sapanca Bungalovları</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script type="application/json" id="amenities-data">{{ amenities|tojson }}</script>
@@ -15,6 +16,11 @@
       <a href="#kesfet">Keşfet</a>
       <button type="button" id="favorites" class="secondary" aria-pressed="false">♡ Favoriler</button>
       <a href="#sorular">Sık sorulan sorular</a>
+      {% if session.guest_id %}
+      <a href="{{ url_for('guest.requests') }}">Taleplerim</a>
+      {% else %}
+      <a href="{{ url_for('guest.login') }}">Misafir girişi</a>
+      {% endif %}
       {% if config.SECRET_KEY %}<a href="{{ url_for('operator.dashboard') }}">İşletmeci</a>{% endif %}
     </nav>
   </header>
@@ -155,7 +161,11 @@
     <form id="reservation-form" class="panel">
       <h2 id="reservation-title">Demo rezervasyon talebi</h2>
       <p id="reservation-listing"></p>
-      <p>Bu işlem onay bekleyen bir demo kaydı oluşturur. İletişim veya ödeme bilgisi istenmez.</p>
+      {% if session.guest_id %}
+      <p>Talebin işletmeciye iletilir. Durumunu <a href="{{ url_for('guest.requests') }}">Taleplerim</a> sayfasından takip edebilirsin.</p>
+      {% else %}
+      <p>Toplam fiyatı hesaplayabilirsin. Talep göndermek için <a href="{{ url_for('guest.login') }}">misafir hesabınla giriş yap</a> veya <a href="{{ url_for('guest.register') }}">hesap oluştur</a>.</p>
+      {% endif %}
       <fieldset id="reservation-fields">
         <div class="dates">
           <label>Giriş <input type="date" name="check_in" required></label>

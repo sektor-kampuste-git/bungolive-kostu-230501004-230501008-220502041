@@ -15,21 +15,38 @@
     </form>
   </header>
   <main class="operator-page">
-    <div class="actions operator-new"><a class="hero-link" href="{{ url_for('operator.new_listing') }}">Yeni ilan oluştur</a></div>
-    {% if listings %}
-    <nav class="panel operator-listings" aria-label="İlan yönetimi">
-      {% for listing in listings %}
-      <div>
-        <strong>{{ listing.name }}</strong>
-        {% if listing.unpublished %}<small>Yayımlanmadı</small>{% endif %}
-        <a href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>
-        <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvim</a>
-      </div>
+    <div class="operator-heading">
+      <h1>İşletmeci paneli</h1>
+      <a class="hero-link" href="{{ url_for('operator.new_listing') }}">+ Yeni ilan oluştur</a>
+    </div>
+    <div class="operator-overview">
+      <div class="panel"><strong>{{ requests|selectattr('status', 'equalto', 'pending')|list|length }}</strong><span>Bekleyen talep</span></div>
+      <div class="panel"><strong>{{ listings|selectattr('under_review')|list|length }}</strong><span>İncelemedeki ilan</span></div>
+      <div class="panel"><strong>{{ listings|length }}</strong><span>Toplam ilan</span></div>
+    </div>
+    <nav class="operator-tabs" aria-label="İşletmeci paneli bölümleri">
+      {% for key, label in [('talepler', 'Talepler'), ('ilanlar', 'İlanlarım'), ('takvim', 'Takvim')] %}
+      <a href="{{ url_for('operator.dashboard', bolum=key) }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
-    {% endif %}
-    <h1>Rezervasyon talepleri</h1>
-    <p>Demo ilanlarına gelen talepleri burada yanıtlayabilirsin.</p>
+    {% if section != 'talepler' %}
+    <h2>{{ 'İlanlarım' if section == 'ilanlar' else 'Takvimler' }}</h2>
+    <div class="guest-requests operator-listings">
+      {% for listing in listings %}
+      <div class="panel">
+        <strong>{{ listing.name }}</strong>
+        <small>{{ 'İnceleme bekliyor' if listing.under_review else ('Yayımlanmadı' if listing.unpublished else 'Yayında') }}</small>
+        {% if section == 'ilanlar' %}
+        <a href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>
+        {% else %}
+        <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvimi düzenle</a>
+        {% endif %}
+      </div>
+      {% else %}<p>Henüz ilanın yok.</p>
+      {% endfor %}
+    </div>
+    {% else %}
+    <h2>Rezervasyon talepleri</h2>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
     {% if requests %}
@@ -59,6 +76,7 @@
     </div>
     {% else %}
     <p>İlanlarına henüz talep gelmedi.</p>
+    {% endif %}
     {% endif %}
   </main>
 </body>

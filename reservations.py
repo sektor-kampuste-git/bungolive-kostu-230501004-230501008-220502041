@@ -27,7 +27,7 @@ def quote(connection, payload):
     return matches[0]["total_price"]
 
 
-def submit(connection, payload):
+def submit(connection, payload, guest_id):
     if payload.get("confirmed") is not True:
         raise ValueError("Demo talebini göndermek için onay ver.")
     expected = payload.get("quoted_total")
@@ -44,12 +44,13 @@ def submit(connection, payload):
         raise ValueError("Talep bilgileri geçersiz.")
     with write_transaction(connection):
         existing = connection.execute(
-            """SELECT listing_id, check_in, check_out, guests, quoted_total, status
-               FROM reservation_requests WHERE reference = ?""",
+            """SELECT r.listing_id, r.check_in, r.check_out, r.guests, r.quoted_total, r.status, g.guest_id
+               FROM reservation_requests r LEFT JOIN guest_reservations g ON g.reference = r.reference
+               WHERE r.reference = ?""",
             (reference,),
         ).fetchone()
         if existing:
-            if tuple(dict(existing).values())[:-1] != (*terms, expected):
+            if existing["guest_id"] != guest_id or tuple(dict(existing).values())[:5] != (*terms, expected):
                 raise LookupError("Bu talep referansı farklı bilgilerle kullanıldı.")
             return reference, existing["status"], False
         total = quote(connection, payload)
@@ -61,4 +62,5 @@ def submit(connection, payload):
                VALUES (?, ?, ?, ?, ?, ?)""",
             (reference, *terms, total),
         )
+        connection.execute("INSERT INTO guest_reservations VALUES (?, ?)", (reference, guest_id))
         return reference, "pending", True

@@ -45,9 +45,9 @@ Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. RAG ve ni
 
 ### Demo rezervasyon talebi
 
-Bu dalı yerelde çalıştırıp bir ilanda **Demo talebi oluştur** düğmesine bas. Tarihleri ve kişi sayısını seç, toplamı hesapla ve ardından fiyatı onayla. API, onay sırasında fiyatı ve müsaitliği yeniden doğrular ve eşleşme varsa SQLite’a `pending` durumunda bir talep yazar. Aynı referansla aynı istek yeniden gönderilirse yeni kayıt açılmaz.
+İlanları ve toplam fiyatı herkes görebilir. Talep göndermek için **Misafir girişi → Misafir hesabı oluştur** adımlarını izle. Bir ilanda **Demo talebi oluştur** düğmesine bas, tarihleri ve kişi sayısını seçip fiyatı onayla. API, fiyatı ve müsaitliği yeniden doğrular ve talebi hesabına bağlar. **Taleplerim** ekranından işletmeci kararını takip edebilirsin.
 
-`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` açık onayla talebi kaydeder. Demo akışında iletişim ve ödeme bilgisi alınmaz. Bu dalı yerelde test etmek için `python -m unittest discover -s tests` komutunu kullan.
+`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Yorumlar konaklama tamamlama akışı eklendikten sonra geliştirilecek.
 
 ### Demo işletmeci paneli
 
@@ -80,8 +80,8 @@ Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebili
 
 ### Yerel demo kontrolü
 
-1. Misafir ekranında **Orman Evi** için bugün giriş, yarın çıkış ve iki kişi seç. Toplamı hesaplayıp demo talebini onayla.
-2. `orman-isletmecisi` hesabıyla giriş yap, gelen talebi kabul et ve ilan açıklamasına bir değişiklik öner.
+1. Misafir hesabı oluştur. **Orman Evi** için bugün giriş, yarın çıkış ve iki kişi seç. Toplamı hesaplayıp demo talebini onayla ve **Taleplerim** bölümünde gör.
+2. `orman-isletmecisi` hesabıyla giriş yap. **Talepler** bölümünde talebi kabul et ve **İlanlarım** bölümünde ilan açıklamasına bir değişiklik öner.
 3. `bungolive-admin` hesabıyla giriş yapıp değişikliği onayla. Misafir ekranında güncellenen açıklamayı ve kabul edilen tarihin artık müsait olmadığını doğrula.
 
 Otomatik kontrolleri proje klasöründen çalıştır:

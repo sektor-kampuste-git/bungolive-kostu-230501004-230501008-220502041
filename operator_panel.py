@@ -161,7 +161,10 @@ def register_operator_panel(app, database):
             if is_admin(connection, session["operator_id"]):
                 return redirect(url_for("operator.review_queue"))
             listings = connection.execute(
-                """SELECT l.id, l.name, u.listing_id AS unpublished
+                """SELECT l.id, l.name, u.listing_id AS unpublished,
+                          CASE WHEN EXISTS (
+                              SELECT 1 FROM listing_revisions r WHERE r.listing_id = l.id AND r.status = 'pending'
+                          ) THEN 1 ELSE 0 END AS under_review
                    FROM listings l JOIN operator_listings o ON o.listing_id = l.id
                    LEFT JOIN unpublished_listings u ON u.listing_id = l.id
                    WHERE o.operator_id = ? ORDER BY l.name""",
@@ -175,7 +178,10 @@ def register_operator_panel(app, database):
                    ORDER BY (r.status = 'pending') DESC, r.created_at DESC""",
                 (session["operator_id"],),
             ).fetchall()
-        return render_template("operator_dashboard.html", requests=requests, listings=listings,
+        section = request.args.get("bolum", "talepler")
+        if section not in ("talepler", "ilanlar", "takvim"):
+            abort(404)
+        return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
                                error=session.pop("operator_error", None))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])

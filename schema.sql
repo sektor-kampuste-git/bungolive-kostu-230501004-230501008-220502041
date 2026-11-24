@@ -79,3 +79,16 @@ CREATE TABLE IF NOT EXISTS listing_photos (
     image BYTEA NOT NULL,
     UNIQUE (revision_reference, position)
 );
+
+CREATE TABLE IF NOT EXISTS guests (
+    id TEXT PRIMARY KEY NOT NULL,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS guest_reservations (
+    reference TEXT PRIMARY KEY NOT NULL REFERENCES reservation_requests(reference),
+    guest_id TEXT NOT NULL REFERENCES guests(id)
+);
+
+CREATE INDEX IF NOT EXISTS guest_reservation_owner ON guest_reservations (guest_id);

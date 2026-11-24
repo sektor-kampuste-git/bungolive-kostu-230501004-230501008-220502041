@@ -13,6 +13,7 @@ const reservationDialog = document.querySelector("#reservation-dialog");
 const reservationForm = document.querySelector("#reservation-form");
 const reservationFields = document.querySelector("#reservation-fields");
 const reservationStatus = document.querySelector("#reservation-status");
+const guestCsrf = document.querySelector('meta[name="guest-csrf"]')?.content;
 const quoteButton = reservationForm.elements.quote;
 const confirmButton = reservationForm.elements.confirm;
 const selected = new Map();
@@ -181,7 +182,7 @@ reservationForm.addEventListener("submit", async (event) => {
   try {
     const response = await fetch(path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(confirmed && guestCsrf ? { "X-Guest-CSRF": guestCsrf } : {}) },
       body: JSON.stringify(payload),
     });
     const result = await response.json();
@@ -201,7 +202,7 @@ reservationForm.addEventListener("submit", async (event) => {
       reservationStatus.textContent = statuses[result.status] + ". Referans " + result.reference;
     } else {
       current.quote = { quoted_total: result.quoted_total, reference: result.reference };
-      confirmButton.hidden = false;
+      confirmButton.hidden = !guestCsrf;
       reservationStatus.textContent = "Konaklama toplamı " + money.format(result.quoted_total);
     }
   } catch (error) {

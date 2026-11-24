@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taleplerim | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <form action="{{ url_for('guest.logout') }}" method="post">
+      <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
+      <button type="submit" class="secondary">Çıkış yap</button>
+    </form>
+  </header>
+  <main class="operator-page">
+    <h1>Taleplerim</h1>
+    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
+    {% if reservations %}
+    <div class="guest-requests">
+      {% for item in reservations %}
+      <article class="panel">
+        <p class="request-status" data-status="{{ item.status }}">{{ labels[item.status] }}</p>
+        <h2>{{ item.name }}</h2>
+        <p>{{ item.check_in }} – {{ item.check_out }} · {{ item.guests }} kişi</p>
+        <p><strong>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</strong></p>
+        <small>Referans <span class="request-reference">{{ item.reference }}</span></small>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}<p>Henüz bir konaklama talebin yok.</p>{% endif %}
+    <a class="hero-link" href="{{ url_for('index') }}#kesfet">Bungalovları keşfet</a>
+  </main>
+</body>
+</html>

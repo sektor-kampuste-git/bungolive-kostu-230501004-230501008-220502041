@@ -9,6 +9,7 @@ from PIL import Image
 
 from app import create_app
 from amenities import FEATURES
+from test_reservations import register_guest
 
 
 class OperatorPanelTests(unittest.TestCase):
@@ -20,6 +21,8 @@ class OperatorPanelTests(unittest.TestCase):
         with patch.dict("os.environ", {"BUNGOLIVE_SESSION_KEY": "test-only-session-key", "RENDER": "false"}):
             self.app = create_app(Path(directory.name) / "test.sqlite3")
         self.client = self.app.test_client()
+        self.guest_client = self.app.test_client()
+        self.guest_headers = register_guest(self.guest_client, "test-misafir")
         result = self.app.test_cli_runner().invoke(
             args=["create-operator", "test-operator", "1"],
             input=f"{self.password}\n{self.password}\n",
@@ -43,7 +46,8 @@ class OperatorPanelTests(unittest.TestCase):
                  "check_out": (today + timedelta(days=1)).isoformat()}
         price = self.client.post("/api/reservation-quote", json=terms)
         self.assertEqual(price.status_code, 200)
-        submitted = self.client.post("/api/reservation-requests", json={**terms, **price.json, "confirmed": True})
+        submitted = self.guest_client.post("/api/reservation-requests",
+                                          json={**terms, **price.json, "confirmed": True}, headers=self.guest_headers)
         self.assertEqual(submitted.status_code, 201)
         return submitted.json["reference"], terms
 

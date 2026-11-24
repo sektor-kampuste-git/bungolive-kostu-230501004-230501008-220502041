@@ -137,7 +137,13 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .operator-page h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
 .operator-login { max-width: 480px; }
 .operator-login form { display: grid; gap: 14px; }
-.operator-listings { display: flex; flex-wrap: wrap; gap: 16px; }
+.operator-login form a, #reservation-form p a { color: var(--green); text-decoration: underline; }
+.guest-requests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.request-status { width: fit-content; margin: 0 0 12px; border-radius: 20px; padding: 6px 10px; font-size: .82rem; background: #eee8d3; }
+.request-status[data-status="accepted"] { background: #e4ecdf; }
+.request-status[data-status="rejected"] { background: #f5e2df; }
+.request-reference { overflow-wrap: anywhere; }
+.operator-listings { margin-top: 12px; }
 .operator-listings a { color: var(--green); text-decoration: underline; }
 .operator-listings > div { display: grid; gap: 6px; }
 .operator-calendar-edit { margin-top: 12px; }
@@ -145,7 +151,16 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .review-panel form { margin-top: 12px; }
 .review-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
 .review-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
-.operator-new .hero-link { margin: 0 0 14px; border-color: var(--border); }
+.operator-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.operator-heading h1, .operator-heading .hero-link { margin: 0; }
+.operator-heading .hero-link { background: var(--green); color: white; }
+.operator-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.operator-overview .panel { display: grid; gap: 4px; padding: clamp(8px, 2vw, 18px); }
+.operator-overview strong { font-size: 1.5rem; color: var(--green); }
+.operator-overview span { font-size: .8rem; }
+.operator-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px; }
+.operator-tabs a { padding: 9px 14px; border-radius: 24px; font-weight: 650; }
+.operator-tabs [aria-current] { background: var(--green); color: white; }
 @media (max-width: 780px) {
   .layout, .faq { grid-template-columns: minmax(0, 1fr); }
   .hero-slide { min-height: 348px; }
