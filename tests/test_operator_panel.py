@@ -9,6 +9,7 @@ from PIL import Image
 
 from app import create_app
 from amenities import FEATURES
+from operator_panel import monthly_activity
 from test_reservations import register_guest
 
 
@@ -59,9 +60,24 @@ class OperatorPanelTests(unittest.TestCase):
         dashboard = self.client.get("/isletmeci/").get_data(as_text=True)
         self.assertIn(own, dashboard)
         self.assertNotIn(other, dashboard)
+        self.assertIn("1 talep · %100", dashboard)
+        self.assertIn("Misafir yorumları", dashboard)
         self.assertEqual(self.client.post(f"/isletmeci/talepler/{other}", data={
             "csrf": csrf, "decision": "accepted",
         }).status_code, 404)
+
+    def test_monthly_activity_uses_istanbul_time_and_request_share(self):
+        listings = [{"id": 1, "name": "Orman Evi"}, {"id": 2, "name": "Göl Kıyısı"}]
+        requests = [
+            {"listing_id": 1, "created_at": "2026-04-30 21:00:00"},
+            {"listing_id": 1, "created_at": "2026-05-15 12:00:00+00"},
+            {"listing_id": 2, "created_at": "2026-05-30 12:00:00"},
+            {"listing_id": 2, "created_at": "2026-05-31 21:00:00"},
+        ]
+        total, rows = monthly_activity(listings, requests, "2026-05")
+        self.assertEqual(total, 3)
+        self.assertEqual([(row["count"], row["share"]) for row in rows], [(2, 66.7), (1, 33.3)])
+        self.assertEqual(monthly_activity(listings, requests, "2026-04")[0], 0)
 
     def test_acceptance_requires_csrf_and_closes_overlapping_nights(self):
         reference, terms = self.reservation(1)

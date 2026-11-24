@@ -1,9 +1,11 @@
 import hmac
 import re
+from collections import Counter
 from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
 from secrets import token_urlsafe
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import click
 from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, session, url_for
@@ -15,6 +17,24 @@ from reservations import quote
 from search import FEATURES
 
 LISTING_CONTENT_FIELDS = ("name", "area", "description", *FEATURES)
+ISTANBUL = ZoneInfo("Europe/Istanbul")
+
+
+def monthly_activity(listings, requests, month):
+    counts = Counter()
+    for item in requests:
+        created = datetime.fromisoformat(item["created_at"])
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=UTC)
+        if created.astimezone(ISTANBUL).strftime("%Y-%m") == month:
+            counts[item["listing_id"]] += 1
+    total = sum(counts.values())
+    ranked = sorted(listings, key=lambda item: (-counts[item["id"]], item["name"]))
+    return total, [
+        {"name": item["name"], "count": counts[item["id"]],
+         "share": round(100 * counts[item["id"]] / total, 1) if total else 0}
+        for item in ranked
+    ]
 
 
 def decide(connection, operator_id, reference, decision):
@@ -181,7 +201,13 @@ def register_operator_panel(app, database):
         section = request.args.get("bolum", "talepler")
         if section not in ("talepler", "ilanlar", "takvim"):
             abort(404)
+        current_month = datetime.now(ISTANBUL).strftime("%Y-%m")
+        month = request.args.get("ay", current_month)
+        if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month) or month.startswith("0000") or month > current_month:
+            month = current_month
+        activity_total, activity = monthly_activity(listings, requests, month)
         return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
+                               month=month, current_month=current_month, activity_total=activity_total, activity=activity,
                                error=session.pop("operator_error", None))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])

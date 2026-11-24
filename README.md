@@ -66,6 +66,8 @@ Hesap oluşturma komutları en az 12 karakterli parolayı gizli giriş istemiyle
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
+İşletmeci paneli bekleyen talepleri ve incelemedeki ilanları özet kartlarda gösterir. **Aylık ilan tercihleri**, seçili ayda her ilanın işletmeciye gelen toplam talepler içindeki payını gösterir. Ay, talebin oluşturulma zamanına ve İstanbul saatine göre belirlenir. Misafir yorumları kartı, konaklama tamamlama ve yorum akışı eklenene kadar bilgilendirme gösterir.
+
 **İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını incelemeye gönderebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. İlan başına bir değişiklik inceleme bekleyebilir. Misafir arayüzü yönetici kararı verilene kadar son onaylı içeriği gösterir.
 
 **Yeni ilan oluştur** bağlantısından kapasiteyi, gecelik fiyatı, temizlik ücretini ve ilan içeriğini gir. İlk 180 gece açık olarak oluşturulur ve takvimden düzenlenebilir. Yeni ilan yönetici onayından sonra aramaya ve rezervasyona açılır.
