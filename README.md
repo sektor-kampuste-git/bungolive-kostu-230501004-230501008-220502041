@@ -70,7 +70,7 @@ Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyat�
 
 **İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını incelemeye gönderebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. İlan başına bir değişiklik inceleme bekleyebilir. Misafir arayüzü yönetici kararı verilene kadar son onaylı içeriği gösterir.
 
-Panelin üstünde kendi ilanlarını fotoğraflı kartlar olarak görürsün. Her karttan içeriğe veya takvime geçebilirsin. Yan menü daraltılabilir. Çıkış düğmesi üst çubukta kullanıcı adının altında açılır.
+Panelin üstünde kendi ilanlarını fotoğraflı kartlar olarak görürsün. İçerik düzenleme ve takvim panelin üzerinde açılır. Yayımdaki ilan fotoğrafları içerik kartında kaydırılabilir. Rapor ayını seçtiğinde grafikler güncellenir. Üst çubuktaki kullanıcı menüsünde **Profilim** ile fotoğraf ekleyebilir veya **Çıkış yap** seçeneğini kullanabilirsin.
 
 **Yeni ilan oluştur** düğmesi işletmeci panelinin üzerinde bir form açar. Kapasiteyi, gecelik fiyatı, temizlik ücretini ve ilan içeriğini gir. Gönderdiğinde form kapanır ve yeni ilan panelde inceleme bekliyor olarak görünür. İlk 180 gece açık olarak oluşturulur ve takvimden düzenlenebilir. Yeni ilan yönetici onayından sonra aramaya ve rezervasyona açılır.
 

@@ -19,6 +19,11 @@
     {% set review_labels = {'pending': 'İnceleme bekliyor', 'approved': 'Onaylandı', 'rejected': 'Reddedildi'} %}
     <p>Son değişiklik durumu <strong>{{ review_labels[revision.status] }}</strong></p>
     {% endif %}
+    {% if photos %}
+    <div class="operator-photo-strip" tabindex="0" aria-label="Yayımdaki ilan fotoğrafları">
+      {% for photo in photos %}<img src="{{ photo }}" alt="İlan fotoğrafı {{ loop.index }}">{% endfor %}
+    </div>
+    {% endif %}
     {% include "operator_listing_form.html" %}
   </main>
 </body>

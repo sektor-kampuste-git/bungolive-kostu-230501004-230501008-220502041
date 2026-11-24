@@ -11,11 +11,17 @@
   <header class="dashboard-topbar">
     <a class="brand" href="/">Bungolive<span>.</span></a>
     <details class="dashboard-account">
-      <summary><span class="account-avatar" aria-hidden="true">{{ username[:1]|upper }}</span><span>{{ username }}</span><span aria-hidden="true">▾</span></summary>
-      <form method="post" action="{{ url_for('operator.logout') }}">
-        <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
-        <button class="secondary" type="submit">Çıkış yap</button>
-      </form>
+      <summary>
+        <span class="account-avatar" aria-hidden="true">{% if avatar %}<img src="{{ url_for('operator.profile_photo') }}" alt="">{% else %}{{ username[:1]|upper }}{% endif %}</span>
+        <span class="account-name"><small>Hoş geldiniz</small><strong>{{ username }}</strong></span><span aria-hidden="true">▾</span>
+      </summary>
+      <div class="dashboard-account-menu">
+        <a class="hero-link" data-panel-dialog href="{{ url_for('operator.profile') }}">Profilim</a>
+        <form method="post" action="{{ url_for('operator.logout') }}">
+          <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+          <button class="secondary" type="submit">Çıkış yap</button>
+        </form>
+      </div>
     </details>
   </header>
   <div class="dashboard-shell">
@@ -34,8 +40,12 @@
         {% if section == 'talepler' %}
         <form method="get" class="activity-month">
           <input type="hidden" name="bolum" value="{{ section }}">
-          <label>Ay <input type="month" name="ay" value="{{ month }}" max="{{ current_month }}" required></label>
-          <button type="submit" class="secondary">Göster</button>
+          <label>Rapor ayı
+            <select name="ay" id="dashboard-month">
+              {% for value, label in month_options %}<option value="{{ value }}" {% if month == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </label>
+          <noscript><button type="submit" class="secondary">Göster</button></noscript>
         </form>
         {% endif %}
         <a class="hero-link" id="new-listing-trigger" href="{{ url_for('operator.new_listing') }}" aria-haspopup="dialog">+ Yeni ilan oluştur</a>
@@ -54,8 +64,8 @@
           <h2>{{ listing.name }}</h2>
           <p class="dashboard-listing-status">{{ 'İnceleme bekliyor' if listing.under_review else ('Yayımlanmadı' if listing.unpublished else 'Yayında') }}</p>
           <div class="dashboard-listing-links">
-            {% if section != 'takvim' %}<a href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>{% endif %}
-            <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvimi düzenle</a>
+            {% if section != 'takvim' %}<a data-panel-dialog href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>{% endif %}
+            <a data-panel-dialog href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvimi düzenle</a>
           </div>
         </div>
       </article>
@@ -155,6 +165,14 @@
     {% with new=true %}
       {% include "operator_listing_form.html" %}
     {% endwith %}
+  </dialog>
+  <dialog id="operator-action-dialog" aria-labelledby="operator-action-title">
+    <div class="listing-dialog-heading">
+      <h2 id="operator-action-title">İşletmeci işlemi</h2>
+      <button type="button" class="secondary dialog-close" aria-label="Kartı kapat">×</button>
+    </div>
+    <p class="operator-action-error" role="alert" hidden></p>
+    <div class="operator-action-content"></div>
   </dialog>
 </body>
 </html>

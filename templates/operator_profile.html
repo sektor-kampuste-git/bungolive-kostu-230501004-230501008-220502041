@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profilim | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <a href="{{ url_for('operator.dashboard') }}">Panele dön</a>
+  </header>
+  <main class="operator-page operator-login">
+    <h1>Profilim</h1>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+    <form class="panel" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+      <div class="operator-profile-heading">
+        <span class="account-avatar" aria-hidden="true">{% if account.avatar %}<img src="{{ url_for('operator.profile_photo') }}" alt="">{% else %}{{ account.username[:1]|upper }}{% endif %}</span>
+        <strong>{{ account.username }}</strong>
+      </div>
+      <label>Profil fotoğrafı <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+      <small>En fazla 3 MB. JPEG, PNG veya WebP.</small>
+      <button type="submit">Fotoğrafı kaydet</button>
+    </form>
+  </main>
+</body>
+</html>

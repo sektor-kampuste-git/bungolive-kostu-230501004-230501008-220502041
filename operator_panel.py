@@ -18,16 +18,31 @@ from search import FEATURES
 
 LISTING_CONTENT_FIELDS = ("name", "area", "description", *FEATURES)
 ISTANBUL = ZoneInfo("Europe/Istanbul")
+MONTH_NAMES = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
+
+
+def request_month(item):
+    created = datetime.fromisoformat(item["created_at"])
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=UTC)
+    return created.astimezone(ISTANBUL).strftime("%Y-%m")
+
+
+def month_options(requests, current, selected):
+    months = {selected}
+    first = current.date().replace(day=1)
+    for _ in range(12):
+        months.add(first.strftime("%Y-%m"))
+        first = (first - timedelta(days=1)).replace(day=1)
+    months.update(request_month(item) for item in requests)
+    return [(month, f"{MONTH_NAMES[int(month[5:]) - 1]} {month[:4]}") for month in sorted(months, reverse=True)]
 
 
 def monthly_activity(listings, requests, month):
     counts = Counter()
     statuses = Counter()
     for item in requests:
-        created = datetime.fromisoformat(item["created_at"])
-        if created.tzinfo is None:
-            created = created.replace(tzinfo=UTC)
-        if created.astimezone(ISTANBUL).strftime("%Y-%m") == month:
+        if request_month(item) == month:
             counts[item["listing_id"]] += 1
             statuses[item["status"]] += 1
     total = sum(counts.values())
@@ -145,7 +160,9 @@ def register_operator_panel(app, database):
         if request.endpoint != "operator.login" and "operator_id" not in session:
             return redirect(url_for("operator.login"))
         if request.method == "POST":
-            if request.endpoint in ("operator.new_listing", "operator.edit_listing"):
+            if request.endpoint == "operator.profile":
+                request.max_content_length = MAX_PHOTO_BYTES + 64 * 1024
+            elif request.endpoint in ("operator.new_listing", "operator.edit_listing"):
                 request.max_content_length = MAX_PHOTOS * MAX_PHOTO_BYTES + 64 * 1024
                 request.max_form_parts = 32
             token = session.get("operator_csrf", "")
@@ -183,7 +200,9 @@ def register_operator_panel(app, database):
             if is_admin(connection, session["operator_id"]):
                 return redirect(url_for("operator.review_queue"))
             account = connection.execute(
-                "SELECT username FROM operators WHERE id = ?", (session["operator_id"],)
+                """SELECT o.username, p.operator_id AS avatar FROM operators o
+                   LEFT JOIN operator_profiles p ON p.operator_id = o.id WHERE o.id = ?""",
+                (session["operator_id"],),
             ).fetchone()
             if account is None:
                 session.clear()
@@ -224,14 +243,16 @@ def register_operator_panel(app, database):
         section = request.args.get("bolum", "talepler")
         if section not in ("talepler", "ilanlar", "takvim"):
             abort(404)
-        current_month = datetime.now(ISTANBUL).strftime("%Y-%m")
+        now = datetime.now(ISTANBUL)
+        current_month = now.strftime("%Y-%m")
         month = request.args.get("ay", current_month)
         if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month) or month.startswith("0000") or month > current_month:
             month = current_month
         activity_total, activity, statuses = monthly_activity(listings, requests, month)
         return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
-                               month=month, current_month=current_month, activity_total=activity_total, activity=activity,
-                               statuses=statuses, username=account["username"], features=FEATURES,
+                               month=month, activity_total=activity_total, activity=activity,
+                               statuses=statuses, username=account["username"], avatar=account["avatar"], features=FEATURES,
+                               month_options=month_options(requests, now, month),
                                error=session.pop("operator_error", None))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])
@@ -327,6 +348,11 @@ def register_operator_panel(app, database):
         operator_id = session["operator_id"]
         with closing(connect(database)) as connection:
             listing = owned_listing(connection, operator_id, listing_id)
+            photo_ids = published_photo_ids(connection, listing_id)
+            photos = [url_for("listing_photo", photo_id=photo_id) for photo_id in photo_ids]
+            if not photos and listing["source"] == "Sentetik demo verisi" and listing_id in (1, 2, 3, 4):
+                photos = [url_for("static", filename=f"images/cabin-{listing_id}{suffix}.webp")
+                          for suffix in ("", "-interior")]
             revision = connection.execute(
                 """SELECT * FROM listing_revisions WHERE listing_id = ? AND author_id = ?
                    ORDER BY (status = 'pending') DESC, created_at DESC, reference DESC LIMIT 1""",
@@ -335,20 +361,59 @@ def register_operator_panel(app, database):
             if request.method == "POST":
                 try:
                     content = listing_content(request.form)
-                    photos = read_photos(request.files.getlist("photos"))
+                    uploaded = read_photos(request.files.getlist("photos"))
                 except ValueError as error:
                     return render_template("operator_listing.html", listing=listing, revision=revision, features=FEATURES,
-                                           form=request.form, error=str(error)), 400
+                                           photos=photos, form=request.form, error=str(error)), 400
                 try:
                     with write_transaction(connection):
                         owned_listing(connection, operator_id, listing_id)
-                        save_revision(connection, listing_id, operator_id, content, photos)
+                        save_revision(connection, listing_id, operator_id, content, uploaded)
                 except INTEGRITY_ERRORS:
                     return "Bu ilan için inceleme bekleyen bir değişiklik var.", 409
                 session["listing_notice"] = "İlan değişikliği incelemeye gönderildi."
                 return redirect(url_for("operator.edit_listing", listing_id=listing_id), code=303)
-        return render_template("operator_listing.html", listing=revision or listing, revision=revision, features=FEATURES,
+        return render_template("operator_listing.html", listing=revision or listing, revision=revision, features=FEATURES, photos=photos,
                                notice=session.pop("listing_notice", None))
+
+    @panel.route("/profil", methods=["GET", "POST"])
+    def profile():
+        operator_id = session["operator_id"]
+        error = None
+        with closing(connect(database)) as connection:
+            account = connection.execute(
+                """SELECT o.username, p.operator_id AS avatar FROM operators o
+                   LEFT JOIN operator_profiles p ON p.operator_id = o.id WHERE o.id = ?""", (operator_id,)
+            ).fetchone()
+            if account is None:
+                abort(404)
+            if request.method == "POST":
+                try:
+                    images = read_photos(request.files.getlist("avatar"))
+                    if len(images) != 1:
+                        raise ValueError("Bir profil fotoğrafı seç.")
+                except ValueError as problem:
+                    error = str(problem)
+                else:
+                    with write_transaction(connection):
+                        connection.execute(
+                            """INSERT INTO operator_profiles (operator_id, image) VALUES (?, ?)
+                               ON CONFLICT (operator_id) DO UPDATE SET image = excluded.image""",
+                            (operator_id, images[0]),
+                        )
+                    session["profile_notice"] = "Profil fotoğrafın güncellendi."
+                    return redirect(url_for("operator.profile"), code=303)
+        return render_template("operator_profile.html", account=account, error=error,
+                               notice=session.pop("profile_notice", None)), 400 if error else 200
+
+    @panel.get("/profil/fotograf")
+    def profile_photo():
+        with closing(connect(database)) as connection:
+            photo = connection.execute("SELECT image FROM operator_profiles WHERE operator_id = ?",
+                                       (session["operator_id"],)).fetchone()
+            if photo is None:
+                abort(404)
+        return Response(bytes(photo["image"]), mimetype="image/webp", headers={"X-Content-Type-Options": "nosniff"})
 
     @panel.get("/yonetim")
     def review_queue():

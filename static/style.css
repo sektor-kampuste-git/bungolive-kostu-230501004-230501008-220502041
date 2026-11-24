@@ -160,7 +160,7 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .dashboard-body .panel,
 .dashboard-body .dashboard-topbar,
 .dashboard-body .dashboard-sidebar,
-.dashboard-body .dashboard-account form { border-radius: var(--dashboard-surface-radius); }
+.dashboard-body .dashboard-account-menu { border-radius: var(--dashboard-surface-radius); }
 .dashboard-body :is(button, .hero-link, .operator-tabs a, .dashboard-listing-links a, .dashboard-account summary) {
   display: inline-flex;
   align-items: center;
@@ -173,10 +173,14 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
   line-height: 1.25;
 }
 .dashboard-body :is(.request-status, .dashboard-empty) { border-radius: 14px; }
-.dashboard-body .activity-month input[type="month"] {
+.dashboard-body .activity-month select {
   min-height: var(--dashboard-control-height);
-  padding-inline: 12px;
-  border-radius: 14px;
+  min-width: 142px;
+  padding-inline: 14px 26px;
+  border: 1px solid #c9d6c5;
+  border-radius: var(--dashboard-control-radius);
+  background-color: #f8fbf5;
+  color: var(--green);
 }
 .dashboard-body :is(.activity-month button, .dashboard-account button, .dashboard-reservations .actions button) {
   min-width: 94px;
@@ -185,11 +189,16 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .dashboard-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1600px; margin: 16px auto 0; padding: 12px 20px; background: #f9faf5; border: 1px solid #dce4d8; width: calc(100% - 40px); }
 .dashboard-account { position: relative; min-width: 0; }
 .dashboard-body .dashboard-account summary { gap: 8px; max-width: 100%; cursor: pointer; padding: 6px 12px 6px 6px; background: #edf1e8; }
-.dashboard-account summary span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-account form { position: absolute; z-index: 5; right: 0; top: calc(100% + 7px); padding: 8px; border: 1px solid var(--border); background: white; box-shadow: 0 8px 20px #16372b24; }
+.account-name { display: grid; min-width: 0; }
+.account-name small { color: var(--muted); font-size: .67rem; }
+.account-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-account-menu { position: absolute; z-index: 5; right: 0; top: calc(100% + 7px); display: grid; min-width: 145px; gap: 5px; padding: 8px; border: 1px solid var(--border); background: white; box-shadow: 0 8px 20px #16372b24; }
+.dashboard-account-menu .hero-link { margin: 0; background: #eef3e9; }
+.dashboard-account-menu button { width: 100%; }
 .account-avatar { display: grid; flex: 0 0 30px; height: 30px; place-items: center; color: white; background: var(--green); border-radius: 50%; }
+.account-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .dashboard-shell { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 16px; max-width: 1640px; margin: auto; padding: 16px 20px 24px; align-items: start; }
-#new-listing-dialog {
+#new-listing-dialog, #operator-action-dialog {
   width: min(700px, calc(100% - 24px));
   max-height: calc(100% - 40px);
   padding: 0;
@@ -198,15 +207,25 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
   color: inherit;
   box-shadow: 0 20px 60px #102b2350;
 }
-#new-listing-dialog::backdrop { background: #16291eaf; }
+#new-listing-dialog::backdrop, #operator-action-dialog::backdrop { background: #16291eaf; }
 .listing-dialog-heading {
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 19px; border-bottom: 1px solid var(--border); background: #f9faf5;
 }
 .listing-dialog-heading h2 { font-size: 1.65rem; }
-#new-listing-close { width: 44px; padding: 0; flex: 0 0 44px; font-size: 1.5rem; }
-#new-listing-error { margin: 12px 19px 0; padding: 10px; border-radius: 14px; background: #f5e2df; }
+#new-listing-close, .dashboard-body .dialog-close { width: 44px; padding: 0; flex: 0 0 44px; font-size: 1.5rem; }
+#new-listing-error, .operator-action-error { margin: 12px 19px 0; padding: 10px; border-radius: 14px; background: #f5e2df; }
+.operator-action-content { display: grid; gap: 10px; padding: 16px 19px 20px; }
+.operator-action-content form { display: grid; gap: 12px; }
+.operator-action-content form button { justify-self: end; }
+.operator-action-content :is(input:not([type="hidden"]), select, textarea) { min-height: 44px; border-radius: 14px; }
+.operator-action-content > p { margin: 0; }
+.operator-action-content [role="status"] { border-radius: 14px; background: #e7efe2; padding: 10px; }
+.operator-photo-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.operator-photo-strip img { flex: 0 0 min(75%, 295px); width: min(75%, 295px); height: 145px; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
+.operator-profile-heading { display: flex; align-items: center; gap: 12px; }
+.operator-profile-heading .account-avatar { flex-basis: 54px; height: 54px; }
 #new-listing-notice:not([hidden]) { margin: 0 0 12px; background: #e7efe2; }
 #new-listing-dialog .listing-editor {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));

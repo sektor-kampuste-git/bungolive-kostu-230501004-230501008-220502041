@@ -92,3 +92,8 @@ CREATE TABLE IF NOT EXISTS guest_reservations (
 );
 
 CREATE INDEX IF NOT EXISTS guest_reservation_owner ON guest_reservations (guest_id);
+
+CREATE TABLE IF NOT EXISTS operator_profiles (
+    operator_id INTEGER PRIMARY KEY REFERENCES operators(id),
+    image BYTEA NOT NULL
+);
