@@ -151,16 +151,30 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .operator-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .operator-heading h1, .operator-heading .hero-link { margin: 0; }
 .operator-heading .hero-link { background: var(--green); color: white; }
-.dashboard-body { background: #edf1e9; }
-.dashboard-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1600px; margin: 16px auto 0; padding: 12px 20px; background: #f9faf5; border: 1px solid #dce4d8; border-radius: 18px; width: calc(100% - 40px); }
+.dashboard-body {
+  --dashboard-surface-radius: 16px;
+  --dashboard-control-radius: 10px;
+  background: #edf1e9;
+}
+.dashboard-body .panel,
+.dashboard-body .dashboard-topbar,
+.dashboard-body .dashboard-sidebar,
+.dashboard-body .dashboard-account form { border-radius: var(--dashboard-surface-radius); }
+.dashboard-body button,
+.dashboard-body .hero-link,
+.dashboard-body .request-status,
+.dashboard-body .operator-tabs a,
+.dashboard-body .activity-month input,
+.dashboard-body .dashboard-empty { border-radius: var(--dashboard-control-radius); }
+.dashboard-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1600px; margin: 16px auto 0; padding: 12px 20px; background: #f9faf5; border: 1px solid #dce4d8; width: calc(100% - 40px); }
 .dashboard-account { position: relative; min-width: 0; }
-.dashboard-account summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px 10px 5px 5px; background: #edf1e8; border-radius: 24px; overflow-wrap: anywhere; }
-.dashboard-account form { position: absolute; z-index: 5; right: 0; top: calc(100% + 7px); padding: 8px; border: 1px solid var(--border); background: white; border-radius: 12px; box-shadow: 0 8px 20px #16372b24; }
+.dashboard-account summary { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px 10px 5px 5px; background: #edf1e8; border-radius: var(--dashboard-control-radius); overflow-wrap: anywhere; }
+.dashboard-account form { position: absolute; z-index: 5; right: 0; top: calc(100% + 7px); padding: 8px; border: 1px solid var(--border); background: white; box-shadow: 0 8px 20px #16372b24; }
 .dashboard-account form button { white-space: nowrap; }
 .account-avatar { display: grid; flex: 0 0 30px; height: 30px; place-items: center; color: white; background: var(--green); border-radius: 50%; }
 .dashboard-shell { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 16px; max-width: 1640px; margin: auto; padding: 16px 20px 24px; align-items: start; }
 .dashboard-shell:has(.dashboard-sidebar:not([open])) { grid-template-columns: 94px minmax(0, 1fr); }
-.dashboard-sidebar { position: sticky; top: 16px; padding: 16px; background: #f9faf5; border: 1px solid #dce4d8; border-radius: 18px; }
+.dashboard-sidebar { position: sticky; top: 16px; padding: 16px; background: #f9faf5; border: 1px solid #dce4d8; }
 .dashboard-sidebar summary { display: flex; align-items: center; justify-content: space-between; gap: 4px; cursor: pointer; font-weight: 700; }
 .dashboard-sidebar[open] summary > span { transform: rotate(90deg); }
 .dashboard-sidebar .operator-tabs { display: grid; margin: 14px 0 0; }
@@ -199,7 +213,7 @@ a.operator-stat:hover small { text-decoration: underline; }
 .activity-bars meter { display: block; width: 100%; height: 16px; accent-color: var(--green); }
 .activity-bars meter::-webkit-meter-bar { background: #e9eee5; border: 0; border-radius: 20px; }
 .activity-bars meter::-webkit-meter-optimum-value { background: var(--green); border-radius: 20px; }
-.dashboard-empty { color: var(--muted); padding: 12px; margin-bottom: 0; background: #f6f5ee; border-radius: 12px; }
+.dashboard-empty { color: var(--muted); padding: 12px; margin-bottom: 0; background: #f6f5ee; }
 .operator-dashboard #rezervasyonlar { margin-bottom: 12px; }
 .dashboard-main-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); gap: 14px; margin-bottom: 14px; }
 .dashboard-reservations, .dashboard-distribution { min-width: 0; align-self: start; }
@@ -218,7 +232,7 @@ a.operator-stat:hover small { text-decoration: underline; }
 .distribution-key[data-status="accepted"]::before { background: var(--accepted-color); }
 .distribution-key[data-status="rejected"]::before { background: var(--rejected-color); }
 .operator-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px; }
-.operator-tabs a { padding: 9px 14px; border-radius: 24px; font-weight: 650; }
+.operator-tabs a { padding: 9px 14px; font-weight: 650; }
 .operator-tabs [aria-current] { background: var(--green); color: white; }
 @media (max-width: 780px) {
   .dashboard-topbar { width: calc(100% - 24px); padding: 8px 10px; }
