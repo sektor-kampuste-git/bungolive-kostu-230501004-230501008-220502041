@@ -72,7 +72,7 @@ Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyat�
 
 Panelin üstünde kendi ilanlarını fotoğraflı kartlar olarak görürsün. Her karttan içeriğe veya takvime geçebilirsin. Yan menü daraltılabilir. Çıkış düğmesi üst çubukta kullanıcı adının altında açılır.
 
-**Yeni ilan oluştur** bağlantısından kapasiteyi, gecelik fiyatı, temizlik ücretini ve ilan içeriğini gir. İlk 180 gece açık olarak oluşturulur ve takvimden düzenlenebilir. Yeni ilan yönetici onayından sonra aramaya ve rezervasyona açılır.
+**Yeni ilan oluştur** düğmesi işletmeci panelinin üzerinde bir form açar. Kapasiteyi, gecelik fiyatı, temizlik ücretini ve ilan içeriğini gir. Gönderdiğinde form kapanır ve yeni ilan panelde inceleme bekliyor olarak görünür. İlk 180 gece açık olarak oluşturulur ve takvimden düzenlenebilir. Yeni ilan yönetici onayından sonra aramaya ve rezervasyona açılır.
 
 Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebilir. Dosya başına sınır 3 MB. Yönetici fotoğrafları inceleyebilir. Yeni fotoğraflar onaylandığında galeriyi değiştirir. Fotoğraf seçmeden yapılan bir düzenleme mevcut galeriyi korur.
 

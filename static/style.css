@@ -189,6 +189,34 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .dashboard-account form { position: absolute; z-index: 5; right: 0; top: calc(100% + 7px); padding: 8px; border: 1px solid var(--border); background: white; box-shadow: 0 8px 20px #16372b24; }
 .account-avatar { display: grid; flex: 0 0 30px; height: 30px; place-items: center; color: white; background: var(--green); border-radius: 50%; }
 .dashboard-shell { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 16px; max-width: 1640px; margin: auto; padding: 16px 20px 24px; align-items: start; }
+#new-listing-dialog {
+  width: min(700px, calc(100% - 24px));
+  max-height: calc(100% - 40px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--dashboard-surface-radius);
+  color: inherit;
+  box-shadow: 0 20px 60px #102b2350;
+}
+#new-listing-dialog::backdrop { background: #16291eaf; }
+.listing-dialog-heading {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 19px; border-bottom: 1px solid var(--border); background: #f9faf5;
+}
+.listing-dialog-heading h2 { font-size: 1.65rem; }
+#new-listing-close { width: 44px; padding: 0; flex: 0 0 44px; font-size: 1.5rem; }
+#new-listing-error { margin: 12px 19px 0; padding: 10px; border-radius: 14px; background: #f5e2df; }
+#new-listing-notice:not([hidden]) { margin: 0 0 12px; background: #e7efe2; }
+#new-listing-dialog .listing-editor {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px; border: 0; border-radius: 0;
+}
+#new-listing-dialog .listing-editor :is(p, small, button, label:has(textarea, input[type="file"])) { grid-column: 1 / -1; }
+#new-listing-dialog .listing-editor p { margin: 0; color: var(--muted); font-size: .88rem; }
+#new-listing-dialog .listing-editor :is(input:not([type="hidden"]), select) { min-height: 44px; border-radius: 14px; }
+#new-listing-dialog .listing-editor textarea { border-radius: 14px; }
+#new-listing-dialog .listing-editor button { justify-self: end; }
 .dashboard-shell:has(.dashboard-sidebar:not([open])) { grid-template-columns: 94px minmax(0, 1fr); }
 .dashboard-sidebar { position: sticky; top: 16px; padding: 16px; background: #f9faf5; border: 1px solid #dce4d8; }
 .dashboard-sidebar summary { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: var(--dashboard-control-height); cursor: pointer; font-weight: 700; }
@@ -261,6 +289,7 @@ a.operator-stat:hover small { text-decoration: underline; }
   .hero-slide { min-height: 348px; }
 }
 @media (max-width: 480px) {
+  #new-listing-dialog .listing-editor { grid-template-columns: minmax(0, 1fr); padding: 15px; }
   .operator-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .operator-overview .operator-stat-pending { grid-column: 1 / -1; min-height: auto; }
   .site-header, .search-strip, .hero, .layout, .faq, footer { padding-inline: 16px; }

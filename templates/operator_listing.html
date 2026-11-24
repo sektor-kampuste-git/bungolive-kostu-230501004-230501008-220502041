@@ -19,33 +19,7 @@
     {% set review_labels = {'pending': 'İnceleme bekliyor', 'approved': 'Onaylandı', 'rejected': 'Reddedildi'} %}
     <p>Son değişiklik durumu <strong>{{ review_labels[revision.status] }}</strong></p>
     {% endif %}
-    <form class="panel" method="post" enctype="multipart/form-data">
-      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
-      <label>İlan adı <input name="name" value="{{ form.get('name', '') if form is defined else ('' if new else listing.name) }}" required maxlength="100"></label>
-      <label>Bölge <input name="area" value="{{ form.get('area', '') if form is defined else ('' if new else listing.area) }}" required maxlength="80"></label>
-      <label>Açıklama <textarea name="description" required maxlength="500">{{ form.get('description', '') if form is defined else ('' if new else listing.description) }}</textarea></label>
-      {% if new %}
-      <label>Kapasite <input name="capacity" type="number" min="1" max="30" value="{{ form.get('capacity', '') if form is defined else '' }}" required></label>
-      <label>Gecelik fiyat (₺) <input name="nightly_price" type="number" min="1" max="10000000" value="{{ form.get('nightly_price', '') if form is defined else '' }}" required></label>
-      <label>Temizlik ücreti (₺) <input name="cleaning_fee" type="number" min="0" max="10000000" value="{{ form.get('cleaning_fee', '0') if form is defined else '0' }}" required></label>
-      <p>İlk 180 gece açık olarak oluşturulur. Müsaitliği takvimden düzenleyebilirsin.</p>
-      {% endif %}
-      {% for key, label in features.items() %}
-      {% set current = form.get(key) if form is defined else ('unknown' if new or listing[key] is none else listing[key]|string) %}
-      <label>{{ label }}
-        <select name="{{ key }}">
-          <option value="unknown" {% if current == 'unknown' %}selected{% endif %}>Bilinmiyor</option>
-          <option value="1" {% if current == '1' %}selected{% endif %}>Var</option>
-          <option value="0" {% if current == '0' %}selected{% endif %}>Yok</option>
-        </select>
-      </label>
-      {% endfor %}
-      <label>Fotoğraflar <input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="photos-help"></label>
-      <small id="photos-help">En fazla 4 fotoğraf. JPEG, PNG veya WebP, dosya başına en fazla 3 MB.
-        {% if not new %}Yeni fotoğraflar onaylandığında galerinin yerini alır. Boş bırakırsan mevcut galeri korunur.{% endif %}
-      </small>
-      <button type="submit" {% if revision and revision.status == 'pending' %}disabled{% endif %}>İncelemeye gönder</button>
-    </form>
+    {% include "operator_listing_form.html" %}
   </main>
 </body>
 </html>

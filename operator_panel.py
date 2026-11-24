@@ -8,7 +8,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 import click
-from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, abort, current_app, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import INTEGRITY_ERRORS, connect, write_transaction
@@ -231,12 +231,13 @@ def register_operator_panel(app, database):
         activity_total, activity, statuses = monthly_activity(listings, requests, month)
         return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
                                month=month, current_month=current_month, activity_total=activity_total, activity=activity,
-                               statuses=statuses, username=account["username"],
+                               statuses=statuses, username=account["username"], features=FEATURES,
                                error=session.pop("operator_error", None))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])
     def new_listing():
         operator_id = session["operator_id"]
+        inline = request.accept_mimetypes.best == "application/json"
         with closing(connect(database)) as connection:
             if is_admin(connection, operator_id):
                 abort(403)
@@ -251,6 +252,8 @@ def register_operator_panel(app, database):
                     if not 1 <= capacity <= 30 or not 1 <= nightly_price <= 10_000_000 or cleaning_fee > 10_000_000:
                         raise ValueError("Kapasite veya fiyat geçerli aralıkta değil.")
                 except ValueError as error:
+                    if inline:
+                        return jsonify(error=str(error)), 400
                     return render_template("operator_listing.html", new=True, features=FEATURES,
                                            form=request.form, error=str(error)), 400
                 today = date.today()
@@ -271,6 +274,8 @@ def register_operator_panel(app, database):
                         [(listing_id, (today + timedelta(days=offset)).isoformat(), nightly_price) for offset in range(180)],
                     )
                     save_revision(connection, listing_id, operator_id, content, photos)
+                if inline:
+                    return jsonify(listing_id=listing_id, message="Yeni ilan incelemeye gönderildi."), 201
                 session["listing_notice"] = "Yeni ilan incelemeye gönderildi."
                 return redirect(url_for("operator.edit_listing", listing_id=listing_id), code=303)
         return render_template("operator_listing.html", new=True, features=FEATURES)

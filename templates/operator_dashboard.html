@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>İşletmeci paneli | Bungolive</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='operator_dashboard.js') }}" defer></script>
 </head>
 <body class="dashboard-body">
   <header class="dashboard-topbar">
@@ -37,9 +38,10 @@
           <button type="submit" class="secondary">Göster</button>
         </form>
         {% endif %}
-        <a class="hero-link" href="{{ url_for('operator.new_listing') }}">+ Yeni ilan oluştur</a>
+        <a class="hero-link" id="new-listing-trigger" href="{{ url_for('operator.new_listing') }}" aria-haspopup="dialog">+ Yeni ilan oluştur</a>
       </div>
     </div>
+    <p id="new-listing-notice" class="dashboard-empty" role="status" hidden></p>
     <div class="dashboard-listing-grid">
       {% for listing in listings %}
       <article class="panel dashboard-listing">
@@ -144,5 +146,15 @@
     {% endif %}
   </main>
   </div>
+  <dialog id="new-listing-dialog" aria-labelledby="new-listing-title">
+    <div class="listing-dialog-heading">
+      <h2 id="new-listing-title">Yeni ilan oluştur</h2>
+      <button type="button" class="secondary" aria-label="Yeni ilan formunu kapat" id="new-listing-close">×</button>
+    </div>
+    <p id="new-listing-error" role="alert" hidden></p>
+    {% with new=true %}
+      {% include "operator_listing_form.html" %}
+    {% endwith %}
+  </dialog>
 </body>
 </html>
