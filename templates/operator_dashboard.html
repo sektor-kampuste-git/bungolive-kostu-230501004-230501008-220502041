@@ -77,11 +77,11 @@
       <a class="panel operator-stat operator-stat-pending" href="{{ url_for('operator.dashboard', bolum='talepler', ay=month) }}#rezervasyonlar">
         <span>Bekleyen talepler</span><strong>{{ requests|selectattr('status', 'equalto', 'pending')|list|length }}</strong><small>Talepleri gör →</small>
       </a>
-      <a class="panel operator-stat" href="{{ url_for('operator.dashboard', bolum='ilanlar', ay=month) }}">
+      <a class="panel operator-stat operator-stat-review" href="{{ url_for('operator.dashboard', bolum='ilanlar', ay=month) }}">
         <span>İncelemedeki ilanlar</span><strong>{{ listings|selectattr('under_review')|list|length }}</strong><small>İlanlarımı gör →</small>
       </a>
-      <div class="panel operator-stat"><span>Seçilen ayda gelen talep</span><strong>{{ activity_total }}</strong></div>
-      <div class="panel operator-stat"><span>Ayın kabul edilen talepleri</span><strong>{{ statuses['accepted'] }}</strong></div>
+      <div class="panel operator-stat operator-stat-total"><span>Seçilen ayda gelen talep</span><strong>{{ activity_total }}</strong></div>
+      <div class="panel operator-stat operator-stat-accepted"><span>Ayın kabul edilen talepleri</span><strong>{{ statuses['accepted'] }}</strong></div>
     </div>
     <div class="dashboard-main-grid">
       <div class="dashboard-column">
