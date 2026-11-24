@@ -22,19 +22,21 @@ ISTANBUL = ZoneInfo("Europe/Istanbul")
 
 def monthly_activity(listings, requests, month):
     counts = Counter()
+    statuses = Counter()
     for item in requests:
         created = datetime.fromisoformat(item["created_at"])
         if created.tzinfo is None:
             created = created.replace(tzinfo=UTC)
         if created.astimezone(ISTANBUL).strftime("%Y-%m") == month:
             counts[item["listing_id"]] += 1
+            statuses[item["status"]] += 1
     total = sum(counts.values())
     ranked = sorted(listings, key=lambda item: (-counts[item["id"]], item["name"]))
     return total, [
         {"name": item["name"], "count": counts[item["id"]],
          "share": round(100 * counts[item["id"]] / total, 1) if total else 0}
         for item in ranked
-    ]
+    ], statuses
 
 
 def decide(connection, operator_id, reference, decision):
@@ -205,9 +207,10 @@ def register_operator_panel(app, database):
         month = request.args.get("ay", current_month)
         if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month) or month.startswith("0000") or month > current_month:
             month = current_month
-        activity_total, activity = monthly_activity(listings, requests, month)
+        activity_total, activity, statuses = monthly_activity(listings, requests, month)
         return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
                                month=month, current_month=current_month, activity_total=activity_total, activity=activity,
+                               statuses=statuses,
                                error=session.pop("operator_error", None))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])

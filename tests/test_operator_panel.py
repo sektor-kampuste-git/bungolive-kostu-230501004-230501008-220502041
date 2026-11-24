@@ -69,14 +69,15 @@ class OperatorPanelTests(unittest.TestCase):
     def test_monthly_activity_uses_istanbul_time_and_request_share(self):
         listings = [{"id": 1, "name": "Orman Evi"}, {"id": 2, "name": "Göl Kıyısı"}]
         requests = [
-            {"listing_id": 1, "created_at": "2026-04-30 21:00:00"},
-            {"listing_id": 1, "created_at": "2026-05-15 12:00:00+00"},
-            {"listing_id": 2, "created_at": "2026-05-30 12:00:00"},
-            {"listing_id": 2, "created_at": "2026-05-31 21:00:00"},
+            {"listing_id": 1, "created_at": "2026-04-30 21:00:00", "status": "pending"},
+            {"listing_id": 1, "created_at": "2026-05-15 12:00:00+00", "status": "accepted"},
+            {"listing_id": 2, "created_at": "2026-05-30 12:00:00", "status": "rejected"},
+            {"listing_id": 2, "created_at": "2026-05-31 21:00:00", "status": "pending"},
         ]
-        total, rows = monthly_activity(listings, requests, "2026-05")
+        total, rows, statuses = monthly_activity(listings, requests, "2026-05")
         self.assertEqual(total, 3)
         self.assertEqual([(row["count"], row["share"]) for row in rows], [(2, 66.7), (1, 33.3)])
+        self.assertEqual(statuses, {"pending": 1, "accepted": 1, "rejected": 1})
         self.assertEqual(monthly_activity(listings, requests, "2026-04")[0], 0)
 
     def test_acceptance_requires_csrf_and_closes_overlapping_nights(self):

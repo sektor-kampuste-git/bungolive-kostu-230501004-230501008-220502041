@@ -6,18 +6,31 @@
   <title>İşletmeci paneli | Bungolive</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/">Bungolive<span>.</span></a>
-    <form method="post" action="{{ url_for('operator.logout') }}">
+<body class="dashboard-body">
+  <div class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+      <a class="brand" href="/">Bungolive<span>.</span></a>
+      <nav class="operator-tabs" aria-label="İşletmeci paneli bölümleri">
+        {% for key, label, icon in [('talepler', 'Talepler', '≡'), ('ilanlar', 'İlanlarım', '⌂'), ('takvim', 'Takvim', '▦')] %}
+        <a href="{{ url_for('operator.dashboard', bolum=key, ay=month) }}" {% if section == key %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span> {{ label }}</a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="{{ url_for('operator.logout') }}">
       <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
       <button class="secondary" type="submit">Çıkış yap</button>
-    </form>
-  </header>
+      </form>
+    </aside>
   <main class="operator-page operator-dashboard">
     <div class="operator-heading">
       <h1>İşletmeci paneli</h1>
-      <a class="hero-link" href="{{ url_for('operator.new_listing') }}">+ Yeni ilan oluştur</a>
+      <div class="dashboard-heading-actions">
+        <form method="get" class="activity-month">
+          <input type="hidden" name="bolum" value="{{ section }}">
+          <label>Ay <input type="month" name="ay" value="{{ month }}" max="{{ current_month }}" required></label>
+          <button type="submit" class="secondary">Göster</button>
+        </form>
+        <a class="hero-link" href="{{ url_for('operator.new_listing') }}">+ Yeni ilan oluştur</a>
+      </div>
     </div>
     <div class="operator-overview">
       <a class="panel operator-stat operator-stat-pending" href="{{ url_for('operator.dashboard', bolum='talepler', ay=month) }}#rezervasyonlar">
@@ -27,12 +40,8 @@
         <span>İncelemedeki ilanlar</span><strong>{{ listings|selectattr('under_review')|list|length }}</strong><small>İlanlarımı gör →</small>
       </a>
       <div class="panel operator-stat"><span>Seçilen ayda gelen talep</span><strong>{{ activity_total }}</strong></div>
+      <div class="panel operator-stat"><span>Ayın kabul edilen talepleri</span><strong>{{ statuses['accepted'] }}</strong></div>
     </div>
-    <nav class="operator-tabs" aria-label="İşletmeci paneli bölümleri">
-      {% for key, label in [('talepler', 'Talepler'), ('ilanlar', 'İlanlarım'), ('takvim', 'Takvim')] %}
-      <a href="{{ url_for('operator.dashboard', bolum=key, ay=month) }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
-      {% endfor %}
-    </nav>
     {% if section != 'talepler' %}
     <h2>{{ 'İlanlarım' if section == 'ilanlar' else 'Takvimler' }}</h2>
     <div class="guest-requests operator-listings">
@@ -50,14 +59,57 @@
       {% endfor %}
     </div>
     {% else %}
+    <div class="dashboard-main-grid">
+    <section class="panel dashboard-reservations" aria-labelledby="rezervasyonlar">
+    <h2 id="rezervasyonlar">Rezervasyon talepleri</h2>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
+    {% if requests %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>İlan ve referans</th><th>Konaklama</th><th>Toplam</th><th>Durum</th><th>Yanıt</th></tr></thead>
+        <tbody>
+          {% for item in requests %}
+          <tr>
+            <th scope="row">{{ item.name }}<br><small>{{ item.reference }}</small></th>
+            <td>{{ item.check_in }} – {{ item.check_out }}<br>{{ item.guests }} kişi</td>
+            <td>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</td>
+            <td><span class="request-status" data-status="{{ item.status }}">{{ labels[item.status] }}</span></td>
+            <td>
+              {% if item.status == 'pending' %}
+              <form class="actions" method="post" action="{{ url_for('operator.decision', reference=item.reference) }}">
+                <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+                <button type="submit" name="decision" value="accepted">Kabul et</button>
+                <button class="secondary" type="submit" name="decision" value="rejected">Reddet</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="dashboard-empty">İlanlarına henüz talep gelmedi.</p>{% endif %}
+    </section>
+    <section class="panel dashboard-distribution" aria-labelledby="distribution-title">
+      <h2 id="distribution-title">Talep durumu dağılımı</h2>
+      {% set pending_end = 100 * statuses['pending'] / activity_total if activity_total else 0 %}
+      {% set accepted_end = 100 * (statuses['pending'] + statuses['accepted']) / activity_total if activity_total else 0 %}
+      <div class="request-donut {{ 'request-donut-empty' if not activity_total }}" style="--pending-end: {{ pending_end }}%; --accepted-end: {{ accepted_end }}%;">
+        <div><strong>{{ activity_total }}</strong><span>Aylık toplam</span></div>
+      </div>
+      <ul class="distribution-legend">
+        {% for key, label in labels.items() %}
+        <li><span class="distribution-key" data-status="{{ key }}">{{ label }}</span><strong>{{ statuses[key] }}</strong></li>
+        {% endfor %}
+      </ul>
+      {% if not activity_total %}<p class="dashboard-empty">Seçilen ayda talep yok.</p>{% endif %}
+    </section>
+    </div>
     <div class="operator-insights">
       <section class="panel activity-panel" aria-labelledby="activity-title">
         <div class="activity-heading">
           <div><h2 id="activity-title">Aylık ilan tercihleri</h2><p>İlan başına gelen talebin, seçilen aydaki toplam talepler içindeki payı.</p></div>
-          <form method="get" class="activity-month">
-            <label>Ay <input type="month" name="ay" value="{{ month }}" max="{{ current_month }}" required></label>
-            <button type="submit" class="secondary">Göster</button>
-          </form>
         </div>
         {% if activity_total %}
         <ul class="activity-bars" aria-label="İlanlara göre talep dağılımı">
@@ -75,38 +127,8 @@
         <p class="dashboard-empty">Yorumlar, tamamlanan konaklamalardan sonra burada görünecek.</p>
       </section>
     </div>
-    <h2 id="rezervasyonlar">Rezervasyon talepleri</h2>
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
-    {% if requests %}
-    <div class="table-wrap panel">
-      <table>
-        <thead><tr><th>İlan ve referans</th><th>Konaklama</th><th>Toplam</th><th>Durum</th><th>Yanıt</th></tr></thead>
-        <tbody>
-          {% for item in requests %}
-          <tr>
-            <th scope="row">{{ item.name }}<br><small>{{ item.reference }}</small></th>
-            <td>{{ item.check_in }} – {{ item.check_out }}<br>{{ item.guests }} kişi</td>
-            <td>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</td>
-            <td>{{ labels[item.status] }}</td>
-            <td>
-              {% if item.status == 'pending' %}
-              <form class="actions" method="post" action="{{ url_for('operator.decision', reference=item.reference) }}">
-                <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
-                <button type="submit" name="decision" value="accepted">Kabul et</button>
-                <button class="secondary" type="submit" name="decision" value="rejected">Reddet</button>
-              </form>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <p>İlanlarına henüz talep gelmedi.</p>
-    {% endif %}
     {% endif %}
   </main>
+  </div>
 </body>
 </html>
