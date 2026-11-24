@@ -67,3 +67,15 @@ CREATE TABLE IF NOT EXISTS listing_revisions (
 
 CREATE UNIQUE INDEX IF NOT EXISTS listing_one_pending_revision
     ON listing_revisions (listing_id) WHERE status = 'pending';
+
+CREATE TABLE IF NOT EXISTS unpublished_listings (
+    listing_id INTEGER PRIMARY KEY REFERENCES listings(id)
+);
+
+CREATE TABLE IF NOT EXISTS listing_photos (
+    id TEXT PRIMARY KEY NOT NULL,
+    revision_reference TEXT NOT NULL REFERENCES listing_revisions(reference),
+    position INTEGER NOT NULL,
+    image BYTEA NOT NULL,
+    UNIQUE (revision_reference, position)
+);

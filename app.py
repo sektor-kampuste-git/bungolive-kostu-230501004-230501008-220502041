@@ -4,12 +4,13 @@ from pathlib import Path
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, abort, jsonify, render_template, request, url_for
 
 import ai_search
 import reservations
 from amenities import FEATURES, FEATURE_GROUPS
 from database import connect, initialize, is_postgres
+from listing_photos import published_photo_ids
 from operator_panel import register_operator_panel
 from search import find_listings
 
@@ -32,7 +33,27 @@ def create_app(database_path=None):
 
     def results(filters):
         with closing(connect(database)) as connection:
-            return find_listings(connection, filters)
+            listings = find_listings(connection, filters)
+            for listing in listings:
+                listing["photos"] = [
+                    url_for("listing_photo", photo_id=photo_id)
+                    for photo_id in published_photo_ids(connection, listing["id"])
+                ]
+            return listings
+
+    @app.get("/ilan-fotograflari/<uuid:photo_id>.webp")
+    def listing_photo(photo_id):
+        photo_id = str(photo_id)
+        with closing(connect(database)) as connection:
+            photo = connection.execute(
+                """SELECT p.image, r.listing_id FROM listing_photos p JOIN listing_revisions r
+                   ON p.revision_reference = r.reference WHERE p.id = ?""",
+                (photo_id,),
+            ).fetchone()
+            if photo is None or photo_id not in published_photo_ids(connection, photo["listing_id"]):
+                abort(404)
+        return Response(bytes(photo["image"]), mimetype="image/webp",
+                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache"})
 
     @app.get("/")
     def index():

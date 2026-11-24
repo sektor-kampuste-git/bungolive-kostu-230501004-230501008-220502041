@@ -43,6 +43,7 @@ function setupCarousel(root) {
 
   function update() {
     const length = track.children.length;
+    count.parentElement.hidden = length < 2;
     count.textContent = length ? `${index + 1} / ${length}` : "";
     previous.disabled = index <= 0;
     next.disabled = index >= length - 1;
@@ -91,26 +92,27 @@ function priceLabel(item) {
     : money.format(item.total_price) + " / " + item.nights + " gece";
 }
 
-function listingPhoto(item) {
-  return "/static/images/cabin-" + encodeURIComponent(item.id) + ".webp";
+function listingPhotos(item) {
+  if (item.photos.length) return item.photos.map((src, index) => [src, "Fotoğraf " + (index + 1)]);
+  if (![1, 2, 3, 4].includes(item.id)) return [];
+  const base = "/static/images/cabin-" + item.id;
+  return [[base + ".webp", "Temsili dış görünüm"], [base + "-interior.webp", "Temsili iç mekân"]];
 }
 
 function openListing(item) {
   inspectedListing = item;
-  const photos = [[listingPhoto(item), "Dış görünüm"]];
-  if ([1, 2, 3, 4].includes(item.id)) {
-    photos.push([listingPhoto(item).replace(".webp", "-interior.webp"), "İç mekân"]);
-  }
+  const photos = listingPhotos(item);
   detailPhotos.replaceChildren(...photos.map(([src, description]) => {
     const photo = element("img", "");
     photo.src = src;
-    photo.alt = item.name + " · Temsili " + description.toLocaleLowerCase("tr");
+    photo.alt = item.name + " · " + description;
     return photo;
   }));
   document.querySelector("#listing-detail-area").textContent = item.area;
   document.querySelector("#listing-detail-title").textContent = item.name;
   document.querySelector("#listing-detail-description").textContent = item.description;
-  document.querySelector("#listing-detail-source").textContent = item.source + " · Temsili fotoğraflar · " + item.updated_on;
+  const photoNote = photos.length && !item.photos.length ? " · Temsili fotoğraflar" : "";
+  document.querySelector("#listing-detail-source").textContent = item.source + photoNote + " · " + item.updated_on;
   const facts = [
     ["Kapasite", item.capacity + " kişi"],
     ["Fiyat", priceLabel(item)],
@@ -257,11 +259,15 @@ function renderListings(items) {
     const card = element("article", "", "card");
     const location = element("div", item.area, "card-location");
     const media = element("div", "", "card-media");
-    const photo = element("img", "");
-    photo.src = listingPhoto(item);
-    photo.alt = "";
-    photo.loading = "lazy";
-    photo.addEventListener("error", () => { photo.hidden = true; });
+    const cover = listingPhotos(item)[0];
+    if (cover) {
+      const photo = element("img", "");
+      photo.src = cover[0];
+      photo.alt = "";
+      photo.loading = "lazy";
+      photo.addEventListener("error", () => { photo.hidden = true; });
+      media.append(photo);
+    }
     const favorite = element("button", favorites.has(item.id) ? "♥" : "♡", "favorite");
     favorite.type = "button";
     favorite.setAttribute("aria-label", item.name + " favori");
@@ -280,7 +286,7 @@ function renderListings(items) {
         favorite.setAttribute("aria-pressed", String(favorites.has(item.id)));
       }
     });
-    media.append(photo, favorite);
+    media.append(favorite);
     const body = element("div", "", "card-body");
     const tags = element("ul", "", "features");
     tags.append(element("li", item.capacity + " kişi"));

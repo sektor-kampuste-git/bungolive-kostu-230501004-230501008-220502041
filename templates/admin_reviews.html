@@ -19,20 +19,30 @@
     {% set values = {1: 'Var', 0: 'Yok', none: 'Bilinmiyor'} %}
     {% for revision in revisions %}
     <section class="panel review-panel">
-      <h2>{{ revision.published_name }}</h2>
+      <h2>{{ revision.name }}</h2>
+      {% if revision.unpublished %}
+      <p>Yeni ilan · {{ revision.capacity }} kişi · {{ revision.nightly_price }} ₺/gece · {{ revision.cleaning_fee }} ₺ temizlik</p>
+      {% endif %}
       <div class="table-wrap">
         <table>
           <thead><tr><th>Alan</th><th>Yayımdaki değer</th><th>Önerilen değer</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Ad</th><td>{{ revision.published_name }}</td><td>{{ revision.name }}</td></tr>
-            <tr><th scope="row">Bölge</th><td>{{ revision.published_area }}</td><td>{{ revision.area }}</td></tr>
-            <tr><th scope="row">Açıklama</th><td>{{ revision.published_description }}</td><td>{{ revision.description }}</td></tr>
+            <tr><th scope="row">Ad</th><td>{{ '—' if revision.unpublished else revision.published_name }}</td><td>{{ revision.name }}</td></tr>
+            <tr><th scope="row">Bölge</th><td>{{ '—' if revision.unpublished else revision.published_area }}</td><td>{{ revision.area }}</td></tr>
+            <tr><th scope="row">Açıklama</th><td>{{ '—' if revision.unpublished else revision.published_description }}</td><td>{{ revision.description }}</td></tr>
             {% for key, label in features.items() %}
-            <tr><th scope="row">{{ label }}</th><td>{{ values[revision['published_' ~ key]] }}</td><td>{{ values[revision[key]] }}</td></tr>
+            <tr><th scope="row">{{ label }}</th><td>{{ '—' if revision.unpublished else values[revision['published_' ~ key]] }}</td><td>{{ values[revision[key]] }}</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
+      {% if revision.photos %}
+      <div class="review-photos" aria-label="İnceleme bekleyen fotoğraflar">
+        {% for photo in revision.photos %}
+        <a href="{{ url_for('operator.review_photo', photo_id=photo.id) }}"><img loading="lazy" src="{{ url_for('operator.review_photo', photo_id=photo.id) }}" alt="İnceleme fotoğrafı {{ loop.index }}"></a>
+        {% endfor %}
+      </div>
+      {% endif %}
       <form class="actions" method="post" action="{{ url_for('operator.review_listing', reference=revision.reference) }}">
         <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
         <button type="submit" name="decision" value="approved">Onayla ve yayımla</button>

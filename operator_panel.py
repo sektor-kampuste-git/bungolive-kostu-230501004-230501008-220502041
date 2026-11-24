@@ -1,15 +1,16 @@
 import hmac
 import re
 from contextlib import closing
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from secrets import token_urlsafe
 from uuid import uuid4
 
 import click
-from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import INTEGRITY_ERRORS, connect, write_transaction
+from listing_photos import MAX_PHOTO_BYTES, MAX_PHOTOS, read_photos
 from reservations import quote
 from search import FEATURES
 
@@ -95,6 +96,22 @@ def is_admin(connection, account_id):
     ).fetchone() is not None
 
 
+def save_revision(connection, listing_id, operator_id, content, photos):
+    reference = str(uuid4())
+    fields = ("reference", "listing_id", "author_id", *LISTING_CONTENT_FIELDS, "created_at")
+    placeholders = ", ".join("?" for _ in fields)
+    connection.execute(
+        f"INSERT INTO listing_revisions ({', '.join(fields)}) VALUES ({placeholders})",
+        (reference, listing_id, operator_id, *(content[key] for key in LISTING_CONTENT_FIELDS),
+         datetime.now(UTC).isoformat(timespec="microseconds")),
+    )
+    if photos:
+        connection.executemany(
+            "INSERT INTO listing_photos (id, revision_reference, position, image) VALUES (?, ?, ?, ?)",
+            [(str(uuid4()), reference, position, image) for position, image in enumerate(photos)],
+        )
+
+
 def register_operator_panel(app, database):
     panel = Blueprint("operator", __name__, url_prefix="/isletmeci")
     dummy_hash = generate_password_hash(token_urlsafe())
@@ -103,13 +120,16 @@ def register_operator_panel(app, database):
     def check_session():
         if not current_app.secret_key:
             abort(404)
+        if request.endpoint != "operator.login" and "operator_id" not in session:
+            return redirect(url_for("operator.login"))
         if request.method == "POST":
+            if request.endpoint in ("operator.new_listing", "operator.edit_listing"):
+                request.max_content_length = MAX_PHOTOS * MAX_PHOTO_BYTES + 64 * 1024
+                request.max_form_parts = 32
             token = session.get("operator_csrf", "")
             submitted = request.form.get("csrf", "")
             if not token or not submitted.isascii() or not hmac.compare_digest(token, submitted):
                 abort(400)
-        if request.endpoint != "operator.login" and "operator_id" not in session:
-            return redirect(url_for("operator.login"))
 
     @panel.after_request
     def prevent_caching(response):
@@ -141,7 +161,9 @@ def register_operator_panel(app, database):
             if is_admin(connection, session["operator_id"]):
                 return redirect(url_for("operator.review_queue"))
             listings = connection.execute(
-                """SELECT l.id, l.name FROM listings l JOIN operator_listings o ON o.listing_id = l.id
+                """SELECT l.id, l.name, u.listing_id AS unpublished
+                   FROM listings l JOIN operator_listings o ON o.listing_id = l.id
+                   LEFT JOIN unpublished_listings u ON u.listing_id = l.id
                    WHERE o.operator_id = ? ORDER BY l.name""",
                 (session["operator_id"],),
             ).fetchall()
@@ -155,6 +177,47 @@ def register_operator_panel(app, database):
             ).fetchall()
         return render_template("operator_dashboard.html", requests=requests, listings=listings,
                                error=session.pop("operator_error", None))
+
+    @panel.route("/ilanlar/yeni", methods=["GET", "POST"])
+    def new_listing():
+        operator_id = session["operator_id"]
+        with closing(connect(database)) as connection:
+            if is_admin(connection, operator_id):
+                abort(403)
+            if request.method == "POST":
+                try:
+                    content = listing_content(request.form)
+                    photos = read_photos(request.files.getlist("photos"))
+                    values = [request.form.get(key, "") for key in ("capacity", "nightly_price", "cleaning_fee")]
+                    if not all(re.fullmatch(r"[0-9]{1,8}", value) for value in values):
+                        raise ValueError("Kapasite ve fiyatları tam sayı olarak gir.")
+                    capacity, nightly_price, cleaning_fee = map(int, values)
+                    if not 1 <= capacity <= 30 or not 1 <= nightly_price <= 10_000_000 or cleaning_fee > 10_000_000:
+                        raise ValueError("Kapasite veya fiyat geçerli aralıkta değil.")
+                except ValueError as error:
+                    return render_template("operator_listing.html", new=True, features=FEATURES,
+                                           form=request.form, error=str(error)), 400
+                today = date.today()
+                with write_transaction(connection):
+                    listing_id = connection.execute("SELECT MAX(id) + 1 AS next_id FROM listings").fetchone()["next_id"]
+                    fields = ("id", *LISTING_CONTENT_FIELDS, "capacity", "nightly_price", "cleaning_fee", "source", "updated_on")
+                    placeholders = ", ".join("?" for _ in fields)
+                    connection.execute(
+                        f"INSERT INTO listings ({', '.join(fields)}) VALUES ({placeholders})",
+                        (listing_id, *(content[key] for key in LISTING_CONTENT_FIELDS), capacity, nightly_price,
+                         cleaning_fee, "İşletmeci beyanı", today.isoformat()),
+                    )
+                    connection.execute("INSERT INTO unpublished_listings (listing_id) VALUES (?)", (listing_id,))
+                    connection.execute("INSERT INTO operator_listings (listing_id, operator_id) VALUES (?, ?)",
+                                       (listing_id, operator_id))
+                    connection.executemany(
+                        "INSERT INTO listing_nights (listing_id, night, available, price) VALUES (?, ?, 1, ?)",
+                        [(listing_id, (today + timedelta(days=offset)).isoformat(), nightly_price) for offset in range(180)],
+                    )
+                    save_revision(connection, listing_id, operator_id, content, photos)
+                session["listing_notice"] = "Yeni ilan incelemeye gönderildi."
+                return redirect(url_for("operator.edit_listing", listing_id=listing_id), code=303)
+        return render_template("operator_listing.html", new=True, features=FEATURES)
 
     @panel.route("/ilanlar/<int:listing_id>/takvim", methods=["GET", "POST"])
     def calendar(listing_id):
@@ -211,19 +274,14 @@ def register_operator_panel(app, database):
             if request.method == "POST":
                 try:
                     content = listing_content(request.form)
+                    photos = read_photos(request.files.getlist("photos"))
                 except ValueError as error:
                     return render_template("operator_listing.html", listing=listing, revision=revision, features=FEATURES,
                                            form=request.form, error=str(error)), 400
                 try:
                     with write_transaction(connection):
                         owned_listing(connection, operator_id, listing_id)
-                        fields = ("reference", "listing_id", "author_id", *LISTING_CONTENT_FIELDS, "created_at")
-                        placeholders = ", ".join("?" for _ in fields)
-                        connection.execute(
-                            f"INSERT INTO listing_revisions ({', '.join(fields)}) VALUES ({placeholders})",
-                            (str(uuid4()), listing_id, operator_id, *(content[key] for key in LISTING_CONTENT_FIELDS),
-                             datetime.now(UTC).isoformat(timespec="microseconds")),
-                        )
+                        save_revision(connection, listing_id, operator_id, content, photos)
                 except INTEGRITY_ERRORS:
                     return "Bu ilan için inceleme bekleyen bir değişiklik var.", 409
                 session["listing_notice"] = "İlan değişikliği incelemeye gönderildi."
@@ -237,12 +295,29 @@ def register_operator_panel(app, database):
             if not is_admin(connection, session["operator_id"]):
                 abort(403)
             published_fields = ", ".join(f"l.{key} AS published_{key}" for key in LISTING_CONTENT_FIELDS)
-            revisions = connection.execute(
-                f"""SELECT r.*, {published_fields}
+            revisions = [dict(row) for row in connection.execute(
+                f"""SELECT r.*, {published_fields}, u.listing_id AS unpublished,
+                           l.capacity, l.nightly_price, l.cleaning_fee
                    FROM listing_revisions r JOIN listings l ON l.id = r.listing_id
+                   LEFT JOIN unpublished_listings u ON u.listing_id = r.listing_id
                    WHERE r.status = 'pending' ORDER BY r.created_at, r.reference"""
-            ).fetchall()
+            ).fetchall()]
+            for revision in revisions:
+                revision["photos"] = connection.execute(
+                    "SELECT id FROM listing_photos WHERE revision_reference = ? ORDER BY position",
+                    (revision["reference"],),
+                ).fetchall()
         return render_template("admin_reviews.html", revisions=revisions, features=FEATURES)
+
+    @panel.get("/yonetim/fotograflar/<uuid:photo_id>")
+    def review_photo(photo_id):
+        with closing(connect(database)) as connection:
+            if not is_admin(connection, session["operator_id"]):
+                abort(403)
+            photo = connection.execute("SELECT image FROM listing_photos WHERE id = ?", (str(photo_id),)).fetchone()
+            if photo is None:
+                abort(404)
+        return Response(bytes(photo["image"]), mimetype="image/webp", headers={"X-Content-Type-Options": "nosniff"})
 
     @panel.post("/yonetim/<uuid:reference>")
     def review_listing(reference):
@@ -267,6 +342,7 @@ def register_operator_panel(app, database):
                     (*(revision[key] for key in LISTING_CONTENT_FIELDS), date.today().isoformat(),
                      revision["listing_id"]),
                 )
+                connection.execute("DELETE FROM unpublished_listings WHERE listing_id = ?", (revision["listing_id"],))
             connection.execute(
                 "UPDATE listing_revisions SET status = ?, reviewer_id = ? WHERE reference = ?",
                 (decision, reviewer_id, str(reference)),
@@ -290,7 +366,7 @@ def register_operator_panel(app, database):
         session.clear()
         return redirect(url_for("operator.login"), code=303)
 
-    def create_account(username, listing_ids=()):
+    def create_account(username, listing_ids=(), *, administrator=False):
         username = username.strip().lower()
         if not re.fullmatch(r"[a-z0-9_.-]{3,64}", username):
             raise click.ClickException("Kullanıcı adı 3–64 harf, rakam, nokta, tire veya alt çizgi içermeli.")
@@ -308,14 +384,14 @@ def register_operator_panel(app, database):
                         "INSERT INTO operator_listings (listing_id, operator_id) VALUES (?, ?)",
                         [(listing_id, operator_id) for listing_id in dict.fromkeys(listing_ids)],
                     )
-                else:
+                if administrator:
                     connection.execute("INSERT INTO administrators (operator_id) VALUES (?)", (operator_id,))
         except INTEGRITY_ERRORS:
             raise click.ClickException("Kullanıcı adı kayıtlı veya ilan geçersiz ya da atanmış.") from None
 
     @app.cli.command("create-operator")
     @click.argument("username")
-    @click.argument("listing_ids", nargs=-1, required=True, type=click.IntRange(1, 2**63 - 1))
+    @click.argument("listing_ids", nargs=-1, type=click.IntRange(1, 2**63 - 1))
     def create_operator(username, listing_ids):
         create_account(username, listing_ids)
         click.echo("İşletmeci hesabı oluşturuldu.")
@@ -323,7 +399,7 @@ def register_operator_panel(app, database):
     @app.cli.command("create-admin")
     @click.argument("username")
     def create_admin(username):
-        create_account(username)
+        create_account(username, administrator=True)
         click.echo("Yönetici hesabı oluşturuldu.")
 
     app.register_blueprint(panel)

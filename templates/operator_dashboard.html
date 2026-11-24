@@ -15,11 +15,13 @@
     </form>
   </header>
   <main class="operator-page">
+    <div class="actions operator-new"><a class="hero-link" href="{{ url_for('operator.new_listing') }}">Yeni ilan oluştur</a></div>
     {% if listings %}
     <nav class="panel operator-listings" aria-label="İlan yönetimi">
       {% for listing in listings %}
       <div>
         <strong>{{ listing.name }}</strong>
+        {% if listing.unpublished %}<small>Yayımlanmadı</small>{% endif %}
         <a href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>
         <a href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvim</a>
       </div>

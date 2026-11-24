@@ -44,6 +44,7 @@ a:hover { text-decoration: underline; }
 }
 .carousel-controls button:hover, .detail-close button:hover { background: #ffffff45; }
 .carousel-controls button:disabled { opacity: .4; cursor: default; }
+.carousel-controls[hidden] { display: none; }
 .region { letter-spacing: .16em; font-size: .75rem; font-weight: 700; color: #78662f; }
 h1 { margin: 12px 0 16px; font: 500 clamp(3rem, 8vw, 5.4rem)/.99 Georgia, serif; letter-spacing: -.045em; }
 .hero-copy { color: #fffdf4; }
@@ -119,7 +120,7 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 #reservation-dialog, #listing-dialog { width: min(32rem, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: 16px; color: inherit; }
 #reservation-dialog::backdrop, #listing-dialog::backdrop { background: #16291ec0; }
 #listing-dialog { width: min(38rem, calc(100% - 24px)); }
-.detail-gallery { position: relative; background: #172e25; }
+.detail-gallery { position: relative; min-height: 62px; background: #172e25; }
 #listing-detail-photos img { display: block; width: 100%; height: clamp(185px, 37vh, 350px); object-fit: cover; }
 .detail-gallery .carousel-controls { bottom: 12px; right: 12px; }
 .detail-close { position: absolute; top: 12px; right: 12px; border-radius: 50%; background: #102b23e8; }
@@ -142,6 +143,9 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .operator-calendar-edit { margin-top: 12px; }
 .review-panel { margin-block: 16px; }
 .review-panel form { margin-top: 12px; }
+.review-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin-top: 12px; }
+.review-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.operator-new .hero-link { margin: 0 0 14px; border-color: var(--border); }
 @media (max-width: 780px) {
   .layout, .faq { grid-template-columns: minmax(0, 1fr); }
   .hero-slide { min-height: 348px; }

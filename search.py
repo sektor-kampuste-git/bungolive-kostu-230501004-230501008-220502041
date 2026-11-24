@@ -42,6 +42,7 @@ def find_listings(connection, params, *, listing_id=None):
     guests, budget, budget_type, nights, required = validate_filters(params)
     listings = connection.execute(
         """SELECT * FROM listings WHERE capacity >= ? AND (CAST(? AS BIGINT) IS NULL OR id = ?)
+           AND NOT EXISTS (SELECT 1 FROM unpublished_listings u WHERE u.listing_id = listings.id)
            ORDER BY nightly_price, id""",
         (guests or 1, listing_id, listing_id),
     ).fetchall()
