@@ -3,7 +3,7 @@ services:
     name: bungolive-rezervasyon-onizleme
     runtime: python
     plan: free
-    branch: codex/rezervasyon-talebi
+    branch: main
     buildCommand: pip install -r requirements.txt
     startCommand: waitress-serve --host=0.0.0.0 --port=$PORT --call app:create_app
     healthCheckPath: /healthz

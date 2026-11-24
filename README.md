@@ -9,7 +9,7 @@
 
 ## Yerel prototipi çalıştırma
 
-Üç rollü yerel demoyu çalıştırmak için repoyu `codex/rezervasyon-talebi` dalından klonla. Bu repo özel olduğu için GitHub hesabının erişimi olmalı. Python 3.13 ile doğrulanan kurulum için PowerShell’de proje klasöründe şu komutları çalıştır:
+Üç rollü yerel demoyu çalıştırmak için repoyu varsayılan `main` dalından klonla. Bu repo özel olduğu için GitHub hesabının erişimi olmalı. Python 3.13 ile doğrulanan kurulum için PowerShell’de proje klasöründe şu komutları çalıştır:
 
 ```powershell
 python -m venv .venv
@@ -102,7 +102,7 @@ Otomatik kontrolleri proje klasöründen çalıştır:
 3. Uygulama başlarken `bungolive` şemasını ve eksik sentetik ilanları oluşturur. Şema yalnızca sunucu bağlantısıyla kullanılır. Supabase Data API ayarlarında bu şemayı açmaya gerek yoktur.
 4. Aynı PostgreSQL adresiyle `create-operator` komutunu çalıştır. Önizlemede misafir talebi gönder, işletmeci olarak kabul et ve servisi yeniden başlattıktan sonra talebin ve kapalı gecenin korunduğunu doğrula.
 
-Boş veritabanı sentetik kayıtlarla başlar. Var olan SQLite dosyasındaki kayıtlar otomatik aktarılmaz. Render'da **New → Blueprint** ile ortak repoyu bağla, `codex/rezervasyon-talebi` dalını seç ve **Blueprint Path** alanına `render.preview.yaml` yaz. Blueprint bir **Free** web servisi oluşturur, Supabase bağlantı adresini kurulumda ister ve önizleme için ayrı bir oturum anahtarı üretir. Canlı misafir demosu `main` dalındaki `render.yaml` dosyasını kullanır.
+Boş veritabanı sentetik kayıtlarla başlar. Var olan SQLite dosyasındaki kayıtlar otomatik aktarılmaz. Render'da **New → Blueprint** ile ortak repoyu bağla, `main` dalını seç ve **Blueprint Path** alanına `render.preview.yaml` yaz. Blueprint bir **Free** web servisi oluşturur, Supabase bağlantı adresini kurulumda ister ve önizleme için ayrı bir oturum anahtarı üretir. Askıdaki misafir demosu aynı dalın `render.yaml` dosyasını kullanır.
 
 Yerel PostgreSQL 18 üzerinde hesap açma, talep gönderme, tekrar gönderim, kabul ve yeniden başlatma sonrası kalıcılık doğrulandı. Supabase Session pooler üzerinden şema kurulumu, dört demo ilanı, talep ve işletmeci kabulü de doğrulandı. Supabase testinde geçici talep, işletmeci ve takvim değişikliği test sonunda geri alındı.
 
