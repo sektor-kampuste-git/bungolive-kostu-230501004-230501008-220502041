@@ -70,6 +70,8 @@ Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyat�
 
 **İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını incelemeye gönderebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. İlan başına bir değişiklik inceleme bekleyebilir. Misafir arayüzü yönetici kararı verilene kadar son onaylı içeriği gösterir.
 
+Panelin üstünde kendi ilanlarını fotoğraflı kartlar olarak görürsün. Her karttan içeriğe veya takvime geçebilirsin. Yan menü daraltılabilir. Çıkış düğmesi üst çubukta kullanıcı adının altında açılır.
+
 **Yeni ilan oluştur** bağlantısından kapasiteyi, gecelik fiyatı, temizlik ücretini ve ilan içeriğini gir. İlk 180 gece açık olarak oluşturulur ve takvimden düzenlenebilir. Yeni ilan yönetici onayından sonra aramaya ve rezervasyona açılır.
 
 Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebilir. Dosya başına sınır 3 MB. Yönetici fotoğrafları inceleyebilir. Yeni fotoğraflar onaylandığında galeriyi değiştirir. Fotoğraf seçmeden yapılan bir düzenleme mevcut galeriyi korur.

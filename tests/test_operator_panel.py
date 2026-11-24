@@ -190,6 +190,10 @@ class OperatorPanelTests(unittest.TestCase):
         picture.seek(0)
         created = self.client.post(endpoint, data={**data, "photos": (picture, "example.png")})
         self.assertEqual(created.status_code, 303)
+        dashboard = self.client.get("/isletmeci/").get_data(as_text=True)
+        preview = re.search(r'src="(/isletmeci/ilanlar/fotograflar/[0-9a-f-]+)"', dashboard).group(1)
+        self.assertEqual(self.client.get(preview).mimetype, "image/webp")
+        self.assertEqual(self.app.test_client().get(preview).status_code, 302)
         self.assertEqual({item["id"] for item in self.client.get("/api/listings").json["listings"]}, {1, 2, 3, 4})
         today = date.today()
         quote = {"listing_id": 5, "guests": 3, "check_in": today.isoformat(),

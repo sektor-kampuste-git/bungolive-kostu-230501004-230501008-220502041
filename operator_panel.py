@@ -12,7 +12,7 @@ from flask import Blueprint, Response, abort, current_app, redirect, render_temp
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import INTEGRITY_ERRORS, connect, write_transaction
-from listing_photos import MAX_PHOTO_BYTES, MAX_PHOTOS, read_photos
+from listing_photos import MAX_PHOTO_BYTES, MAX_PHOTOS, published_photo_ids, read_photos
 from reservations import quote
 from search import FEATURES
 
@@ -182,8 +182,14 @@ def register_operator_panel(app, database):
         with closing(connect(database)) as connection:
             if is_admin(connection, session["operator_id"]):
                 return redirect(url_for("operator.review_queue"))
-            listings = connection.execute(
-                """SELECT l.id, l.name, u.listing_id AS unpublished,
+            account = connection.execute(
+                "SELECT username FROM operators WHERE id = ?", (session["operator_id"],)
+            ).fetchone()
+            if account is None:
+                session.clear()
+                return redirect(url_for("operator.login"))
+            listings = [dict(row) for row in connection.execute(
+                """SELECT l.id, l.name, l.area, l.source, u.listing_id AS unpublished,
                           CASE WHEN EXISTS (
                               SELECT 1 FROM listing_revisions r WHERE r.listing_id = l.id AND r.status = 'pending'
                           ) THEN 1 ELSE 0 END AS under_review
@@ -191,7 +197,22 @@ def register_operator_panel(app, database):
                    LEFT JOIN unpublished_listings u ON u.listing_id = l.id
                    WHERE o.operator_id = ? ORDER BY l.name""",
                 (session["operator_id"],),
-            ).fetchall()
+            ).fetchall()]
+            for listing in listings:
+                photos = published_photo_ids(connection, listing["id"])
+                if photos:
+                    listing["cover"] = url_for("listing_photo", photo_id=photos[0])
+                elif listing["source"] == "Sentetik demo verisi" and listing["id"] in (1, 2, 3, 4):
+                    listing["cover"] = url_for("static", filename=f"images/cabin-{listing['id']}.webp")
+                elif listing["under_review"]:
+                    cover = connection.execute(
+                        """SELECT p.id FROM listing_photos p JOIN listing_revisions r
+                           ON p.revision_reference = r.reference
+                           WHERE r.listing_id = ? AND r.status = 'pending' ORDER BY p.position LIMIT 1""",
+                        (listing["id"],),
+                    ).fetchone()
+                    if cover:
+                        listing["cover"] = url_for("operator.preview_listing_photo", photo_id=cover["id"])
             requests = connection.execute(
                 """SELECT r.*, l.name FROM reservation_requests r
                    JOIN operator_listings o ON o.listing_id = r.listing_id
@@ -210,7 +231,7 @@ def register_operator_panel(app, database):
         activity_total, activity, statuses = monthly_activity(listings, requests, month)
         return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
                                month=month, current_month=current_month, activity_total=activity_total, activity=activity,
-                               statuses=statuses,
+                               statuses=statuses, username=account["username"],
                                error=session.pop("operator_error", None))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])
@@ -350,6 +371,19 @@ def register_operator_panel(app, database):
             if not is_admin(connection, session["operator_id"]):
                 abort(403)
             photo = connection.execute("SELECT image FROM listing_photos WHERE id = ?", (str(photo_id),)).fetchone()
+            if photo is None:
+                abort(404)
+        return Response(bytes(photo["image"]), mimetype="image/webp", headers={"X-Content-Type-Options": "nosniff"})
+
+    @panel.get("/ilanlar/fotograflar/<uuid:photo_id>")
+    def preview_listing_photo(photo_id):
+        with closing(connect(database)) as connection:
+            photo = connection.execute(
+                """SELECT p.image FROM listing_photos p JOIN listing_revisions r
+                   ON r.reference = p.revision_reference JOIN operator_listings o ON o.listing_id = r.listing_id
+                   WHERE p.id = ? AND o.operator_id = ? AND r.status = 'pending'""",
+                (str(photo_id), session["operator_id"]),
+            ).fetchone()
             if photo is None:
                 abort(404)
         return Response(bytes(photo["image"]), mimetype="image/webp", headers={"X-Content-Type-Options": "nosniff"})
