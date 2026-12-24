@@ -41,7 +41,7 @@ Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla k
 | Arayüz | `templates/index.html`, `static/app.js`, `static/style.css` |
 | API | `GET /api/listings`, `POST /api/ai-search` |
 
-Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. RAG ve nihai eval raporları sonraki aşamadadır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
+Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. TF-IDF kaynaklı öneri ve 30 vakalık eval koşucusu uygulanmıştır; canlı model sonuçları tarihli raporlarla doğrulanmalıdır. Prototip Flask ve HTML/CSS/JavaScript ile çalışır. Yerelde varsayılan veritabanı SQLite’tır.
 
 ### Demo rezervasyon talebi
 
@@ -330,15 +330,14 @@ Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada in
 
 ### Sonuç Tablosu
 
-İlk beş Türkçe arama senaryosu, Flask API’sini geçici SQLite veritabanıyla çalıştırır. Bütçe, kapasite, zorunlu olanak, tarihli toplam fiyat ve eksik tarih senaryolarını kapsar.
+`eval/evaller.json` dosyasında 30 sentetik vaka bulunur; 5 vaka zorlayıcı olarak etiketlenmiştir. Flask API, geçici SQLite veritabanı üzerinde sınanır. RAG, zorunlu filtrelerden sonra ilan açıklamasını, evcil hayvan politikasını ve kayıtlı olanakları TF-IDF ile karşılaştırır; her öneriye ilan kimliği, parça numarası ve kaynak tarihi eklenir. Açıklama kaynak metninden deterministik olarak oluşturulur; ikinci bir LLM çağrısı yapılmaz.
 
 ```powershell
 .\.venv\Scripts\python.exe -m eval.eval_calistir
+.\.venv\Scripts\python.exe -m eval.eval_calistir --live
 ```
 
-Varsayılan koşu taklit model yanıtları kullanır ve internet bağlantısı gerektirmez. Aynı beş senaryoyu yapılandırılmış sağlayıcıyla çalıştırmak için LLM ayarlarını tanımladıktan sonra komuta `--live` ekle. Bu seçenek sağlayıcıya beş istek gönderir.
-
-İlk ağsız koşuda beş senaryo da geçti. Groq ile yapılan son iki canlı koşuda sonuçlar sırasıyla 4/5 ve 5/5 oldu. İlk koşuda eksik çıkış tarihi isteği HTTP 503 döndürdü ve ikinci koşuda geçti. Dersin 30 vakalık nihai değerlendirmesi bekliyor.
+Varsayılan koşu taklit model yanıtlarıyla uygulama ve kaynak kontrollerini ölçer; gerçek modelin tercih çıkarımı veya saldırılara direnci hakkında kanıt oluşturmaz. Canlı mod üç LLM ortam değişkenini gerektirir ve 30 istek gönderir. Her koşu `eval/reports/` altında tarih, model, commit, çalışma ağacının durumu ve vaka sonuçlarıyla JSON raporu kaydeder. Canlı sonuçlar ve insan hakemi kalibrasyonu henüz doğrulanmamıştır.
 
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
