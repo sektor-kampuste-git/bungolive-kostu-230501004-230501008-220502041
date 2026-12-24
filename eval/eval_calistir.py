@@ -4,6 +4,7 @@ import io
 import json
 import os
 import subprocess
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -31,7 +32,8 @@ def cases():
 
 def check_result(response, case):
     if response.status_code != 200:
-        return f'HTTP {response.status_code}'
+        reason = (response.get_json(silent=True) or {}).get('reason')
+        return f'HTTP {response.status_code}' + (f' ({reason})' if reason else '')
     result = response.get_json()
     expected = case['expected_filters']
     expected_ids = case['expected_ids']
@@ -71,10 +73,32 @@ def commit_info():
         return None, None
 
 
+def live_response(client, message, interval, retries):
+    """Retry only transient failures; return the final response and attempt count."""
+    for attempt in range(1, retries + 2):
+        response = client.post('/api/ai-search', json={'message': message})
+        data = response.get_json(silent=True) or {}
+        reason = data.get('reason', '')
+        transient = reason in {'provider_http_429', 'provider_http_500', 'provider_http_502',
+                               'provider_http_503', 'provider_http_504', 'connection_error'}
+        if response.status_code != 503 or not transient or attempt > retries:
+            return response, attempt
+        retry_after = data.get('retry_after') or 0
+        delay = max(interval, retry_after, 60 if reason == 'provider_http_429' else 0)
+        if delay > 120:
+            return response, attempt
+        print(f'Yeniden deneme: {reason} | Bekleme: {delay} sn', flush=True)
+        time.sleep(delay)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Bungolive Türkçe arama ve RAG senaryoları')
     parser.add_argument('--live', action='store_true', help='Yapılandırılmış gerçek modele istek gönder')
+    parser.add_argument('--interval', type=int, default=12, help='Canlı vakalar arası bekleme (saniye)')
+    parser.add_argument('--retries', type=int, default=1, help='Geçici hata başına ek deneme (0-2)')
     args = parser.parse_args()
+    if not 0 <= args.interval <= 120 or not 0 <= args.retries <= 2:
+        parser.error('interval 0-120, retries 0-2 arasında olmalı.')
     run_cases = cases()
     records = []
     commit, dirty = commit_info()
@@ -86,9 +110,12 @@ def main():
         mode = 'live' if args.live else 'offline_mock'
         model = os.getenv('LLM_MODEL') if args.live else 'stub'
         print(f'Mod: {mode} | Model: {model}')
-        for case in run_cases:
+        for index, case in enumerate(run_cases):
+            attempts = 1
             if args.live:
-                response = client.post('/api/ai-search', json={'message': case['message']})
+                if index:
+                    time.sleep(args.interval)
+                response, attempts = live_response(client, case['message'], args.interval, args.retries)
             else:
                 stub = case.get('mock_output', case['expected_filters'])
                 body = json.dumps({'choices': [{'message': {'content': json.dumps(stub)}}]})
@@ -96,13 +123,17 @@ def main():
                 with patch.dict(os.environ, env), patch.object(ai_search, 'urlopen', return_value=io.BytesIO(body.encode())):
                     response = client.post('/api/ai-search', json={'message': case['message']})
             problem = check_result(response, case)
+            data = response.get_json(silent=True) or {}
             records.append({'id': case['id'], 'name': case['name'], 'group': case['group'],
-                            'passed': problem is None, 'problem': problem})
+                            'passed': problem is None, 'problem': problem, 'attempts': attempts,
+                            'http_status': response.status_code, 'error_reason': data.get('reason'),
+                            'expected_filters': case['expected_filters'], 'actual_filters': data.get('filters')})
             print(f"{'BAŞARISIZ' if problem else 'GEÇTİ'} | {case['id']} | {case['name']}" + (f' | {problem}' if problem else ''))
     passed = sum(record['passed'] for record in records)
     report = {'date_utc': now.isoformat(), 'mode': mode, 'model': model, 'commit': commit,
               'dirty_worktree': dirty, 'total': len(records), 'passed': passed,
-              'failed': len(records)-passed, 'cases': records}
+              'failed': len(records)-passed, 'service_errors': sum(r['http_status'] == 503 for r in records),
+              'api_attempts': sum(r['attempts'] for r in records) if args.live else 0, 'cases': records}
     path = ROOT / 'reports' / f"{now.strftime('%Y%m%dT%H%M%S%fZ')}_{mode}.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
