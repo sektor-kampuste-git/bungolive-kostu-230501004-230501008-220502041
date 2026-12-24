@@ -1,14 +1,17 @@
 import json
 import os
 from datetime import date
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from search import FEATURES
 
 
 class ModelUnavailable(Exception):
-    pass
+    def __init__(self, message, reason="invalid_response", retry_after=None):
+        super().__init__(message)
+        self.reason = reason
+        self.retry_after = retry_after
 
 
 def enabled():
@@ -17,7 +20,7 @@ def enabled():
 
 def extract_filters(message):
     if not enabled():
-        raise ModelUnavailable("Türkçe AI araması için model ayarları gerekli.")
+        raise ModelUnavailable("Türkçe AI araması için model ayarları gerekli.", "not_configured")
     system_prompt = (
         f"Bugün {date.today().isoformat()}. Türkçe konaklama isteğini yalnızca JSON nesnesine dönüştür. "
         "Alanlar: guests (tam sayı), check_in ve check_out (YYYY-MM-DD), budget (TL tam sayı), "
@@ -60,5 +63,20 @@ def extract_filters(message):
             raise ValueError("Expected a question string")
         allowed = {"guests", "check_in", "check_out", "budget", "budget_type", *FEATURES}
         return {key: value for key, value in result.items() if key in allowed}, question
-    except (URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError):
-        raise ModelUnavailable("Modelden geçerli bir yanıt alınamadı. Standart filtreler kullanılabilir.") from None
+    except HTTPError as error:
+        # Do not expose provider response bodies or request headers.
+        retry_after = None
+        if error.code == 429 and error.headers:
+            try:
+                retry_after = max(0, int(error.headers.get("Retry-After", "")))
+            except (TypeError, ValueError):
+                pass
+        error.close()
+        raise ModelUnavailable(
+            "Model servisi şu anda yanıt veremiyor. Standart filtreler kullanılabilir.",
+            f"provider_http_{error.code}", retry_after,
+        ) from None
+    except (URLError, TimeoutError):
+        raise ModelUnavailable("Model bağlantısı kurulamadı. Standart filtreler kullanılabilir.", "connection_error") from None
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise ModelUnavailable("Modelden geçerli bir yanıt alınamadı. Standart filtreler kullanılabilir.", "invalid_response") from None

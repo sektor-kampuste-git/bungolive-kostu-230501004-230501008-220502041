@@ -1,98 +1,145 @@
+"""Run labeled Turkish search cases against a fresh demo database."""
 import argparse
 import io
 import json
 import os
-from datetime import date, timedelta
+import subprocess
+import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import ai_search
 from app import create_app
+from rag import chunks
+
+ROOT = Path(__file__).resolve().parent
 
 
 def cases():
     today = date.today()
-    tomorrow = today + timedelta(days=1)
-    yield (
-        "Bütçe ve ısıtmalı havuz",
-        "İki kişiyiz, ısıtmalı havuz şart, gecelik en fazla 6.000 TL.",
-        {"guests": 2, "heated_pool": True, "budget": 6000, "budget_type": "nightly"},
-        [1],
-    )
-    yield (
-        "Kapasite ve evcil hayvan",
-        "Dört kişiyiz ve evcil hayvan kabulü zorunlu.",
-        {"guests": 4, "pets_allowed": True},
-        [2, 3],
-    )
-    yield (
-        "Tarihli toplam bütçe",
-        f"{today} giriş, {tomorrow} çıkış. İki kişiyiz, toplam en fazla 5.000 TL.",
-        {"check_in": str(today), "check_out": str(tomorrow), "guests": 2,
-         "budget": 5000, "budget_type": "total"},
-        [4, 2],
-    )
-    yield (
-        "Sonuçsuz zorunlu filtre",
-        "Beş kişiyiz, ısıtmalı havuz şart.",
-        {"guests": 5, "heated_pool": True},
-        [],
-    )
-    yield (
-        "Eksik çıkış tarihi",
-        f"Girişimiz {today}. İki kişiyiz.",
-        {"question": "Çıkış tarihiniz nedir?"},
-        None,
-    )
+    dates = {'today': str(today), 'tomorrow': str(today + timedelta(days=1))}
+    dates.update({f'day{i}': str(today + timedelta(days=i)) for i in range(2, 5)})
+    def expand(value):
+        if isinstance(value, str):
+            return value.format(**dates)
+        if isinstance(value, dict):
+            return {key: expand(val) for key, val in value.items()}
+        return value
+    return [expand(case) for case in json.loads((ROOT / 'evaller.json').read_text(encoding='utf-8'))]
 
 
-def check_result(response, expected, expected_ids):
+def check_result(response, case):
     if response.status_code != 200:
-        return f"HTTP {response.status_code}"
+        reason = (response.get_json(silent=True) or {}).get('reason')
+        return f'HTTP {response.status_code}' + (f' ({reason})' if reason else '')
     result = response.get_json()
+    expected = case['expected_filters']
+    expected_ids = case['expected_ids']
     if expected_ids is None:
-        if not result.get("question", "").strip() or "listings" in result:
-            return "Açıklayıcı soru bekleniyordu."
+        if not isinstance(result.get('question'), str) or not result['question'].strip() or 'listings' in result:
+            return 'Açıklayıcı soru bekleniyordu.'
         return None
-    actual_filters = {key: value for key, value in result.get("filters", {}).items()
-                      if value is not False and value is not None}
-    if actual_filters != expected:
-        return "Filtreler beklenen değerlerle eşleşmedi."
-    if [listing["id"] for listing in result["listings"]] != expected_ids:
-        return "İlanlar beklenen sonuçlarla eşleşmedi."
+    actual = {key: value for key, value in result.get('filters', {}).items()
+              if value is not False and value is not None}
+    if actual != expected:
+        return 'Filtreler beklenen değerlerle eşleşmedi.'
+    listings = result.get('listings', [])
+    if sorted(item['id'] for item in listings) != sorted(expected_ids):
+        return 'İlanlar beklenen sonuçlarla eşleşmedi.'
+    if case.get('expected_first') is not None and (not listings or listings[0]['id'] != case['expected_first']):
+        return 'Beklenen ilk RAG önerisi bulunamadı.'
+    all_sources = []
+    for item in listings:
+        sources = item.get('rag_sources', [])
+        if not sources or any(source not in chunks(item) for source in sources):
+            return 'Kaynak ilan kaydıyla eşleşmedi.'
+        if any(source['metin'] not in item.get('rag_explanation', '') for source in sources):
+            return 'Açıklama kaynak metnini içermiyor.'
+        all_sources.extend(sources)
+    expected_source = case.get('expected_source')
+    if expected_source and not any(all(source.get(k) == v for k, v in expected_source.items()) for source in all_sources):
+        return 'Beklenen kaynak parçası ilk üç öneride bulunamadı.'
     return None
 
 
+def commit_info():
+    try:
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
+        dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True))
+        return commit, dirty
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+
+
+def live_response(client, message, interval, retries):
+    """Retry only transient failures; return the final response and attempt count."""
+    for attempt in range(1, retries + 2):
+        response = client.post('/api/ai-search', json={'message': message})
+        data = response.get_json(silent=True) or {}
+        reason = data.get('reason', '')
+        transient = reason in {'provider_http_429', 'provider_http_500', 'provider_http_502',
+                               'provider_http_503', 'provider_http_504', 'connection_error'}
+        if response.status_code != 503 or not transient or attempt > retries:
+            return response, attempt
+        retry_after = data.get('retry_after') or 0
+        delay = max(interval, retry_after, 60 if reason == 'provider_http_429' else 0)
+        if delay > 120:
+            return response, attempt
+        print(f'Yeniden deneme: {reason} | Bekleme: {delay} sn', flush=True)
+        time.sleep(delay)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Bungolive Türkçe arama senaryoları")
-    parser.add_argument("--live", action="store_true", help="Yapılandırılmış modele beş istek gönder")
+    parser = argparse.ArgumentParser(description='Bungolive Türkçe arama ve RAG senaryoları')
+    parser.add_argument('--live', action='store_true', help='Yapılandırılmış gerçek modele istek gönder')
+    parser.add_argument('--interval', type=int, default=12, help='Canlı vakalar arası bekleme (saniye)')
+    parser.add_argument('--retries', type=int, default=1, help='Geçici hata başına ek deneme (0-2)')
     args = parser.parse_args()
-    failures = 0
+    if not 0 <= args.interval <= 120 or not 0 <= args.retries <= 2:
+        parser.error('interval 0-120, retries 0-2 arasında olmalı.')
+    run_cases = cases()
+    records = []
+    commit, dirty = commit_info()
+    now = datetime.now(timezone.utc)
     with TemporaryDirectory() as directory:
-        client = create_app(Path(directory) / "eval.sqlite3").test_client()
+        client = create_app(Path(directory) / 'eval.sqlite3').test_client()
         if args.live and not ai_search.enabled():
-            parser.exit(2, "Canlı kontrol için üç LLM ayarı da gerekli.\n")
-        print("Mod: " + ("canlı sağlayıcı" if args.live else "ağsız, taklit model yanıtı"))
-        for name, message, expected, expected_ids in cases():
+            parser.exit(2, 'Canlı kontrol için üç LLM ayarı da gerekli.\n')
+        mode = 'live' if args.live else 'offline_mock'
+        model = os.getenv('LLM_MODEL') if args.live else 'stub'
+        print(f'Mod: {mode} | Model: {model}')
+        for index, case in enumerate(run_cases):
+            attempts = 1
             if args.live:
-                response = client.post("/api/ai-search", json={"message": message})
+                if index:
+                    time.sleep(args.interval)
+                response, attempts = live_response(client, case['message'], args.interval, args.retries)
             else:
-                model_body = json.dumps({"choices": [{"message": {"content": json.dumps(expected)}}]})
-                model_env = {"LLM_BASE_URL": "https://example.invalid", "LLM_API_KEY": "stub",
-                             "LLM_MODEL": "stub"}
-                with patch.dict(os.environ, model_env), patch.object(
-                    ai_search, "urlopen", return_value=io.BytesIO(model_body.encode("utf-8"))
-                ):
-                    response = client.post("/api/ai-search", json={"message": message})
-            problem = check_result(response, expected, expected_ids)
-            if problem:
-                failures += 1
-                print(f"BAŞARISIZ | {name} | {problem}")
-            else:
-                print(f"GEÇTİ | {name}")
-    return int(failures != 0)
+                stub = case.get('mock_output', case['expected_filters'])
+                body = json.dumps({'choices': [{'message': {'content': json.dumps(stub)}}]})
+                env = {'LLM_BASE_URL': 'https://example.invalid', 'LLM_API_KEY': 'stub', 'LLM_MODEL': 'stub'}
+                with patch.dict(os.environ, env), patch.object(ai_search, 'urlopen', return_value=io.BytesIO(body.encode())):
+                    response = client.post('/api/ai-search', json={'message': case['message']})
+            problem = check_result(response, case)
+            data = response.get_json(silent=True) or {}
+            records.append({'id': case['id'], 'name': case['name'], 'group': case['group'],
+                            'passed': problem is None, 'problem': problem, 'attempts': attempts,
+                            'http_status': response.status_code, 'error_reason': data.get('reason'),
+                            'expected_filters': case['expected_filters'], 'actual_filters': data.get('filters')})
+            print(f"{'BAŞARISIZ' if problem else 'GEÇTİ'} | {case['id']} | {case['name']}" + (f' | {problem}' if problem else ''))
+    passed = sum(record['passed'] for record in records)
+    report = {'date_utc': now.isoformat(), 'mode': mode, 'model': model, 'commit': commit,
+              'dirty_worktree': dirty, 'total': len(records), 'passed': passed,
+              'failed': len(records)-passed, 'service_errors': sum(r['http_status'] == 503 for r in records),
+              'api_attempts': sum(r['attempts'] for r in records) if args.live else 0, 'cases': records}
+    path = ROOT / 'reports' / f"{now.strftime('%Y%m%dT%H%M%S%fZ')}_{mode}.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    print(f'Sonuç: {passed}/{len(records)} | Rapor: {path}')
+    return int(passed != len(records))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

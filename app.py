@@ -10,6 +10,7 @@ from flask import Flask, Response, abort, jsonify, redirect, render_template, re
 
 import ai_search
 import reservations
+import rag
 from amenities import FEATURES, FEATURE_GROUPS
 from database import connect, initialize, is_postgres
 from guest_accounts import register_guest_accounts, valid_guest_token
@@ -151,9 +152,9 @@ def create_app(database_path=None):
             filters, question = ai_search.extract_filters(message.strip())
             if question:
                 return jsonify(question=question)
-            return jsonify(filters=filters, listings=results(filters)[:3])
+            return jsonify(filters=filters, listings=rag.recommend(message.strip(), results(filters)))
         except ai_search.ModelUnavailable as error:
-            return jsonify(error=str(error)), 503
+            return jsonify(error=str(error), reason=error.reason, retry_after=error.retry_after), 503
         except ValueError as error:
             return jsonify(question=str(error))
 
