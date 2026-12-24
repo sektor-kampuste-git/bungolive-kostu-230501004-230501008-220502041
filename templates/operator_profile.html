@@ -7,23 +7,31 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/">Bungolive<span>.</span></a>
-    <a href="{{ url_for('operator.dashboard') }}">Panele dön</a>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('operator.dashboard') }}">Bungolive<span>.</span></a>
+    <nav aria-label="İşletmeci menüsü">
+      <a href="{{ url_for('operator.dashboard') }}">Panele dön</a>
+    </nav>
   </header>
   <main class="operator-page operator-login">
     <h1>Profilim</h1>
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
-    <form class="panel" method="post" enctype="multipart/form-data">
+    {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+    {% if notice %}<p class="profile-notice" role="status">{{ notice }}</p>{% endif %}
+    <form class="panel operator-profile-editor" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
       <div class="operator-profile-heading">
-        <span class="account-avatar" aria-hidden="true">{% if account.avatar %}<img src="{{ url_for('operator.profile_photo') }}" alt="">{% else %}{{ account.username[:1]|upper }}{% endif %}</span>
-        <strong>{{ account.username }}</strong>
+        <span class="account-avatar" aria-hidden="true">{% if account.avatar %}<img src="{{ url_for('operator.profile_photo') }}" alt="">{% else %}{{ (name or account.username)[:1]|upper }}{% endif %}</span>
+        <div><strong>{{ name or account.username }}</strong><small>@{{ account.username }}</small></div>
       </div>
-      <label>Profil fotoğrafı <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-      <small>En fazla 3 MB. JPEG, PNG veya WebP.</small>
-      <button type="submit">Fotoğrafı kaydet</button>
+      <div class="operator-profile-fields">
+        <label>Görünen ad <input name="display_name" value="{{ name }}" autocomplete="name" maxlength="64" aria-describedby="operator-name-help">
+          <small id="operator-name-help">Misafirler mesajlarında bu adı görür.</small>
+        </label>
+        <label>Profil fotoğrafı <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="operator-avatar-help">
+          <small id="operator-avatar-help">JPEG, PNG veya WebP · En fazla 3 MB.</small>
+        </label>
+      </div>
+      <button type="submit">Profili kaydet</button>
     </form>
   </main>
 </body>

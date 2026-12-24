@@ -1,8 +1,10 @@
 import hmac
+import json
 import re
 from collections import Counter
 from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from secrets import token_urlsafe
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -11,14 +13,24 @@ import click
 from flask import Blueprint, Response, abort, current_app, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from account_names import display_name
 from database import INTEGRITY_ERRORS, connect, write_transaction
-from listing_photos import MAX_PHOTO_BYTES, MAX_PHOTOS, published_photo_ids, read_photos
+from listing_inquiries import inquiries_for, inquiry_thread
+from listing_photos import (
+    MAX_PHOTO_BYTES, MAX_PHOTOS, demo_photo_files, gallery_override, published_photo_ids, read_photos,
+)
+from reservation_cancellations import handle_cancellation
+from reservation_threads import (
+    MESSAGE_LIMIT, owned_reservation, render_inbox, render_thread, reservations_for, save_message, timestamp,
+)
 from reservations import quote
 from search import FEATURES
 
 LISTING_CONTENT_FIELDS = ("name", "area", "description", *FEATURES)
 ISTANBUL = ZoneInfo("Europe/Istanbul")
 MONTH_NAMES = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
+MAX_REJECTION_REASON = 300
+OVERLAP_REASON = "Seçtiğin tarihler başka bir konaklama için ayrıldı."
 
 
 def request_month(item):
@@ -54,32 +66,52 @@ def monthly_activity(listings, requests, month):
     ], statuses
 
 
-def decide(connection, operator_id, reference, decision):
+def decide(connection, operator_id, reference, decision, rejection_reason=""):
     with write_transaction(connection):
-        reservation = connection.execute(
-            """SELECT r.* FROM reservation_requests r
-               JOIN operator_listings o ON o.listing_id = r.listing_id
-               WHERE r.reference = ? AND o.operator_id = ?""",
-            (reference, operator_id),
-        ).fetchone()
-        if reservation is None:
-            abort(404)
+        reservation = owned_reservation(connection, reference, operator_id=operator_id)
         if reservation["status"] == decision:
             return
         if reservation["status"] != "pending":
-            raise ValueError("Bu talep daha önce yanıtlandı.")
+            raise LookupError("Bu talep daha önce yanıtlandı.")
+        if reservation["cancellation_status"] == "pending":
+            raise LookupError("Rezervasyonu yanıtlamadan önce açık iptal isteğini değerlendir.")
+        if decision == "rejected" and (not 1 <= len(rejection_reason) <= MAX_REJECTION_REASON or "\x00" in rejection_reason):
+            raise ValueError(f"Misafire görünecek ret nedenini yaz (en fazla {MAX_REJECTION_REASON} karakter).")
         if decision == "accepted":
             try:
                 current_price = quote(connection, dict(reservation))
             except (LookupError, ValueError):
-                raise ValueError("Konaklama bu tarihlerde artık müsait değil.") from None
+                raise LookupError("Konaklama bu tarihlerde artık müsait değil. Talebi bir neden belirterek reddedebilirsin.") from None
             if current_price != reservation["quoted_total"]:
-                raise ValueError("Fiyat değişti. Misafirin güncel fiyatla yeni talep oluşturması gerekiyor.")
+                raise LookupError("Fiyat değişti. Misafire nedeni bildirerek bu talebi reddet. Misafir güncel fiyatla yeni talep gönderebilir.")
             connection.execute(
                 "UPDATE listing_nights SET available = 0 WHERE listing_id = ? AND night >= ? AND night < ?",
                 (reservation["listing_id"], reservation["check_in"], reservation["check_out"]),
             )
         connection.execute("UPDATE reservation_requests SET status = ? WHERE reference = ?", (decision, reference))
+        decided_at = timestamp()
+        connection.execute(
+            "INSERT INTO reservation_decisions (reference, rejection_reason, decided_at) VALUES (?, ?, ?)",
+            (reference, rejection_reason if decision == "rejected" else None, decided_at),
+        )
+        if decision == "accepted":
+            overlaps = connection.execute(
+                """UPDATE reservation_requests SET status = 'rejected'
+                   WHERE listing_id = ? AND status = 'pending' AND check_in < ? AND check_out >= ?
+                     AND NOT EXISTS (SELECT 1 FROM reservation_cancellations c
+                                     WHERE c.reference = reservation_requests.reference AND c.status = 'approved')
+                   RETURNING reference""",
+                (reservation["listing_id"], reservation["check_out"], reservation["check_in"]),
+            ).fetchall()
+            if overlaps:
+                connection.executemany(
+                    "INSERT INTO reservation_decisions (reference, rejection_reason, decided_at) VALUES (?, ?, ?)",
+                    [(row["reference"], OVERLAP_REASON, decided_at) for row in overlaps],
+                )
+                connection.executemany(
+                    "UPDATE reservation_cancellations SET status = 'closed', decided_at = ? WHERE reference = ? AND status = 'pending'",
+                    [(decided_at, row["reference"]) for row in overlaps],
+                )
 
 
 def owned_listing(connection, operator_id, listing_id):
@@ -98,8 +130,10 @@ def update_night(connection, operator_id, listing_id, night, price, available):
     with write_transaction(connection):
         owned_listing(connection, operator_id, listing_id)
         reserved = connection.execute(
-            """SELECT 1 FROM reservation_requests
-               WHERE listing_id = ? AND status = 'accepted' AND check_in <= ? AND check_out > ?
+            """SELECT 1 FROM reservation_requests r
+               WHERE r.listing_id = ? AND r.status = 'accepted' AND r.check_in <= ? AND r.check_out > ?
+                 AND NOT EXISTS (SELECT 1 FROM reservation_cancellations c
+                                 WHERE c.reference = r.reference AND c.status = 'approved')
                LIMIT 1""",
             (listing_id, night, night),
         ).fetchone()
@@ -147,6 +181,83 @@ def save_revision(connection, listing_id, operator_id, content, photos):
             "INSERT INTO listing_photos (id, revision_reference, position, image) VALUES (?, ?, ?, ?)",
             [(str(uuid4()), reference, position, image) for position, image in enumerate(photos)],
         )
+    return reference
+
+
+def editable_photos(connection, listing):
+    listing_id = listing["id"]
+    ids = published_photo_ids(connection, listing_id)
+    if ids or gallery_override(connection, listing_id):
+        return [{"id": photo_id, "url": url_for("listing_photo", photo_id=photo_id)} for photo_id in ids]
+    pending = pending_gallery(connection, listing_id)
+    if pending:
+        return [{"id": photo_id, "url": url_for("operator.preview_listing_photo", photo_id=photo_id)} for photo_id in pending]
+    return [{"id": filename, "url": url_for("static", filename=filename)}
+            for filename in demo_photo_files(listing_id, listing["source"])]
+
+
+def unpublished_revision(connection, listing_id):
+    return connection.execute(
+        """SELECT r.* FROM listing_revisions r JOIN unpublished_listings u ON u.listing_id = r.listing_id
+           WHERE r.listing_id = ? ORDER BY r.created_at DESC, r.reference DESC LIMIT 1""", (listing_id,),
+    ).fetchone()
+
+
+def pending_gallery(connection, listing_id):
+    revision = unpublished_revision(connection, listing_id)
+    if revision is None:
+        return []
+    return [row["id"] for row in connection.execute(
+        "SELECT id FROM listing_photos WHERE revision_reference = ? ORDER BY position", (revision["reference"],),
+    )]
+
+
+def edited_gallery(connection, listing, form, uploads):
+    existing = [photo["id"] for photo in editable_photos(connection, listing)]
+    additions = [f"new:{index}" for index in range(len(uploads))]
+    try:
+        original = json.loads(form["photo_original"]) if "photo_original" in form else existing
+        order = json.loads(form["photo_order"]) if form.get("photo_order") else [*existing, *additions]
+    except (ValueError, RecursionError):
+        raise ValueError("Fotoğraf sırası okunamadı.") from None
+    if original != existing:
+        raise ValueError("Fotoğraflar değişti. Düzenleyiciyi yeniden açıp tekrar dene.")
+    if (not isinstance(order, list) or len(order) > MAX_PHOTOS
+            or any(not isinstance(key, str) or key not in existing + additions for key in order)
+            or len(set(order)) != len(order) or not set(additions).issubset(order)):
+        raise ValueError("Fotoğraf sırası geçersiz veya galeride dörtten fazla fotoğraf var.")
+    if order == existing and not pending_gallery(connection, listing["id"]):
+        return None
+    photos = dict(zip(additions, uploads))
+    for key in order:
+        if key in photos:
+            continue
+        if key.startswith("images/"):
+            photos[key] = (Path(current_app.static_folder) / key).read_bytes()
+        else:
+            row = connection.execute("SELECT image FROM listing_photos WHERE id = ?", (key,)).fetchone()
+            photos[key] = bytes(row["image"])
+    return [photos[key] for key in order]
+
+
+def save_listing(connection, listing_id, operator_id, content, photos):
+    unpublished = connection.execute("SELECT 1 FROM unpublished_listings WHERE listing_id = ?", (listing_id,)).fetchone()
+    connection.execute("UPDATE listing_revisions SET status = 'rejected' WHERE listing_id = ? AND status = 'pending'",
+                       (listing_id,))
+    reference = save_revision(connection, listing_id, operator_id, content, photos)
+    if unpublished:
+        return False
+    connection.execute("UPDATE listing_revisions SET status = 'approved' WHERE reference = ?", (reference,))
+    if photos is not None:
+        connection.execute(
+            """INSERT INTO listing_gallery_overrides (listing_id, revision_reference) VALUES (?, ?)
+               ON CONFLICT (listing_id) DO UPDATE SET revision_reference = excluded.revision_reference""",
+            (listing_id, reference),
+        )
+    fields = ", ".join(f"{key} = ?" for key in LISTING_CONTENT_FIELDS)
+    connection.execute(f"UPDATE listings SET {fields}, updated_on = ? WHERE id = ?",
+                       (*(content[key] for key in LISTING_CONTENT_FIELDS), date.today().isoformat(), listing_id))
+    return True
 
 
 def register_operator_panel(app, database):
@@ -165,6 +276,8 @@ def register_operator_panel(app, database):
             elif request.endpoint in ("operator.new_listing", "operator.edit_listing"):
                 request.max_content_length = MAX_PHOTOS * MAX_PHOTO_BYTES + 64 * 1024
                 request.max_form_parts = 32
+            elif request.endpoint in ("operator.reservation_thread", "operator.decision", "operator.inquiry"):
+                request.max_content_length = 16 * 1024
             token = session.get("operator_csrf", "")
             submitted = request.form.get("csrf", "")
             if not token or not submitted.isascii() or not hmac.compare_digest(token, submitted):
@@ -178,11 +291,13 @@ def register_operator_panel(app, database):
     @panel.route("/giris", methods=["GET", "POST"])
     def login():
         error = None
+        username = ""
         if request.method == "POST":
+            username = request.form.get("username", "").strip().lower()
             with closing(connect(database)) as connection:
                 operator = connection.execute(
                     "SELECT id, password_hash FROM operators WHERE username = ?",
-                    (request.form.get("username", "").strip().lower(),),
+                    (username,),
                 ).fetchone()
             password_hash = operator["password_hash"] if operator else dummy_hash
             if check_password_hash(password_hash, request.form.get("password", "")) and operator:
@@ -192,15 +307,21 @@ def register_operator_panel(app, database):
             error = "Kullanıcı adı veya parola geçersiz."
         if "operator_csrf" not in session:
             session["operator_csrf"] = token_urlsafe()
-        return render_template("operator_login.html", error=error), 401 if error else 200
+        return render_template("operator_login.html", error=error, username=username), 401 if error else 200
 
     @panel.get("/")
     def dashboard():
+        section = request.args.get("bolum", "ilanlar")
+        if section == "raporlar":
+            section = "yorumlar"
+        if section not in ("talepler", "ilanlar", "takvim", "yorumlar"):
+            abort(404)
+        reviews_by_listing = {}
         with closing(connect(database)) as connection:
             if is_admin(connection, session["operator_id"]):
                 return redirect(url_for("operator.review_queue"))
             account = connection.execute(
-                """SELECT o.username, p.operator_id AS avatar FROM operators o
+                """SELECT o.username, COALESCE(o.display_name, o.username) AS name, p.operator_id AS avatar FROM operators o
                    LEFT JOIN operator_profiles p ON p.operator_id = o.id WHERE o.id = ?""",
                 (session["operator_id"],),
             ).fetchone()
@@ -221,7 +342,7 @@ def register_operator_panel(app, database):
                 photos = published_photo_ids(connection, listing["id"])
                 if photos:
                     listing["cover"] = url_for("listing_photo", photo_id=photos[0])
-                elif listing["source"] == "Sentetik demo verisi" and listing["id"] in (1, 2, 3, 4):
+                elif demo_photo_files(listing["id"], listing["source"]) and not gallery_override(connection, listing["id"]):
                     listing["cover"] = url_for("static", filename=f"images/cabin-{listing['id']}.webp")
                 elif listing["under_review"]:
                     cover = connection.execute(
@@ -232,17 +353,21 @@ def register_operator_panel(app, database):
                     ).fetchone()
                     if cover:
                         listing["cover"] = url_for("operator.preview_listing_photo", photo_id=cover["id"])
-            requests = connection.execute(
-                """SELECT r.*, l.name FROM reservation_requests r
-                   JOIN operator_listings o ON o.listing_id = r.listing_id
-                   JOIN listings l ON l.id = r.listing_id
-                   WHERE o.operator_id = ?
-                   ORDER BY (r.status = 'pending') DESC, r.created_at DESC""",
-                (session["operator_id"],),
-            ).fetchall()
-        section = request.args.get("bolum", "talepler")
-        if section not in ("talepler", "ilanlar", "takvim"):
-            abort(404)
+            requests = sorted(
+                reservations_for(connection, operator_id=session["operator_id"]),
+                key=lambda item: item["status"] != "pending",
+            )
+            if section == "yorumlar":
+                for review in connection.execute(
+                    """SELECT r.listing_id, v.body, v.created_at, COALESCE(g.display_name, g.username) AS author
+                       FROM stay_reviews v JOIN reservation_requests r ON r.reference = v.reference
+                       JOIN operator_listings o ON o.listing_id = r.listing_id
+                       JOIN guest_reservations gr ON gr.reference = r.reference JOIN guests g ON g.id = gr.guest_id
+                       WHERE o.operator_id = ? ORDER BY v.created_at DESC, v.reference""", (session["operator_id"],),
+                ):
+                    reviews_by_listing.setdefault(review["listing_id"], []).append({
+                        **dict(review), "date": datetime.fromisoformat(review["created_at"]).astimezone(ISTANBUL).date(),
+                    })
         now = datetime.now(ISTANBUL)
         current_month = now.strftime("%Y-%m")
         month = request.args.get("ay", current_month)
@@ -251,9 +376,10 @@ def register_operator_panel(app, database):
         activity_total, activity, statuses = monthly_activity(listings, requests, month)
         return render_template("operator_dashboard.html", requests=requests, listings=listings, section=section,
                                month=month, activity_total=activity_total, activity=activity,
-                               statuses=statuses, username=account["username"], avatar=account["avatar"], features=FEATURES,
-                               month_options=month_options(requests, now, month),
-                               error=session.pop("operator_error", None))
+                               statuses=statuses, account_name=account["name"], avatar=account["avatar"], features=FEATURES,
+                               pending_count=sum(item["status"] == "pending" for item in requests),
+                               reviews_by_listing=reviews_by_listing,
+                               month_options=month_options(requests, now, month))
 
     @panel.route("/ilanlar/yeni", methods=["GET", "POST"])
     def new_listing():
@@ -287,12 +413,12 @@ def register_operator_panel(app, database):
                         (listing_id, *(content[key] for key in LISTING_CONTENT_FIELDS), capacity, nightly_price,
                          cleaning_fee, "İşletmeci beyanı", today.isoformat()),
                     )
-                    connection.execute("INSERT INTO unpublished_listings (listing_id) VALUES (?)", (listing_id,))
                     connection.execute("INSERT INTO operator_listings (listing_id, operator_id) VALUES (?, ?)",
                                        (listing_id, operator_id))
+                    connection.execute("INSERT INTO unpublished_listings (listing_id) VALUES (?)", (listing_id,))
                     connection.executemany(
                         "INSERT INTO listing_nights (listing_id, night, available, price) VALUES (?, ?, 1, ?)",
-                        [(listing_id, (today + timedelta(days=offset)).isoformat(), nightly_price) for offset in range(180)],
+                        [(listing_id, (today + timedelta(days=offset)).isoformat(), nightly_price) for offset in range(181)],
                     )
                     save_revision(connection, listing_id, operator_id, content, photos)
                 if inline:
@@ -305,7 +431,9 @@ def register_operator_panel(app, database):
     def calendar(listing_id):
         if listing_id > 2**63 - 1:
             abort(404)
-        today = date.today().isoformat()
+        current = date.today()
+        today = current.isoformat()
+        end = (current + timedelta(days=180)).isoformat()
         values = request.form if request.method == "POST" else request.args
         night = values.get("night", today)
         error = None
@@ -316,8 +444,8 @@ def register_operator_panel(app, database):
                 parsed = date.fromisoformat(night)
             except ValueError:
                 parsed = None
-            if parsed is None or parsed.isoformat() != night or night < today:
-                error = "Bugün veya sonrası için geçerli bir tarih seç."
+            if parsed is None or parsed.isoformat() != night or not today <= night <= end:
+                error = "Takvim aralığında geçerli bir tarih seç."
             else:
                 entry = connection.execute(
                     "SELECT price, available FROM listing_nights WHERE listing_id = ? AND night = ?",
@@ -338,7 +466,17 @@ def register_operator_panel(app, database):
                     else:
                         session["calendar_notice"] = "Takvim güncellendi."
                         return redirect(url_for("operator.calendar", listing_id=listing_id, night=night), code=303)
+            nights = [dict(row) for row in connection.execute(
+                """SELECT n.night, n.price, n.available, EXISTS (
+                       SELECT 1 FROM reservation_requests r WHERE r.listing_id = n.listing_id
+                         AND r.status = 'accepted' AND r.check_in <= n.night AND r.check_out > n.night
+                         AND NOT EXISTS (SELECT 1 FROM reservation_cancellations c
+                                         WHERE c.reference = r.reference AND c.status = 'approved')
+                   ) AS reserved FROM listing_nights n
+                   WHERE n.listing_id = ? AND n.night BETWEEN ? AND ? ORDER BY n.night""", (listing_id, today, end),
+            )]
         return render_template("operator_calendar.html", listing=listing, entry=entry, today=today,
+                               calendar={"today": today, "end": end, "nights": nights},
                                night=night, error=error, notice=session.pop("calendar_notice", None)), 400 if error else 200
 
     @panel.route("/ilanlar/<int:listing_id>/icerik", methods=["GET", "POST"])
@@ -348,32 +486,22 @@ def register_operator_panel(app, database):
         operator_id = session["operator_id"]
         with closing(connect(database)) as connection:
             listing = owned_listing(connection, operator_id, listing_id)
-            photo_ids = published_photo_ids(connection, listing_id)
-            photos = [url_for("listing_photo", photo_id=photo_id) for photo_id in photo_ids]
-            if not photos and listing["source"] == "Sentetik demo verisi" and listing_id in (1, 2, 3, 4):
-                photos = [url_for("static", filename=f"images/cabin-{listing_id}{suffix}.webp")
-                          for suffix in ("", "-interior")]
-            revision = connection.execute(
-                """SELECT * FROM listing_revisions WHERE listing_id = ? AND author_id = ?
-                   ORDER BY (status = 'pending') DESC, created_at DESC, reference DESC LIMIT 1""",
-                (listing_id, operator_id),
-            ).fetchone()
+            photos = editable_photos(connection, listing)
+            draft = unpublished_revision(connection, listing_id)
             if request.method == "POST":
                 try:
                     content = listing_content(request.form)
                     uploaded = read_photos(request.files.getlist("photos"))
-                except ValueError as error:
-                    return render_template("operator_listing.html", listing=listing, revision=revision, features=FEATURES,
-                                           photos=photos, form=request.form, error=str(error)), 400
-                try:
                     with write_transaction(connection):
-                        owned_listing(connection, operator_id, listing_id)
-                        save_revision(connection, listing_id, operator_id, content, uploaded)
-                except INTEGRITY_ERRORS:
-                    return "Bu ilan için inceleme bekleyen bir değişiklik var.", 409
-                session["listing_notice"] = "İlan değişikliği incelemeye gönderildi."
+                        listing = owned_listing(connection, operator_id, listing_id)
+                        gallery = edited_gallery(connection, listing, request.form, uploaded)
+                        published = save_listing(connection, listing_id, operator_id, content, gallery)
+                except ValueError as error:
+                    return render_template("operator_listing.html", listing=draft or listing, draft=draft, features=FEATURES,
+                                           photos=photos, form=request.form, error=str(error)), 400
+                session["listing_notice"] = "İlan kaydedildi." if published else "İlan incelemeye gönderildi."
                 return redirect(url_for("operator.edit_listing", listing_id=listing_id), code=303)
-        return render_template("operator_listing.html", listing=revision or listing, revision=revision, features=FEATURES, photos=photos,
+        return render_template("operator_listing.html", listing=draft or listing, draft=draft, features=FEATURES, photos=photos,
                                notice=session.pop("listing_notice", None))
 
     @panel.route("/profil", methods=["GET", "POST"])
@@ -382,28 +510,33 @@ def register_operator_panel(app, database):
         error = None
         with closing(connect(database)) as connection:
             account = connection.execute(
-                """SELECT o.username, p.operator_id AS avatar FROM operators o
+                """SELECT o.username, o.display_name, p.operator_id AS avatar FROM operators o
                    LEFT JOIN operator_profiles p ON p.operator_id = o.id WHERE o.id = ?""", (operator_id,)
             ).fetchone()
             if account is None:
                 abort(404)
+            name = account["display_name"] or ""
             if request.method == "POST":
+                name = request.form.get("display_name", name)
                 try:
+                    normalized = display_name(name)
                     images = read_photos(request.files.getlist("avatar"))
-                    if len(images) != 1:
-                        raise ValueError("Bir profil fotoğrafı seç.")
+                    if len(images) > 1:
+                        raise ValueError("En fazla bir profil fotoğrafı seç.")
                 except ValueError as problem:
                     error = str(problem)
                 else:
                     with write_transaction(connection):
-                        connection.execute(
-                            """INSERT INTO operator_profiles (operator_id, image) VALUES (?, ?)
-                               ON CONFLICT (operator_id) DO UPDATE SET image = excluded.image""",
-                            (operator_id, images[0]),
-                        )
-                    session["profile_notice"] = "Profil fotoğrafın güncellendi."
+                        connection.execute("UPDATE operators SET display_name = ? WHERE id = ?", (normalized, operator_id))
+                        if images:
+                            connection.execute(
+                                """INSERT INTO operator_profiles (operator_id, image) VALUES (?, ?)
+                                   ON CONFLICT (operator_id) DO UPDATE SET image = excluded.image""",
+                                (operator_id, images[0]),
+                            )
+                    session["profile_notice"] = "Profilin güncellendi."
                     return redirect(url_for("operator.profile"), code=303)
-        return render_template("operator_profile.html", account=account, error=error,
+        return render_template("operator_profile.html", account=account, name=name, error=error,
                                notice=session.pop("profile_notice", None)), 400 if error else 200
 
     @panel.get("/profil/fotograf")
@@ -451,7 +584,11 @@ def register_operator_panel(app, database):
             photo = connection.execute(
                 """SELECT p.image FROM listing_photos p JOIN listing_revisions r
                    ON r.reference = p.revision_reference JOIN operator_listings o ON o.listing_id = r.listing_id
-                   WHERE p.id = ? AND o.operator_id = ? AND r.status = 'pending'""",
+                   WHERE p.id = ? AND o.operator_id = ? AND (
+                       r.status = 'pending' OR (r.status = 'rejected' AND EXISTS (
+                           SELECT 1 FROM unpublished_listings u WHERE u.listing_id = r.listing_id
+                       ))
+                   )""",
                 (str(photo_id), session["operator_id"]),
             ).fetchone()
             if photo is None:
@@ -488,22 +625,78 @@ def register_operator_panel(app, database):
             )
         return redirect(url_for("operator.review_queue"), code=303)
 
-    @panel.post("/talepler/<uuid:reference>")
+    @panel.get("/mesajlar")
+    def inbox():
+        with closing(connect(database)) as connection:
+            operator_id = session["operator_id"]
+            return render_inbox(connection, reservations_for(connection, operator_id=operator_id), host=True,
+                                inquiries=inquiries_for(connection, operator_id, host=True))
+
+    @panel.route("/mesajlar/ilan/<uuid:reference>", methods=["GET", "POST"])
+    def inquiry(reference):
+        with closing(connect(database)) as connection:
+            return inquiry_thread(connection, str(reference), session["operator_id"], host=True)
+
+    @panel.route("/mesajlar/<uuid:reference>", methods=["GET", "POST"])
+    def reservation_thread(reference):
+        reference = str(reference)
+        owner = {"operator_id": session["operator_id"]}
+        with closing(connect(database)) as connection:
+            if request.method == "POST":
+                content = request.form.get("message", "")
+                try:
+                    with write_transaction(connection):
+                        item = owned_reservation(connection, reference, **owner)
+                        if item["guest_id"] is None:
+                            abort(409)
+                        save_message(connection, reference, "host", content, request.form.get("message_id", ""))
+                except ValueError as problem:
+                    return render_thread(
+                        connection, item, host=True, reason_limit=MAX_REJECTION_REASON,
+                        message_error=str(problem), draft=content[:MESSAGE_LIMIT],
+                    ), 400
+                return redirect(url_for("operator.reservation_thread", reference=reference), code=303)
+            return render_thread(
+                connection, owned_reservation(connection, reference, **owner),
+                host=True, reason_limit=MAX_REJECTION_REASON, cancellation_open=request.args.get("iptal") == "1",
+            )
+
+    @panel.post("/mesajlar/<uuid:reference>/iptal")
+    def cancellation(reference):
+        return handle_cancellation(database, str(reference), owner_id=session["operator_id"], host=True)
+
+    @panel.route("/talepler/<uuid:reference>", methods=["GET", "POST"])
     def decision(reference):
-        choice = request.form.get("decision")
+        posting = request.method == "POST"
+        choice = request.form.get("decision") if posting else request.args.get("karar")
         if choice not in ("accepted", "rejected"):
             abort(400)
-        try:
-            with closing(connect(database)) as connection:
-                decide(connection, session["operator_id"], str(reference), choice)
-        except ValueError as error:
-            session["operator_error"] = str(error)
-        return redirect(url_for("operator.dashboard"), code=303)
+        operator_id = session["operator_id"]
+        reason = request.form.get("reason", "").strip() if posting else ""
+        error = None
+        status_code = 200
+        with closing(connect(database)) as connection:
+            if posting:
+                try:
+                    decide(connection, operator_id, str(reference), choice, reason)
+                except ValueError as problem:
+                    error, status_code = str(problem), 400
+                except LookupError as problem:
+                    error, status_code = str(problem), 409
+                else:
+                    return redirect(url_for("operator.reservation_thread", reference=reference), code=303)
+            item = owned_reservation(connection, str(reference), operator_id=operator_id)
+            if item["status"] != "pending":
+                error, status_code = "Bu talep daha önce yanıtlandı.", 409
+            return render_thread(
+                connection, item, host=True, choice=choice, decision_error=error,
+                reason=reason[:MAX_REJECTION_REASON], reason_limit=MAX_REJECTION_REASON,
+            ), status_code
 
     @panel.post("/cikis")
     def logout():
         session.clear()
-        return redirect(url_for("operator.login"), code=303)
+        return redirect(url_for("index"), code=303)
 
     def create_account(username, listing_ids=(), *, administrator=False):
         username = username.strip().lower()

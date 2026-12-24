@@ -1,11 +1,12 @@
 import os
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 from secrets import token_urlsafe
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from flask import Flask, Response, abort, jsonify, render_template, request, session, url_for
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, session, url_for
 
 import ai_search
 import reservations
@@ -13,8 +14,9 @@ import rag
 from amenities import FEATURES, FEATURE_GROUPS
 from database import connect, initialize, is_postgres
 from guest_accounts import register_guest_accounts, valid_guest_token
-from listing_photos import published_photo_ids
-from operator_panel import register_operator_panel
+from listing_photos import demo_photo_files, gallery_override, published_photo_ids
+from operator_panel import owned_listing, register_operator_panel
+from reservation_threads import guest_unread_messages
 from search import find_listings
 
 
@@ -35,14 +37,27 @@ def create_app(database_path=None):
     register_operator_panel(app, database)
     register_guest_accounts(app, database)
 
+    @app.before_request
+    def restrict_operator_catalog():
+        if session.get("operator_id") is None:
+            return
+        if request.endpoint in ("index", "login_choice"):
+            return redirect(url_for("operator.dashboard"))
+        if request.endpoint in ("listings", "ai_listings"):
+            abort(403)
+
     def results(filters):
         with closing(connect(database)) as connection:
             listings = find_listings(connection, filters)
+            hosted = {row["listing_id"] for row in connection.execute("SELECT listing_id FROM operator_listings")}
             for listing in listings:
+                listing["requestable"] = listing["id"] in hosted
+                listing["message_url"] = url_for("guest.listing_message", listing_id=listing["id"])
                 listing["photos"] = [
                     url_for("listing_photo", photo_id=photo_id)
                     for photo_id in published_photo_ids(connection, listing["id"])
                 ]
+                listing["demo_photos"] = bool(demo_photo_files(listing["id"], listing["source"])) and not gallery_override(connection, listing["id"])
             return listings
 
     @app.get("/ilan-fotograflari/<uuid:photo_id>.webp")
@@ -56,13 +71,43 @@ def create_app(database_path=None):
             ).fetchone()
             if photo is None or photo_id not in published_photo_ids(connection, photo["listing_id"]):
                 abort(404)
+            if session.get("operator_id") is not None:
+                owned_listing(connection, session["operator_id"], photo["listing_id"])
         return Response(bytes(photo["image"]), mimetype="image/webp",
                         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache"})
 
     @app.get("/")
     def index():
-        return render_template("index.html", ai_enabled=ai_search.enabled(),
-                               amenity_groups=FEATURE_GROUPS, amenities=FEATURES)
+        role = None
+        account = None
+        unread_count = 0
+        guest_id, operator_id = session.get("guest_id"), session.get("operator_id")
+        if guest_id or operator_id:
+            with closing(connect(database)) as connection:
+                if guest_id:
+                    role = "guest"
+                    account = connection.execute(
+                        "SELECT COALESCE(display_name, username) AS name FROM guests WHERE id = ?", (guest_id,),
+                    ).fetchone()
+                    if account:
+                        unread_count = sum(guest_unread_messages(connection, guest_id).values())
+                else:
+                    role = "operator"
+                    account = connection.execute(
+                        "SELECT COALESCE(display_name, username) AS name FROM operators WHERE id = ?", (operator_id,),
+                    ).fetchone()
+            if account is None:
+                session.clear()
+        return render_template(
+            "index.html", ai_enabled=ai_search.enabled(), amenity_groups=FEATURE_GROUPS,
+            amenities=FEATURES, account_role=role if account else None,
+            account_name=account["name"] if account else None, today=date.today().isoformat(),
+            unread_count=unread_count,
+        ), {"Cache-Control": "no-store"}
+
+    @app.get("/giris")
+    def login_choice():
+        return render_template("login_choice.html")
 
     @app.get("/healthz")
     def health():
@@ -74,6 +119,28 @@ def create_app(database_path=None):
             return jsonify(listings=results(request.args))
         except ValueError as error:
             return jsonify(error=str(error)), 400
+
+    @app.get("/api/listings/<int:listing_id>/calendar")
+    def listing_calendar(listing_id):
+        if not 1 <= listing_id <= 2**63 - 1:
+            abort(404)
+        today = date.today()
+        end = today + timedelta(days=180)
+        with closing(connect(database)) as connection:
+            if session.get("operator_id") is not None:
+                owned_listing(connection, session["operator_id"], listing_id)
+            listings = find_listings(connection, {}, listing_id=listing_id)
+            if not listings:
+                abort(404)
+            nights = connection.execute(
+                """SELECT night, price, available FROM listing_nights
+                   WHERE listing_id = ? AND night >= ? AND night <= ? ORDER BY night""",
+                (listing_id, today.isoformat(), end.isoformat()),
+            )
+            return jsonify(today=today.isoformat(), end=end.isoformat(), cleaning_fee=listings[0]["cleaning_fee"],
+                           nights=[dict(night) for night in nights]), {
+                "Cache-Control": "no-store",
+            }
 
     @app.post("/api/ai-search")
     def ai_listings():
@@ -100,6 +167,9 @@ def create_app(database_path=None):
         try:
             with closing(connect(database)) as connection:
                 if request.path.endswith("/reservation-quote"):
+                    listing_id = payload.get("listing_id")
+                    if session.get("operator_id") is not None and type(listing_id) is int and 1 <= listing_id <= 2**63 - 1:
+                        owned_listing(connection, session["operator_id"], listing_id)
                     return jsonify(quoted_total=reservations.quote(connection, payload), reference=str(uuid4()))
                 guest_id = session.get("guest_id")
                 if not guest_id:
@@ -107,7 +177,8 @@ def create_app(database_path=None):
                 if not valid_guest_token(request.headers.get("X-Guest-CSRF", "")):
                     return jsonify(error="Oturum doğrulanamadı. Sayfayı yenileyip tekrar dene."), 400
                 reference, status, created = reservations.submit(connection, payload, guest_id)
-                return jsonify(reference=reference, status=status), 201 if created else 200
+                return jsonify(reference=reference, status=status,
+                               thread_url=url_for("guest.reservation_thread", reference=reference)), 201 if created else 200
         except ValueError as error:
             return jsonify(error=str(error)), 400
         except LookupError as error:

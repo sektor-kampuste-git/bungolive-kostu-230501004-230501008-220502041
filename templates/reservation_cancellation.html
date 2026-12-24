@@ -1,0 +1,42 @@
+{% set role = 'host' if host else 'guest' %}
+{% set cancellation_endpoint = 'operator.cancellation' if host else 'guest.cancellation' %}
+{% set csrf = session.operator_csrf if host else session.guest_csrf %}
+{% if item.guest_id and (item.status in ('pending', 'accepted', 'cancelled') or cancellation_error) %}
+<div id="iptal" class="thread-cancellation">
+  {% if cancellation_error %}<p class="thread-error" role="alert">{{ cancellation_error }}</p>{% endif %}
+  {% if item.cancellation_status == 'pending' %}
+    <h3>İptal onayı bekleniyor</h3>
+    {% if item.cancellation_requester == role %}
+      {% if host %}
+      <p role="status">Rezervasyon iptal isteğiniz misafire iletildi. Misafirin onayıyla birlikte rezervasyon iptal edilecektir.</p>
+      {% else %}
+      <p role="status">Rezervasyon iptal isteğiniz ev sahibine iletildi. Ev sahibinin onayıyla birlikte rezervasyonunuz iptal edilecektir.</p>
+      {% endif %}
+    {% else %}
+      <p>{{ 'Misafir' if host else 'Ev sahibi' }} bu rezervasyonu iptal etmek istiyor.</p>
+      <p class="request-reason"><strong>İptal nedeni</strong><span>{{ item.cancellation_reason }}</span></p>
+      <form class="actions" method="post" action="{{ url_for(cancellation_endpoint, reference=item.reference) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="cancellation_id" value="{{ item.cancellation_id }}">
+        <button type="submit" name="action" value="approved">İptali onayla</button>
+        <button type="submit" class="secondary" name="action" value="rejected">İptal isteğini reddet</button>
+      </form>
+    {% endif %}
+  {% elif item.status == 'cancelled' %}
+    <p role="status">İptal onaylandı. Rezervasyon iptal edildi.</p>
+  {% elif item.status in ('pending', 'accepted') %}
+    <details{% if cancellation_open %} open{% endif %}>
+      <summary>Rezervasyonu iptal et</summary>
+      <form method="post" action="{{ url_for(cancellation_endpoint, reference=item.reference) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="action" value="request">
+        <p><strong>Rezervasyonunuzu iptal etmek istediğinize emin misiniz?</strong></p>
+        <label>Rezervasyonunuzu iptal etme nedeninizi yazınız
+          <textarea name="reason" maxlength="300" required>{{ cancellation_draft or '' }}</textarea>
+        </label>
+        <button type="submit">Rezervasyonumu iptal etmek istiyorum</button>
+      </form>
+    </details>
+  {% endif %}
+</div>
+{% endif %}

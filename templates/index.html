@@ -7,22 +7,43 @@
   <title>Bungolive | Sapanca Bungalovları</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script type="application/json" id="amenities-data">{{ amenities|tojson }}</script>
+  <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='reservation_calendar.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
   <header class="site-header homepage-header">
     <a class="brand" href="/">Bungolive<span>.</span></a>
-    <nav aria-label="Ana menü">
+    <nav class="homepage-links" aria-label="Ana menü">
       <a href="#kesfet">Keşfet</a>
-      <button type="button" id="favorites" class="secondary" aria-pressed="false">♡ Favoriler</button>
+      <button type="button" id="favorites" class="secondary" aria-pressed="false" aria-controls="listings">♡ Favoriler</button>
       <a href="#sorular">Sık sorulan sorular</a>
-      {% if session.guest_id %}
-      <a href="{{ url_for('guest.requests') }}">Taleplerim</a>
-      {% else %}
-      <a href="{{ url_for('guest.login') }}">Misafir girişi</a>
+      {% if account_role %}
+      <a href="{{ url_for('guest.inbox' if account_role == 'guest' else 'operator.inbox') }}">Mesajlar</a>
       {% endif %}
-      {% if config.SECRET_KEY %}<a href="{{ url_for('operator.dashboard') }}">İşletmeci</a>{% endif %}
     </nav>
+    {% if account_role %}
+    <details class="homepage-account">
+      <summary><span>Hoş geldin, {{ account_name }}</span><span class="disclosure-arrow" aria-hidden="true"></span></summary>
+      <div class="homepage-account-links">
+          {% if account_role == 'guest' %}
+      <a class="message-nav-link" href="{{ url_for('guest.inbox') }}">Mesajlar{% if unread_count %} <span class="unread-message-count" aria-label="{{ unread_count }} okunmamış mesaj">{{ unread_count }}</span>{% endif %}</a>
+          <a href="{{ url_for('guest.requests') }}">Taleplerim</a>
+          <a href="{{ url_for('guest.profile') }}">Profilim</a>
+          {% else %}
+          <a href="{{ url_for('operator.dashboard') }}">İşletmeci paneli</a>
+          <a href="{{ url_for('operator.inbox') }}">Mesajlar</a>
+          <a href="{{ url_for('operator.profile') }}">Profilim</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('guest.logout' if account_role == 'guest' else 'operator.logout') }}">
+            <input type="hidden" name="csrf" value="{{ session.guest_csrf if account_role == 'guest' else session.operator_csrf }}">
+            <button class="secondary" type="submit">Çıkış yap</button>
+          </form>
+      </div>
+    </details>
+    {% else %}
+    <a class="homepage-sign-in" href="{{ url_for('login_choice') }}">Giriş yap</a>
+    {% endif %}
   </header>
   <main>
     <section class="search-strip" aria-label="Bungalov araması">
@@ -71,10 +92,11 @@
       <div class="carousel-controls">
         <button type="button" data-prev aria-label="Önceki slayt">‹</button>
         <span data-count aria-live="polite">1 / 3</span>
+        <div class="hero-slide-markers" data-slide-markers aria-hidden="true"><i></i><i></i><i></i></div>
         <button type="button" data-next aria-label="Sonraki slayt">›</button>
       </div>
     </section>
-    <div class="layout" id="kesfet">
+    <section class="layout" id="kesfet" aria-labelledby="results-title">
       <aside class="sidebar">
         <form id="filters" class="panel">
           <h2>Filtreler</h2>
@@ -87,41 +109,43 @@
           <label>Bütçe türü
             <select name="budget_type"><option value="nightly">Gecelik</option><option value="total">Toplam</option></select>
           </label>
-          <div class="amenity-filters" role="group" aria-labelledby="amenity-heading">
-            <h3 id="amenity-heading">Olanaklar</h3>
-            {% for group, options in amenity_groups.items() %}
-            <fieldset>
-              <legend>{{ group }}</legend>
-              {% for key, label in options.items() %}
-              <label><input type="checkbox" name="{{ key }}" value="1"> {{ label }}</label>
+          <details class="amenity-filters">
+            <summary>Olanaklar <span class="disclosure-arrow" aria-hidden="true"></span></summary>
+            <div class="amenity-options">
+              {% for group, options in amenity_groups.items() %}
+              <fieldset>
+                <legend>{{ group }}</legend>
+                {% for key, label in options.items() %}
+                <label><input type="checkbox" name="{{ key }}" value="1"> {{ label }}</label>
+                {% endfor %}
+              </fieldset>
               {% endfor %}
-            </fieldset>
-            {% endfor %}
-          </div>
+            </div>
+          </details>
           <div class="actions"><button type="submit">Sonuçları göster</button><button class="secondary" type="reset">Temizle</button></div>
         </form>
       </aside>
-      <div class="content">
-        <section aria-labelledby="results-title">
-          <div class="section-heading">
-            <div><h2 id="results-title">Sapanca bungalovları</h2><p class="tag">Sentetik demo ilanları</p></div>
-            <label>Sıralama
-              <select id="listing-sort">
-                <option value="asc">Fiyat artan</option>
-                <option value="relevance" disabled>AI eşleşme sırası</option>
-                <option value="desc">Fiyat azalan</option>
-              </select>
-            </label>
-          </div>
-          <p id="status" role="status" aria-live="polite"></p>
-          <div id="listings" class="listings"></div>
-        </section>
-        <section id="comparison" class="panel comparison" aria-labelledby="comparison-title" hidden>
-          <h2 id="comparison-title">Karşılaştırma</h2>
-          <div class="table-wrap" id="comparison-table"></div>
-        </section>
+      <div class="listing-controls">
+        <div class="section-heading">
+          <h2 id="results-title" tabindex="-1">Sapanca bungalovları</h2>
+          <label>Sıralama
+            <select id="listing-sort">
+              <option value="asc">Fiyat artan</option>
+              <option value="relevance" disabled>AI eşleşme sırası</option>
+              <option value="desc">Fiyat azalan</option>
+            </select>
+          </label>
+        </div>
+        <div id="active-filters" class="quick-filters active-filters" role="group" aria-label="Uygulanan filtreler" hidden></div>
+        <p id="search-notice" role="status" hidden></p>
+        <p id="status" role="status" aria-live="polite"></p>
       </div>
-    </div>
+      <div id="comparison-controls" class="comparison-controls" hidden>
+        <span id="comparison-count" role="status"></span>
+        <button id="comparison-open" type="button" aria-haspopup="dialog" disabled>İlanları karşılaştır</button>
+      </div>
+      <div id="listings" class="listings"></div>
+    </section>
     <section class="faq" id="sorular" aria-labelledby="faq-title">
       <div>
         <h2 id="faq-title">Misafirlerimizin en çok merak ettiği detaylar</h2>
@@ -135,6 +159,20 @@
       </div>
     </section>
   </main>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div class="panel">
+      <form method="dialog" class="comparison-heading">
+        <h2 id="comparison-title">İlan karşılaştırması</h2>
+        <button class="secondary" aria-label="Karşılaştırmayı kapat" autofocus>×</button>
+      </form>
+      <label class="comparison-toggle">
+        <input id="comparison-differences" type="checkbox">
+        Yalnızca farkları göster
+      </label>
+      <div class="table-wrap" id="comparison-table" tabindex="0" role="region" aria-label="İlan özellikleri"></div>
+      <p id="comparison-empty" role="status" hidden>Seçilen ilanların karşılaştırılan özellikleri aynı.</p>
+    </div>
+  </dialog>
   <dialog id="listing-dialog" aria-labelledby="listing-detail-title">
     <div class="detail-gallery" data-carousel>
       <div id="listing-detail-photos" class="carousel-track" tabindex="0" aria-label="İlan fotoğrafları"></div>
@@ -154,33 +192,67 @@
       <dl class="detail-facts" id="listing-detail-facts"></dl>
       <p class="tag" id="listing-detail-source"></p>
       <div class="actions">
-        <button type="button" id="listing-detail-reserve">Demo talebi oluştur</button>
+        <button type="button" id="listing-detail-reserve">Rezervasyon yap</button>
       </div>
     </div>
   </dialog>
   <dialog id="reservation-dialog" aria-labelledby="reservation-title">
     <form id="reservation-form" class="panel">
-      <h2 id="reservation-title">Demo rezervasyon talebi</h2>
+      <div class="reservation-heading">
+        <h2 id="reservation-title">Rezervasyon talebi</h2>
+        <button type="button" id="reservation-close" class="secondary" aria-label="Rezervasyon penceresini kapat" autofocus>×</button>
+      </div>
       <p id="reservation-listing"></p>
       {% if session.guest_id %}
-      <p>Talebin işletmeciye iletilir. Durumunu <a href="{{ url_for('guest.requests') }}">Taleplerim</a> sayfasından takip edebilirsin.</p>
+      <p id="reservation-introduction">Talep, işletmeciyle ortak bir konuşma açar. Yanıtı Mesajlar veya Taleplerim sayfasından takip edebilirsin.</p>
       {% else %}
-      <p>Toplam fiyatı hesaplayabilirsin. Talep göndermek için <a href="{{ url_for('guest.login') }}">misafir hesabınla giriş yap</a> veya <a href="{{ url_for('guest.register') }}">hesap oluştur</a>.</p>
+      <p id="reservation-introduction">Kişi sayısını ve tarihleri seçerek toplam fiyatı görebilirsin.</p>
       {% endif %}
+      <p id="reservation-unavailable" hidden>Bu ilan şu anda rezervasyon talebi almıyor. Tarih seçerek fiyatını görebilirsin.</p>
       <fieldset id="reservation-fields">
         <div class="dates">
-          <label>Giriş <input type="date" name="check_in" required></label>
-          <label>Çıkış <input type="date" name="check_out" required></label>
+          <div><span id="check-in-label">Giriş</span>
+            <button type="button" class="secondary reservation-date" aria-haspopup="dialog" aria-labelledby="check-in-label check-in-value" data-reservation-date="check_in"><span id="check-in-value">Tarih seç</span></button>
+            <input type="hidden" name="check_in">
+          </div>
+          <div><span id="check-out-label">Çıkış</span>
+            <button type="button" class="secondary reservation-date" aria-haspopup="dialog" aria-labelledby="check-out-label check-out-value" data-reservation-date="check_out"><span id="check-out-value">Tarih seç</span></button>
+            <input type="hidden" name="check_out">
+          </div>
         </div>
         <label>Kişi sayısı <input type="number" name="guests" min="1" required></label>
       </fieldset>
+      <label>Ev sahibine mesaj (isteğe bağlı)<textarea name="message" maxlength="800" rows="2"></textarea></label>
       <p id="reservation-status" role="status" aria-live="polite"></p>
-      <div class="actions">
-        <button type="submit" name="quote">Toplam fiyatı hesapla</button>
-        <button type="submit" name="confirm" hidden>Fiyatı onayla ve demo talebi gönder</button>
-        <button type="button" id="reservation-close" class="secondary">Kapat</button>
+      <div class="reservation-controls">
+        <button type="button" id="price-calendar-open" class="secondary" aria-haspopup="dialog">Fiyat takvimini gör</button>
+        <button type="submit" name="confirm" formnovalidate>Rezervasyon yap</button>
       </div>
+      <div id="reservation-auth-notice" class="reservation-auth-notice" hidden>
+        <a class="reservation-auth-login" href="{{ url_for('guest.login', devam='rezervasyon') }}" data-reservation-auth>Rezervasyon yapmak için giriş yapınız</a>
+        <a class="reservation-auth-register" href="{{ url_for('guest.register', devam='rezervasyon') }}" data-reservation-auth>Hesabınız yoksa kayıt olunuz</a>
+      </div>
+      <a id="reservation-requests-link" class="reservation-answer" href="{{ url_for('guest.inbox') }}" hidden>Mesaja git</a>
     </form>
+  </dialog>
+  <dialog id="price-calendar" aria-labelledby="price-calendar-title">
+    <div class="panel price-calendar-panel">
+      <div class="reservation-heading">
+        <button type="button" class="secondary" data-calendar-close aria-label="Fiyat takvimini kapat" autofocus>×</button>
+        <h2 id="price-calendar-title">Fiyat takvimi</h2>
+      </div>
+      <div class="price-calendar-navigation">
+        <button type="button" class="secondary" data-calendar-prev aria-label="Önceki ay">‹</button>
+        <p data-calendar-status role="status"></p>
+        <button type="button" class="secondary" data-calendar-next aria-label="Sonraki ay">›</button>
+      </div>
+      <div class="price-calendar-months" data-calendar-months></div>
+      <p class="price-calendar-hint">Üstü çizili günler seçilemez.</p>
+      <div class="price-calendar-actions">
+        <button type="button" class="secondary" data-calendar-clear>Tarihleri temizle</button>
+        <button type="button" data-calendar-apply disabled>Tarihleri uygula</button>
+      </div>
+    </div>
   </dialog>
   <footer>Bungolive · Bulut Bilişim ve Yapay Zeka Teknolojileri ders projesi</footer>
 </body>

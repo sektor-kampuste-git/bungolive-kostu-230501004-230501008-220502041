@@ -5,25 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ 'Yeni ilan' if new else 'İlanı düzenle' }} | Bungolive</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='operator_editors.js') }}" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/">Bungolive<span>.</span></a>
-    <a href="{{ url_for('operator.dashboard') }}">İşletmeci paneline dön</a>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('operator.dashboard') }}">Bungolive<span>.</span></a>
+    <nav aria-label="İşletmeci menüsü">
+      <a href="{{ url_for('operator.dashboard') }}">İşletmeci paneline dön</a>
+    </nav>
   </header>
   <main class="operator-page operator-login">
     <h1>{{ 'Yeni ilan oluştur' if new else 'İlanı düzenle' }}</h1>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
-    {% if revision %}
-    {% set review_labels = {'pending': 'İnceleme bekliyor', 'approved': 'Onaylandı', 'rejected': 'Reddedildi'} %}
-    <p>Son değişiklik durumu <strong>{{ review_labels[revision.status] }}</strong></p>
-    {% endif %}
-    {% if photos %}
-    <div class="operator-photo-strip" tabindex="0" aria-label="Yayımdaki ilan fotoğrafları">
-      {% for photo in photos %}<img src="{{ photo }}" alt="İlan fotoğrafı {{ loop.index }}">{% endfor %}
-    </div>
-    {% endif %}
     {% include "operator_listing_form.html" %}
   </main>
 </body>

@@ -2,6 +2,7 @@ const trigger = document.querySelector("#new-listing-trigger");
 const editor = document.querySelector("#new-listing-dialog");
 const form = editor.querySelector("form");
 const submitButton = form.querySelector('button[type="submit"]');
+const submitLabel = submitButton.textContent;
 const closeButton = document.querySelector("#new-listing-close");
 const error = document.querySelector("#new-listing-error");
 const notice = document.querySelector("#new-listing-notice");
@@ -54,6 +55,7 @@ async function loadAction(url, options = {}) {
     actionTitle.textContent = heading.textContent;
     heading.remove();
     actionContent.replaceChildren(...main.children);
+    setupOperatorEditors(actionContent);
     actionDialog.scrollTop = 0;
     if (options.method === "POST") {
       try {
@@ -104,7 +106,7 @@ actionDialog.addEventListener("submit", async (event) => {
   if (submit) submit.disabled = false;
 });
 
-trigger.addEventListener("click", (event) => {
+trigger?.addEventListener("click", (event) => {
   event.preventDefault();
   editor.showModal();
 });
@@ -150,6 +152,6 @@ form.addEventListener("submit", async (event) => {
     saving = false;
     submitButton.disabled = false;
     closeButton.disabled = false;
-    submitButton.textContent = "İncelemeye gönder";
+    submitButton.textContent = submitLabel;
   }
 });
