@@ -7,28 +7,57 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header page-header">
     <a class="brand" href="/">Bungolive<span>.</span></a>
-    <form action="{{ url_for('guest.logout') }}" method="post">
-      <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
-      <button type="submit" class="secondary">Çıkış yap</button>
-    </form>
+    <nav aria-label="Misafir menüsü">
+      {% include 'home_link.html' %}
+      <a href="{{ url_for('guest.inbox') }}">Mesajlar</a>
+      <form action="{{ url_for('guest.logout') }}" method="post">
+        <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
+        <button type="submit" class="secondary">Çıkış yap</button>
+      </form>
+    </nav>
   </header>
   <main class="operator-page">
     <h1>Taleplerim</h1>
-    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
+    {% if review_error %}<p role="alert" class="login-error">{{ review_error }}</p>{% endif %}
+    {% if review_saved %}<p role="status" class="profile-notice">Yorumun kaydedildi.</p>{% endif %}
+    <p>Konaklama taleplerini işletmeci yanıtlar. Kararı ve varsa ret nedenini burada görebilirsin.</p>
+    {% if has_requests %}
+    <nav class="guest-request-filters" aria-label="Talep durumuna göre filtrele">
+      <a href="{{ url_for('guest.requests') }}"{% if not active_status %} aria-current="page"{% endif %}>Tümü</a>
+      {% for status, label in labels.items() %}
+      <a href="{{ url_for('guest.requests', durum=status) }}"{% if active_status == status %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
     {% if reservations %}
     <div class="guest-requests">
       {% for item in reservations %}
       <article class="panel">
         <p class="request-status" data-status="{{ item.status }}">{{ labels[item.status] }}</p>
+        {% if item.cancellation_status == 'pending' %}<p>İptal onayı bekleniyor.</p>{% endif %}
         <h2>{{ item.name }}</h2>
-        <p>{{ item.check_in }} – {{ item.check_out }} · {{ item.guests }} kişi</p>
-        <p><strong>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</strong></p>
+        <p><time datetime="{{ item.check_in }}">{{ item.check_in }}</time> – <time datetime="{{ item.check_out }}">{{ item.check_out }}</time> · {{ item.guests }} kişi</p>
+        <p>Talep toplamı <strong>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</strong></p>
+        {% if item.status == 'rejected' %}
+        <p class="request-reason"><strong>Ret nedeni</strong><span>{{ item.rejection_reason or 'Bu talep için bir neden kaydedilmemiş.' }}</span></p>
+        {% endif %}
         <small>Referans <span class="request-reference">{{ item.reference }}</span></small>
+        <p><a class="reservation-answer" href="{{ url_for('guest.reservation_thread', reference=item.reference) }}">Mesaja git</a></p>
+        {% if item.stay_review %}
+        <div id="yorum-{{ item.reference }}" class="stay-review"><strong>Yorumun</strong><p>{{ item.stay_review }}</p></div>
+        {% elif item.status == 'accepted' and item.check_out <= today and item.cancellation_status != 'pending' %}
+        <form id="yorum-{{ item.reference }}" class="stay-review" method="post" action="{{ url_for('guest.stay_review', reference=item.reference) }}">
+          <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
+          <label>Konaklama yorumun <textarea name="review" required maxlength="800" rows="3"></textarea></label>
+          <button type="submit" class="secondary">Yorumu gönder</button>
+        </form>
+        {% endif %}
       </article>
       {% endfor %}
     </div>
+    {% elif active_status and has_requests %}<p>Bu durumda bir konaklama talebin yok.</p>
     {% else %}<p>Henüz bir konaklama talebin yok.</p>{% endif %}
     <a class="hero-link" href="{{ url_for('index') }}#kesfet">Bungalovları keşfet</a>
   </main>

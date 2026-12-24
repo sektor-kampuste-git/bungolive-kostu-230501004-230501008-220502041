@@ -5,15 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>İşletmeci paneli | Bungolive</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='reservation_calendar.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='operator_editors.js') }}" defer></script>
   <script src="{{ url_for('static', filename='operator_dashboard.js') }}" defer></script>
 </head>
 <body class="dashboard-body">
   <header class="dashboard-topbar">
-    <a class="brand" href="/">Bungolive<span>.</span></a>
+    <div class="dashboard-home">
+      <a class="brand" href="{{ url_for('operator.dashboard') }}">Bungolive<span>.</span></a>
+    </div>
     <details class="dashboard-account">
       <summary>
-        <span class="account-avatar" aria-hidden="true">{% if avatar %}<img src="{{ url_for('operator.profile_photo') }}" alt="">{% else %}{{ username[:1]|upper }}{% endif %}</span>
-        <span class="account-name"><small>Hoş geldiniz</small><strong>{{ username }}</strong></span><span aria-hidden="true">▾</span>
+        <span class="account-avatar" aria-hidden="true">{% if avatar %}<img src="{{ url_for('operator.profile_photo') }}" alt="">{% else %}{{ account_name[:1]|upper }}{% endif %}</span>
+        <span class="account-name"><strong>Hoş geldin, {{ account_name }}</strong></span><span aria-hidden="true">▾</span>
       </summary>
       <div class="dashboard-account-menu">
         <a class="hero-link" data-panel-dialog href="{{ url_for('operator.profile') }}">Profilim</a>
@@ -28,14 +32,15 @@
     <details class="dashboard-sidebar" open>
       <summary>Menü <span aria-hidden="true">›</span></summary>
       <nav class="operator-tabs" aria-label="İşletmeci paneli bölümleri">
-        {% for key, label, icon in [('talepler', 'Talepler', '≡'), ('ilanlar', 'İlanlarım', '⌂'), ('takvim', 'Takvim', '▦')] %}
-        <a href="{{ url_for('operator.dashboard', bolum=key, ay=month) }}" {% if section == key %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span> {{ label }}</a>
+        {% for key, label, icon in [('ilanlar', 'İlanlarım', '⌂'), ('talepler', 'Talepler', '≡'), ('takvim', 'Takvim', '▦'), ('yorumlar', 'Yorumlar', '▤')] %}
+        <a href="{{ url_for('operator.dashboard', bolum=key, ay=month) }}" {% if section == key %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span> {{ label }}{% if key == 'talepler' and pending_count %}<strong class="operator-request-count" aria-label="{{ pending_count }} bekleyen talep">{{ pending_count }}</strong>{% endif %}</a>
         {% endfor %}
+        <a href="{{ url_for('operator.inbox') }}"><span aria-hidden="true">✉</span> Mesajlar</a>
       </nav>
     </details>
   <main class="operator-page operator-dashboard">
     <div class="operator-heading">
-      <h1>{{ 'Takvimler' if section == 'takvim' else 'İlanlarım' }}</h1>
+      <h1>{{ {'ilanlar': 'İlanlarım', 'talepler': 'Talepler', 'takvim': 'Takvimler', 'yorumlar': 'Yorumlar'}[section] }}</h1>
       <div class="dashboard-heading-actions">
         {% if section == 'talepler' %}
         <form method="get" class="activity-month">
@@ -48,10 +53,11 @@
           <noscript><button type="submit" class="secondary">Göster</button></noscript>
         </form>
         {% endif %}
-        <a class="hero-link" id="new-listing-trigger" href="{{ url_for('operator.new_listing') }}" aria-haspopup="dialog">+ Yeni ilan oluştur</a>
+        {% if section == 'ilanlar' %}<a class="hero-link" id="new-listing-trigger" href="{{ url_for('operator.new_listing') }}" aria-haspopup="dialog">+ Yeni ilan oluştur</a>{% endif %}
       </div>
     </div>
     <p id="new-listing-notice" class="dashboard-empty" role="status" hidden></p>
+    {% if section in ('ilanlar', 'takvim') %}
     <div class="dashboard-listing-grid">
       {% for listing in listings %}
       <article class="panel dashboard-listing">
@@ -64,7 +70,7 @@
           <h2>{{ listing.name }}</h2>
           <p class="dashboard-listing-status">{{ 'İnceleme bekliyor' if listing.under_review else ('Yayımlanmadı' if listing.unpublished else 'Yayında') }}</p>
           <div class="dashboard-listing-links">
-            {% if section != 'takvim' %}<a data-panel-dialog href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İçeriği düzenle</a>{% endif %}
+            {% if section != 'takvim' %}<a data-panel-dialog href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İlanı düzenle</a>{% endif %}
             <a data-panel-dialog href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvimi düzenle</a>
           </div>
         </div>
@@ -72,10 +78,11 @@
       {% else %}<p class="panel">Henüz ilanın yok. İlk ilanını bu ekrandan oluşturabilirsin.</p>
       {% endfor %}
     </div>
+    {% endif %}
     {% if section == 'talepler' %}
     <div class="operator-overview">
       <a class="panel operator-stat operator-stat-pending" href="{{ url_for('operator.dashboard', bolum='talepler', ay=month) }}#rezervasyonlar">
-        <span>Bekleyen talepler</span><strong>{{ requests|selectattr('status', 'equalto', 'pending')|list|length }}</strong><small>Talepleri gör →</small>
+        <span>Bekleyen talepler</span><strong>{{ pending_count }}</strong><small>Talepleri gör →</small>
       </a>
       <a class="panel operator-stat operator-stat-review" href="{{ url_for('operator.dashboard', bolum='ilanlar', ay=month) }}">
         <span>İncelemedeki ilanlar</span><strong>{{ listings|selectattr('under_review')|list|length }}</strong><small>İlanlarımı gör →</small>
@@ -87,38 +94,78 @@
       <div class="dashboard-column">
         <section class="panel dashboard-reservations" aria-labelledby="rezervasyonlar">
     <h2 id="rezervasyonlar">Rezervasyon talepleri</h2>
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi'} %}
+    {% set labels = {'pending': 'Onay bekliyor', 'accepted': 'Kabul edildi', 'rejected': 'Reddedildi', 'cancelled': 'İptal edildi'} %}
     {% if requests %}
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>İlan ve referans</th><th>Konaklama</th><th>Toplam</th><th>Durum</th><th>Yanıt</th></tr></thead>
-        <tbody>
-          {% for item in requests %}
-          <tr>
-            <th scope="row">{{ item.name }}<br><small>{{ item.reference }}</small></th>
-            <td>{{ item.check_in }} – {{ item.check_out }}<br>{{ item.guests }} kişi</td>
-            <td>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</td>
-            <td><span class="request-status" data-status="{{ item.status }}">{{ labels[item.status] }}</span></td>
-            <td>
-              {% if item.status == 'pending' %}
-              <form class="actions" method="post" action="{{ url_for('operator.decision', reference=item.reference) }}">
-                <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
-                <button type="submit" name="decision" value="accepted">Kabul et</button>
-                <button class="secondary" type="submit" name="decision" value="rejected">Reddet</button>
-              </form>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="operator-request-list">
+      {% for item in requests %}
+      <article class="operator-request" aria-labelledby="request-{{ item.reference }}">
+        <div class="operator-request-heading">
+          <h3 id="request-{{ item.reference }}">{{ item.name }}</h3>
+          <span class="request-status" data-status="{{ item.status }}">{{ labels[item.status] }}</span>
+        </div>
+        <p>{{ item.check_in }} – {{ item.check_out }} · {{ item.guests }} kişi</p>
+        {% if item.cancellation_status == 'pending' %}<p>İptal onayı bekleniyor.</p>{% endif %}
+        <p><strong>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</strong>{% if item.username %} · {{ item.username }}{% endif %}</p>
+        <small class="request-reference">Referans {{ item.reference }}</small>
+        <div class="actions">
+          <a class="reservation-answer" href="{{ url_for('operator.reservation_thread', reference=item.reference) }}">Mesaja git</a>
+        </div>
+        {% if item.rejection_reason %}
+        <p class="request-reason"><strong>Ret nedeni</strong><span>{{ item.rejection_reason }}</span></p>
+        {% endif %}
+      </article>
+      {% endfor %}
     </div>
     {% else %}<p class="dashboard-empty">İlanlarına henüz talep gelmedi.</p>{% endif %}
+    </section>
+      </div>
+      <div class="dashboard-column">
+        <section class="panel dashboard-distribution" aria-labelledby="distribution-title">
+      <h2 id="distribution-title">Talep durumu dağılımı</h2>
+      {% set pending_end = 100 * statuses['pending'] / activity_total if activity_total else 0 %}
+      {% set accepted_end = 100 * (statuses['pending'] + statuses['accepted']) / activity_total if activity_total else 0 %}
+      {% set rejected_end = 100 * (statuses['pending'] + statuses['accepted'] + statuses['rejected']) / activity_total if activity_total else 0 %}
+      <div class="request-donut {{ 'request-donut-empty' if not activity_total }}" style="--pending-end: {{ pending_end }}%; --accepted-end: {{ accepted_end }}%; --rejected-end: {{ rejected_end }}%;">
+        <div><strong>{{ activity_total }}</strong><span>Aylık toplam</span></div>
+      </div>
+      <ul class="distribution-legend">
+        {% for key, label in labels.items() %}
+        <li><span class="distribution-key" data-status="{{ key }}">{{ label }}</span><strong>{{ statuses[key] }}</strong></li>
+        {% endfor %}
+      </ul>
+      {% if not activity_total %}<p class="dashboard-empty">Seçilen ayda talep yok.</p>{% endif %}
+        </section>
+      </div>
+    </div>
+    {% elif section == 'yorumlar' %}
+    <section class="dashboard-reviews" aria-labelledby="reviews-title">
+      <h2 id="reviews-title">Misafir yorumları</h2>
+      {% for listing in listings %}
+      <article class="panel listing-reviews">
+        <h3>{{ listing.name }}</h3>
+        {% set reviews = reviews_by_listing.get(listing.id, []) %}
+        {% if reviews %}
+        <ul>
+          {% for review in reviews %}
+          <li><div><strong>{{ review.author }}</strong> <time datetime="{{ review.date.isoformat() }}">{{ review.date.strftime('%d.%m.%Y') }}</time></div><p>{{ review.body }}</p></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="dashboard-empty">Bu ilan için henüz yorum yok.</p>{% endif %}
+      </article>
+      {% else %}<p class="dashboard-empty">Henüz ilanın yok.</p>{% endfor %}
     </section>
         <section class="panel activity-panel" aria-labelledby="activity-title">
         <div class="activity-heading">
           <div><h2 id="activity-title">Aylık ilan tercihleri</h2><p>İlan başına gelen talebin, seçilen aydaki toplam talepler içindeki payı.</p></div>
+          <form method="get" class="activity-month">
+            <input type="hidden" name="bolum" value="yorumlar">
+            <label>Rapor ayı
+              <select name="ay" id="dashboard-month">
+                {% for value, label in month_options %}<option value="{{ value }}" {% if month == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <noscript><button type="submit" class="secondary">Göster</button></noscript>
+          </form>
         </div>
         {% if activity_total %}
         <ul class="activity-bars" aria-label="İlanlara göre talep dağılımı">
@@ -131,28 +178,6 @@
         </ul>
         {% else %}<p class="dashboard-empty">Bu ay ilanlarına talep gelmedi.</p>{% endif %}
       </section>
-      </div>
-      <div class="dashboard-column">
-        <section class="panel dashboard-distribution" aria-labelledby="distribution-title">
-      <h2 id="distribution-title">Talep durumu dağılımı</h2>
-      {% set pending_end = 100 * statuses['pending'] / activity_total if activity_total else 0 %}
-      {% set accepted_end = 100 * (statuses['pending'] + statuses['accepted']) / activity_total if activity_total else 0 %}
-      <div class="request-donut {{ 'request-donut-empty' if not activity_total }}" style="--pending-end: {{ pending_end }}%; --accepted-end: {{ accepted_end }}%;">
-        <div><strong>{{ activity_total }}</strong><span>Aylık toplam</span></div>
-      </div>
-      <ul class="distribution-legend">
-        {% for key, label in labels.items() %}
-        <li><span class="distribution-key" data-status="{{ key }}">{{ label }}</span><strong>{{ statuses[key] }}</strong></li>
-        {% endfor %}
-      </ul>
-      {% if not activity_total %}<p class="dashboard-empty">Seçilen ayda talep yok.</p>{% endif %}
-    </section>
-        <section class="panel reviews-panel" aria-labelledby="reviews-title">
-        <h2 id="reviews-title">Misafir yorumları</h2>
-        <p class="dashboard-empty">Yorumlar, tamamlanan konaklamalardan sonra burada görünecek.</p>
-      </section>
-      </div>
-    </div>
     {% endif %}
   </main>
   </div>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profilim | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('index') }}">Bungolive<span>.</span></a>
+    {% include 'home_link.html' %}
+  </header>
+  <main class="operator-page guest-profile">
+    <h1>Profilim</h1>
+    {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+    {% if saved %}<p class="profile-notice" role="status">Profilin kaydedildi.</p>{% endif %}
+    <form class="panel profile-editor" method="post">
+      <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
+      <div class="profile-identity">
+        <span class="account-avatar" aria-hidden="true">{{ (name or username)[:1]|upper }}</span>
+        <div><strong>{{ name or username }}</strong><small>@{{ username }}</small></div>
+      </div>
+      <div class="profile-fields">
+        <label>Görünen ad <input name="display_name" value="{{ name }}" autocomplete="name" maxlength="64"></label>
+        <label>Şehir <input name="city" value="{{ details.city }}" autocomplete="address-level2" maxlength="80"></label>
+      </div>
+      <label>E-posta <input type="email" name="email" value="{{ details.email }}" autocomplete="email" maxlength="254"></label>
+      <label>Hakkında <textarea name="bio" maxlength="400" rows="3">{{ details.bio }}</textarea></label>
+      <small>Şehir, e-posta ve hakkında bilgilerin yalnızca profilinde görünür.</small>
+      <button type="submit">Profili kaydet</button>
+    </form>
+  </main>
+</body>
+</html>

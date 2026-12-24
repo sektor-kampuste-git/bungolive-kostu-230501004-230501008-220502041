@@ -1,10 +1,24 @@
 from io import BytesIO
 
+from flask import url_for
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 MAX_PHOTO_BYTES = 3 * 1024 * 1024
 MAX_PHOTOS = 4
+
+
+def gallery_override(connection, listing_id):
+    row = connection.execute(
+        "SELECT revision_reference FROM listing_gallery_overrides WHERE listing_id = ?", (listing_id,),
+    ).fetchone()
+    return row["revision_reference"] if row else None
+
+
+def demo_photo_files(listing_id, source):
+    if source != "Sentetik demo verisi" or listing_id not in (1, 2, 3, 4):
+        return []
+    return [f"images/cabin-{listing_id}{suffix}.webp" for suffix in ("", "-interior")]
 
 
 def read_photos(files):
@@ -31,6 +45,11 @@ def read_photos(files):
 
 
 def published_photo_ids(connection, listing_id):
+    override = gallery_override(connection, listing_id)
+    if override:
+        return [row["id"] for row in connection.execute(
+            "SELECT id FROM listing_photos WHERE revision_reference = ? ORDER BY position", (override,),
+        )]
     return [
         row["id"] for row in connection.execute(
             """SELECT id FROM listing_photos WHERE revision_reference = (
@@ -42,3 +61,18 @@ def published_photo_ids(connection, listing_id):
             (listing_id,),
         ).fetchall()
     ]
+
+
+def listing_gallery(connection, listing_id, source):
+    ids = published_photo_ids(connection, listing_id)
+    if ids:
+        return [
+            {"url": url_for("listing_photo", photo_id=photo_id), "description": f"Fotoğraf {index}"}
+            for index, photo_id in enumerate(ids, 1)
+        ]
+    if not gallery_override(connection, listing_id):
+        return [
+            {"url": url_for("static", filename=filename), "description": f"Temsili fotoğraf {index}"}
+            for index, filename in enumerate(demo_photo_files(listing_id, source), 1)
+        ]
+    return []

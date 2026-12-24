@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş yap | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('index') }}">Bungolive<span>.</span></a>
+    {% include 'home_link.html' %}
+  </header>
+  <main class="operator-page operator-login">
+    <h1>Giriş yap</h1>
+    <div class="login-choices">
+      <a class="panel login-choice" href="{{ url_for('guest.login', devam='anasayfa') }}">
+        <strong>Misafir girişi</strong><span>İlanları, rezervasyonlarını ve mesajlarını gör.</span>
+      </a>
+      <a class="panel login-choice" href="{{ url_for('operator.login') }}">
+        <strong>İşletmeci girişi</strong><span>İlanlarını, takvimini ve gelen istekleri yönet.</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

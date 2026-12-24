@@ -5,34 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ listing.name }} takvimi | Bungolive</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='reservation_calendar.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='operator_editors.js') }}" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/">Bungolive<span>.</span></a>
-    <a href="{{ url_for('operator.dashboard') }}">Taleplere dön</a>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('operator.dashboard') }}">Bungolive<span>.</span></a>
+    <nav aria-label="İşletmeci menüsü">
+      <a href="{{ url_for('operator.dashboard', bolum='takvim') }}">Takvimlere dön</a>
+    </nav>
   </header>
-  <main class="operator-page operator-login">
+  <main class="operator-page operator-calendar-page">
     <h1>{{ listing.name }} takvimi</h1>
-    <form class="panel" method="get">
-      <label>Gece <input name="night" type="date" min="{{ today }}" value="{{ night }}" required></label>
-      <button type="submit">Geceyi göster</button>
-    </form>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
-    {% if entry %}
-    <form class="panel operator-calendar-edit" method="post">
+    <section class="panel price-calendar-panel" data-operator-calendar data-calendar="{{ calendar|tojson|forceescape }}" data-selected-night="{{ night if entry else '' }}">
+      <div class="price-calendar-navigation">
+        <button type="button" class="secondary" data-calendar-prev aria-label="Önceki ay">‹</button>
+        <p data-calendar-status role="status"></p>
+        <button type="button" class="secondary" data-calendar-next aria-label="Sonraki ay">›</button>
+      </div>
+      <div class="price-calendar-months" data-calendar-months></div>
+      <p class="price-calendar-hint">Kapalı günlerin üstü çizilidir. Düzenlemek için takvimden bir gün seç.</p>
+      <noscript><form method="get"><label>Gece <input name="night" type="date" min="{{ today }}" value="{{ night }}" required></label><button>Geceyi göster</button></form></noscript>
+    <form class="operator-calendar-edit" method="post"{% if not entry %} hidden{% endif %}>
       <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
       <input type="hidden" name="night" value="{{ night }}">
-      <label>Gecelik fiyat (₺) <input name="price" type="number" min="0" max="10000000" value="{{ entry.price if entry.price is not none else '' }}" required></label>
+      <p class="calendar-edit-selection" data-edit-date></p>
+      <div class="profile-fields">
+      <label>Gecelik fiyat (₺) <input name="price" type="number" min="0" max="10000000" value="{{ entry.price if entry and entry.price is not none else '' }}" required></label>
       <label>Müsaitlik
         <select name="available">
           <option value="1" {% if entry.available %}selected{% endif %}>Açık</option>
           <option value="0" {% if not entry.available %}selected{% endif %}>Kapalı</option>
         </select>
       </label>
+      </div>
+      <p class="price-calendar-hint" data-reserved-night hidden>Kabul edilmiş rezervasyonun gecesi, iptal iki tarafça onaylanana kadar açılamaz.</p>
       <button type="submit">Takvimi kaydet</button>
     </form>
-    {% endif %}
+    </section>
   </main>
 </body>
 </html>

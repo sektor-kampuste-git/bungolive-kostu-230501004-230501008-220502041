@@ -55,13 +55,16 @@ def find_listings(connection, params, *, listing_id=None):
         item["nights"] = len(nights)
         nightly_limit_price = row["nightly_price"]
         if nights:
-            prices = connection.execute(
+            calendar = connection.execute(
                 """SELECT available, price FROM listing_nights
                    WHERE listing_id = ? AND night BETWEEN ? AND ? ORDER BY night""",
-                (row["id"], nights[0].isoformat(), nights[-1].isoformat()),
+                (row["id"], nights[0].isoformat(), (nights[-1] + timedelta(days=1)).isoformat()),
             ).fetchall()
-            if len(prices) != len(nights) or any(not night["available"] for night in prices):
+            if len(calendar) != len(nights) + 1 or any(not night["available"] for night in calendar):
                 continue
+            if calendar[-1]["price"] is None:
+                continue
+            prices = calendar[:-1]
             nightly_limit_price = None
             if all(night["price"] is not None for night in prices):
                 nightly_limit_price = max(night["price"] for night in prices)
