@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ item.name }} · Mesajlar | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='reservation_thread.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('operator.dashboard' if host else 'index') }}">Bungolive<span>.</span></a>
+    <nav aria-label="Rezervasyon menüsü">
+      {% include 'home_link.html' %}
+      <a href="{{ url_for('operator.inbox' if host else 'guest.inbox') }}">Mesajlar</a>
+      <a href="{{ url_for('operator.dashboard') if host else url_for('guest.requests') }}">{{ 'İşletmeci paneli' if host else 'Taleplerim' }}</a>
+    </nav>
+  </header>
+  <main class="operator-page reservation-messages">
+    <a class="thread-back" href="{{ url_for('operator.inbox' if host else 'guest.inbox') }}" aria-label="Tüm mesajlara dön"><span aria-hidden="true">←</span></a>
+    <h1>{{ item.name }}</h1>
+    {% if host and item.username %}<p>Misafir {{ item.username }}</p>{% endif %}
+    <div class="reservation-thread-layout{% if inquiry %} listing-inquiry{% endif %}">
+      {% if not inquiry %}
+      <aside class="panel thread-summary" aria-labelledby="thread-summary-title">
+        <h2 id="thread-summary-title">Rezervasyon özeti</h2>
+        <p class="request-status" data-status="{{ item.status }}">{{ statuses[item.status] }}</p>
+        <dl>
+          <div><dt>Giriş</dt><dd><time datetime="{{ item.check_in }}">{{ item.check_in }}</time></dd></div>
+          <div><dt>Çıkış</dt><dd><time datetime="{{ item.check_out }}">{{ item.check_out }}</time></dd></div>
+          <div><dt>Misafir</dt><dd>{{ item.guests }} kişi</dd></div>
+          <div><dt>Toplam</dt><dd>{{ '{:,}'.format(item.quoted_total).replace(',', '.') }} ₺</dd></div>
+        </dl>
+        <small class="request-reference">Referans {{ item.reference }}</small>
+        {% include 'reservation_cancellation.html' %}
+        {% if decision_error %}<p class="thread-error" role="alert">{{ decision_error }}</p>{% endif %}
+        {% if host and item.status == 'pending' and item.cancellation_status != 'pending' %}
+        <section id="karar" class="thread-decisions" aria-label="Rezervasyon talebini yanıtla">
+          {% for value, label in [('accepted', 'Kabul et'), ('rejected', 'Reddet')] %}
+          <details{% if choice == value %} open{% endif %}>
+            <summary>{{ label }}</summary>
+            <form method="post" action="{{ url_for('operator.decision', reference=item.reference) }}">
+              <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+              <input type="hidden" name="decision" value="{{ value }}">
+              {% if value == 'accepted' %}
+              <p>Kabul ettiğinde bu geceler takvimde kapanır. Çakışan bekleyen taleplere müsaitlik nedeniyle ret bildirilir.</p>
+              <button type="submit">Kabulü onayla</button>
+              {% else %}
+              <label>Ret nedeni
+                <textarea name="reason" aria-describedby="reason-hint" required maxlength="{{ reason_limit }}"
+                          placeholder="Örn. Tarihlerde bakım var veya kişi sayısına uygun değil.">{{ reason or '' }}</textarea>
+              </label>
+              <small id="reason-hint">Misafir bu açıklamayı konuşmada görecek.</small>
+              <button type="submit">Ret kararını gönder</button>
+              {% endif %}
+            </form>
+          </details>
+          {% endfor %}
+        </section>
+        {% endif %}
+      </aside>
+      {% endif %}
+      <section class="panel thread-conversation" aria-labelledby="conversation-title">
+        {% if photos %}
+        <div class="thread-gallery" data-carousel aria-label="{{ item.name }} fotoğrafları">
+          <div class="carousel-track" tabindex="0" aria-label="{{ item.name }} fotoğraf galerisi">
+            {% for photo in photos %}
+            <img src="{{ photo.url }}" alt="{{ item.name }} · {{ photo.description }}"{% if not loop.first %} loading="lazy"{% endif %}>
+            {% endfor %}
+          </div>
+          <div class="carousel-controls"{% if photos|length == 1 %} hidden{% endif %}>
+            <button type="button" data-prev aria-label="Önceki fotoğraf">‹</button>
+            <span data-count aria-live="polite">1 / {{ photos|length }}</span>
+            <button type="button" data-next aria-label="Sonraki fotoğraf">›</button>
+          </div>
+        </div>
+        {% endif %}
+        <h2 id="conversation-title">Konuşma</h2>
+        <div data-thread-history>
+        {% if events %}
+        <ol class="thread-events" tabindex="0" aria-label="Mesaj geçmişi">
+          {% for event in events %}
+          {% if loop.changed(event.local_date.date()) %}
+          <li class="thread-date"><time datetime="{{ event.local_date.date().isoformat() }}">{{ event.local_date.strftime('%d.%m.%Y') }}</time></li>
+          {% endif %}
+          <li class="thread-event{% if event.type == 'message' %} thread-message{% if event.sender == ('host' if host else 'guest') %} from-self{% endif %}{% endif %}">
+            {% if event.type == 'request' %}
+            <strong>Rezervasyon İsteği</strong>
+            <p>{{ item.check_in }} – {{ item.check_out }} · {{ item.guests }} kişi</p>
+            {% elif event.type == 'decision' %}
+            <strong>{{ 'Talep kabul edildi' if item.booking_status == 'accepted' else 'Talep reddedildi' }}</strong>
+            {% if item.booking_status == 'rejected' %}
+            <p class="request-reason"><strong>Ret nedeni</strong><span>{{ item.rejection_reason or 'Bu talep için bir neden kaydedilmemiş.' }}</span></p>
+            {% endif %}
+            {% elif event.type == 'cancellation_request' %}
+            <strong>{{ (item.host_name or 'Ev sahibi') if event.sender == 'host' else 'Misafir' }} iptal isteği gönderdi</strong>
+            <p class="request-reason"><strong>İptal nedeni</strong><span>{{ event.body }}</span></p>
+            {% elif event.type == 'cancellation_decision' %}
+            {% set cancellation_results = {'approved': 'İptal onaylandı. Rezervasyon iptal edildi.', 'rejected': 'İptal isteği reddedildi. Rezervasyon durumu değişmedi.', 'closed': 'Rezervasyon isteği reddedildiği için iptal isteği kapandı.'} %}
+            <strong>{{ cancellation_results[event.status] }}</strong>
+            {% else %}
+            <strong>{{ 'Sen' if event.sender == ('host' if host else 'guest') else ((item.host_name or 'Ev sahibi') if event.sender == 'host' else 'Misafir') }}</strong>
+            <p class="thread-text">{{ event.body }}</p>
+            {% endif %}
+            {% if not event.undated %}
+            <time datetime="{{ event.date.isoformat() }}">{{ event.local_date.strftime('%H:%M') }}</time>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p>Bu ilan hakkında ev sahibine mesaj yazabilirsin.</p>
+        {% endif %}
+        </div>
+        <div>
+          {% if item.guest_id %}
+          <p class="thread-error" role="alert" data-compose-error{% if not message_error %} hidden{% endif %}>{{ message_error or '' }}</p>
+          <form class="thread-compose" method="post" action="{{ message_action if inquiry else url_for('operator.reservation_thread' if host else 'guest.reservation_thread', reference=item.reference) }}">
+            <input type="hidden" name="csrf" value="{{ session.operator_csrf if host else session.guest_csrf }}">
+            <input type="hidden" name="message_id" value="{{ message_id }}">
+            <label>Mesaj yaz <textarea name="message" required maxlength="{{ message_limit }}">{{ draft or '' }}</textarea></label>
+            <button type="submit">Mesajı gönder</button>
+          </form>
+          {% else %}
+          <p>Bu eski demo talebi bir misafir hesabına bağlı olmadığı için mesaj gönderilemez.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -20,10 +20,10 @@ python -m venv .venv
 Tarayıcıda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresini aç.
 İlk açılışta `instance/bungolive.sqlite3` dosyasına dört sentetik ilan ve ilan başına 180 günlük fiyat ve müsaitlik kaydı eklenir. Yerel demo için bir bulut hesabı, PostgreSQL sunucusu veya API anahtarı gerekmez. SQLite kullanmak için `BUNGOLIVE_DATABASE_URL` değerini boş bırak.
 Tarihli aramada çıkış günü hariç tutulur ve toplam fiyata kayıtlı temizlik ücreti eklenir.
-Gecelik bütçe, tarihli aramada kalınan her geceye uygulanır. Tarihsiz aramada baz gece fiyatı kullanılır.
-Misafirler üç ilana kadar kapasiteyi, fiyatı, özellikleri ve veri kaynağını karşılaştırabilir.
+Gecelik bütçe, tarihli aramada kalınan her geceye uygulanır. Tarihsiz aramada ilanın gecelik fiyatı kullanılır.
+Misafirler iki veya üç ilanın kapasitesini, fiyatını, temizlik ücretini, olanaklarını ve veri kaynağını karşılaştırabilir. Karşılaştırma penceresinde yalnızca farkları göstermek de mümkün.
 
-Keşif arayüzü masaüstü ve mobil ekranlara uyarlanır. Açılıştaki hazır filtreler hafta sonunu, iki kişilik konaklamayı, ısıtmalı havuzu veya gecelik 6.000 TL bütçeyi aramaya ekler. Sonuçlar fiyata göre sıralanabilir. İlan kartlarındaki kalp düğmesi favorileri tarayıcıda saklar. Menüdeki **Favoriler** düğmesi mevcut arama sonuçlarını favorilerle sınırlar.
+Keşif arayüzü masaüstü ve mobil ekranlara uyarlanır. Açılıştaki hazır filtreler hafta sonunu, iki kişilik konaklamayı, ısıtmalı havuzu veya gecelik 6.000 TL bütçeyi aramaya ekler. Uygulanan filtreler sonuçların üzerinde ayrı ayrı kaldırılabilir. Sonuçlar fiyata göre sıralanabilir. İlan kartlarındaki kalp düğmesi favorileri tarayıcıda saklar. Menüdeki **Favoriler** düğmesi, aramadan bağımsız olarak kayıtlı ve yayındaki ilanları gösterir. Düğmeye yeniden basınca önceki arama sonuçları görünür.
 
 İlan kartlarındaki bungalov fotoğrafları demo için yapay zekâyla üretilmiş temsili görsellerdir. Arayüzdeki sık sorulan sorular yerel prototipin fiyat ve olanak kurallarını açıklar.
 
@@ -45,9 +45,11 @@ Aşağıdaki bölümler ders projesinin hedef tasarımını açıklar. RAG ve ni
 
 ### Demo rezervasyon talebi
 
-İlanları ve toplam fiyatı herkes görebilir. Talep göndermek için **Misafir girişi → Misafir hesabı oluştur** adımlarını izle. Bir ilanda **Demo talebi oluştur** düğmesine bas, tarihleri ve kişi sayısını seçip fiyatı onayla. API, fiyatı ve müsaitliği yeniden doğrular ve talebi hesabına bağlar. **Taleplerim** ekranından işletmeci kararını takip edebilirsin.
+Her ilanın **Rezervasyon yap** düğmesinden tarihleri ve kişi sayısını seç. Toplam otomatik görünür. **Fiyat takvimini gör** düğmesi açıldığında gecelik fiyatları karşılaştırabilir ve tarih seçebilirsin. Gecelik fiyatı yalnızca ilanın işletmecisi panelinden değiştirebilir. Talep göndermek için bir misafir hesabı ve ilana atanmış bir işletmeci gerekir. Yerel demoda aşağıdaki işletmeci hesabını oluşturduktan sonra **Orman Evi** ile akışı dene. Formdan giriş yaparsan veya kayıt olursan taslağın aynı sekmede geri yüklenir. **Rezervasyon yap** dediğinde iki tarafın **Mesajlar** ekranında konuşma açılır ve ev sahibi talebi **Rezervasyon İsteği** olarak görür. Konuşmalar son etkinliğe göre sıralanır ve her konuşmada ilanın yayımdaki fotoğrafları kaydırılabilir.
 
-`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Yorumlar konaklama tamamlama akışı eklendikten sonra geliştirilecek.
+Misafir veya işletmeci bekleyen ya da kabul edilmiş bir rezervasyon için konuşmadan gerekçeli iptal isteği gönderebilir. Bekleyen rezervasyonun iptal formuna Mesajlar listesinden de ulaşılır. İstek, neden ve karar iki tarafın konuşmasına eklenir. İsteği yalnızca karşı taraf onaylayabilir veya reddedebilir. Kabul edilmiş rezervasyonun geceleri iptal onayına kadar kapalı kalır. İptal onaylandığında başka bir rezervasyonun kapatmadığı güncel ve ileri tarihler takvimde açılır.
+
+`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Aynı misafirin aynı ilan ve tarihler için yalnızca bir bekleyen talebi olabilir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Yorumlar konaklama tamamlama akışı eklendikten sonra geliştirilecek.
 
 ### Demo işletmeci paneli
 
@@ -62,19 +64,19 @@ $env:BUNGOLIVE_SESSION_KEY = .\.venv\Scripts\python.exe -c "import secrets; prin
 
 Hesap oluşturma komutları en az 12 karakterli parolayı gizli giriş istemiyle alır. Oturum anahtarı bu PowerShell penceresi için geçerlidir. Yeni bir pencere açarsan uygulamayı başlatmadan önce yalnızca oturum anahtarı ayarını tekrarla. Hesaplar SQLite dosyasında saklanır.
 
-[`/isletmeci/giris`](http://127.0.0.1:5000/isletmeci/giris) adresinde `orman-isletmecisi` hesabıyla giriş yap. Panel yalnızca atanan ilanlara gelen talepleri gösterir. Kabul, fiyatı ve müsaitliği yeniden kontrol eder ve ilgili geceleri tek işlemde kapatır. Ret kararı takvimi etkilemez.
+[`/isletmeci/giris`](http://127.0.0.1:5000/isletmeci/giris) adresinde `orman-isletmecisi` hesabıyla giriş yap. **Talepler** veya **Mesajlar** bölümünden ilgili konuşmayı aç. **Kabul et** seçeneğinde ilan, tarihler ve toplam fiyatı kontrol edip kararı onayla. Kabul, fiyatı ve müsaitliği yeniden doğrular, geceleri takvimde kapatır ve çakışan bekleyen talepleri müsaitlik nedeniyle reddeder. **Reddet** seçeneğinde misafirin göreceği açıklama zorunludur. Elle verilen ret kararı takvimi değiştirmez. Karar iki tarafın konuşmasına eklenir. Misafir ve işletmeci aynı konuşmadan birbirlerine mesaj gönderebilir.
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
 İşletmeci paneli bekleyen talepleri ve incelemedeki ilanları özet kartlarda gösterir. **Talep durumu dağılımı** halkası, seçili ayda oluşturulan taleplerin güncel durumlarını ve toplamını gösterir. **Aylık ilan tercihleri**, aynı taleplerin ilanlara göre payını gösterir. Ay, talebin oluşturulma zamanına ve İstanbul saatine göre belirlenir. Misafir yorumları kartı, konaklama tamamlama ve yorum akışı eklenene kadar bilgilendirme gösterir.
 
-**İçeriği düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını incelemeye gönderebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. İlan başına bir değişiklik inceleme bekleyebilir. Misafir arayüzü yönetici kararı verilene kadar son onaylı içeriği gösterir.
+**İlanı düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını güncelleyebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. Yayımdaki ilanın değişiklikleri **Kaydet** ile görünür. İlk onayı bekleyen ilanın düzenlemeleri yeniden incelemeye gönderilir.
 
 Panelin üstünde kendi ilanlarını fotoğraflı kartlar olarak görürsün. İçerik düzenleme ve takvim panelin üzerinde açılır. Yayımdaki ilan fotoğrafları içerik kartında kaydırılabilir. Rapor ayını seçtiğinde grafikler güncellenir. Üst çubuktaki kullanıcı menüsünde **Profilim** ile fotoğraf ekleyebilir veya **Çıkış yap** seçeneğini kullanabilirsin.
 
 **Yeni ilan oluştur** düğmesi işletmeci panelinin üzerinde bir form açar. Kapasiteyi, gecelik fiyatı, temizlik ücretini ve ilan içeriğini gir. Gönderdiğinde form kapanır ve yeni ilan panelde inceleme bekliyor olarak görünür. İlk 180 gece açık olarak oluşturulur ve takvimden düzenlenebilir. Yeni ilan yönetici onayından sonra aramaya ve rezervasyona açılır.
 
-Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebilir. Dosya başına sınır 3 MB. Yönetici fotoğrafları inceleyebilir. Yeni fotoğraflar onaylandığında galeriyi değiştirir. Fotoğraf seçmeden yapılan bir düzenleme mevcut galeriyi korur.
+Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebilir. Dosya başına sınır 3 MB. Yeni ilanın fotoğrafları, yönetici ilanı onaylayınca görünür. Yayımdaki ilanın galerisi, fotoğraf ekleme, silme veya sıra değişikliği kaydedilince güncellenir.
 
 İşletmeci hesabı, talepler, takvim, ilan ve fotoğraflar seçili veritabanında tutulur.
 
@@ -85,8 +87,8 @@ Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebili
 ### Yerel demo kontrolü
 
 1. Misafir hesabı oluştur. **Orman Evi** için bugün giriş, yarın çıkış ve iki kişi seç. Toplamı hesaplayıp demo talebini onayla ve **Taleplerim** bölümünde gör.
-2. `orman-isletmecisi` hesabıyla giriş yap. **Talepler** bölümünde talebi kabul et ve **İlanlarım** bölümünde ilan açıklamasına bir değişiklik öner.
-3. `bungolive-admin` hesabıyla giriş yapıp değişikliği onayla. Misafir ekranında güncellenen açıklamayı ve kabul edilen tarihin artık müsait olmadığını doğrula.
+2. `orman-isletmecisi` hesabıyla giriş yap. **Talepler** bölümünde talebi kabul et, ardından **İlanlarım** bölümünde yeni bir ilan oluşturup incelemeye gönder.
+3. `bungolive-admin` hesabıyla yeni ilanı onayla. Misafir ekranında yeni ilanın göründüğünü ve kabul edilen konaklama tarihlerinin artık müsait olmadığını doğrula.
 
 Otomatik kontrolleri proje klasöründen çalıştır:
 
@@ -388,7 +390,7 @@ Beş arama bir varsayımdır; gerçek kullanım değildir. Fiyat kaynağı ve ta
 - Model doğrudan SQL, terminal komutu veya keyfî URL isteği çalıştıramaz.
 - Filtreler tipli, parametreli sorgulara dönüştürülür; model SQL üretmez.
 - İşletmeci kimliği kullanıcı formundan değil doğrulanmış oturumdan alınır. Başka işletmenin ilanı veya talebi okunamaz/değiştirilemez.
-- İlan yayımlama yönetici incelemesi, talep oluşturma kullanıcı onayı, talebe yanıt işletmeci onayı gerektirir.
+- Yeni ilanın ilk yayımı yönetici incelemesi, talep oluşturma kullanıcı onayı, talebe yanıt işletmeci onayı gerektirir.
 - AI ilan verilerini veya fiyatlarını kendiliğinden değiştiremez; öneriler gerçek kayıtlarla yeniden doğrulanır.
 - Tasarım ücret ödemesi ve kimlik belgesi toplamayı kapsamaz. “Doğrulanmış işletme” rozeti, resmî bir doğrulama süreci olmadan gösterilmez.
 

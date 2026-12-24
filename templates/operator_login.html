@@ -7,13 +7,16 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="/">Bungolive<span>.</span></a></header>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('index') }}">Bungolive<span>.</span></a>
+    {% include 'home_link.html' %}
+  </header>
   <main class="operator-page operator-login">
     <form class="panel" method="post">
       <h1>İşletmeci girişi</h1>
-      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
       <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
-      <label>Kullanıcı adı <input name="username" autocomplete="username" required maxlength="64"></label>
+      <label>Kullanıcı adı <input name="username" value="{{ username }}" autocomplete="username" required maxlength="64"></label>
       <label>Parola <input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
       <button type="submit">Giriş yap</button>
     </form>

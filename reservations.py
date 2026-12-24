@@ -2,6 +2,7 @@ from datetime import date
 from uuid import UUID
 
 from database import write_transaction
+from reservation_threads import message_text, save_message
 from search import find_listings
 
 
@@ -30,6 +31,7 @@ def quote(connection, payload):
 def submit(connection, payload, guest_id):
     if payload.get("confirmed") is not True:
         raise ValueError("Demo talebini göndermek için onay ver.")
+    note = message_text(payload.get("message", ""), required=False)
     expected = payload.get("quoted_total")
     if type(expected) is not int or not 0 <= expected <= 2**63 - 1:
         raise ValueError("Talebi göndermeden önce toplam fiyatı hesapla.")
@@ -44,8 +46,10 @@ def submit(connection, payload, guest_id):
         raise ValueError("Talep bilgileri geçersiz.")
     with write_transaction(connection):
         existing = connection.execute(
-            """SELECT r.listing_id, r.check_in, r.check_out, r.guests, r.quoted_total, r.status, g.guest_id
+            """SELECT r.listing_id, r.check_in, r.check_out, r.guests, r.quoted_total,
+                      CASE WHEN c.id IS NULL THEN r.status ELSE 'cancelled' END AS status, g.guest_id
                FROM reservation_requests r LEFT JOIN guest_reservations g ON g.reference = r.reference
+               LEFT JOIN reservation_cancellations c ON c.reference = r.reference AND c.status = 'approved'
                WHERE r.reference = ?""",
             (reference,),
         ).fetchone()
@@ -56,11 +60,33 @@ def submit(connection, payload, guest_id):
         total = quote(connection, payload)
         if total != expected:
             raise LookupError("Fiyat değişti. Güncel toplamı yeniden hesaplayıp onayla.")
+        if not connection.execute(
+            "SELECT 1 FROM operator_listings WHERE listing_id = ?", (terms[0],),
+        ).fetchone():
+            raise LookupError("Bu ilan şu anda rezervasyon talebi almıyor.")
+        pending = connection.execute(
+            """SELECT r.reference, r.guests, r.quoted_total FROM reservation_requests r
+               JOIN guest_reservations g ON g.reference = r.reference
+               WHERE g.guest_id = ? AND r.listing_id = ? AND r.check_in = ? AND r.check_out = ?
+                     AND r.status = 'pending'
+                     AND NOT EXISTS (SELECT 1 FROM reservation_cancellations c
+                                     WHERE c.reference = r.reference AND c.status = 'approved')
+               ORDER BY r.created_at, r.reference LIMIT 1""",
+            (guest_id, *terms[:3]),
+        ).fetchone()
+        if pending:
+            if (pending["guests"], pending["quoted_total"]) != (terms[3], total):
+                raise LookupError("Bu ilan ve tarihler için zaten bekleyen bir talebin var. Durumunu Taleplerim ekranından kontrol et.")
+            if note:
+                save_message(connection, pending["reference"], "guest", note, reference)
+            return pending["reference"], "pending", False
         connection.execute(
             """INSERT INTO reservation_requests
                (reference, listing_id, check_in, check_out, guests, quoted_total)
                VALUES (?, ?, ?, ?, ?, ?)""",
             (reference, *terms, total),
         )
-        connection.execute("INSERT INTO guest_reservations VALUES (?, ?)", (reference, guest_id))
+        connection.execute("INSERT INTO guest_reservations (reference, guest_id) VALUES (?, ?)", (reference, guest_id))
+        if note:
+            save_message(connection, reference, "guest", note, reference)
         return reference, "pending", True
