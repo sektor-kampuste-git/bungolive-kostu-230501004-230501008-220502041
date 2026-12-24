@@ -113,11 +113,11 @@
             </label>
           </div>
           <p id="status" role="status" aria-live="polite"></p>
+          <div id="comparison-controls" class="comparison-controls" hidden>
+            <span id="comparison-count" role="status"></span>
+            <button id="comparison-open" type="button" aria-haspopup="dialog" disabled>İlanları karşılaştır</button>
+          </div>
           <div id="listings" class="listings"></div>
-        </section>
-        <section id="comparison" class="panel comparison" aria-labelledby="comparison-title" hidden>
-          <h2 id="comparison-title">Karşılaştırma</h2>
-          <div class="table-wrap" id="comparison-table"></div>
         </section>
       </div>
     </div>
@@ -134,6 +134,20 @@
       </div>
     </section>
   </main>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div class="panel">
+      <form method="dialog" class="comparison-heading">
+        <h2 id="comparison-title">İlan karşılaştırması</h2>
+        <button class="secondary" aria-label="Karşılaştırmayı kapat" autofocus>×</button>
+      </form>
+      <label class="comparison-toggle">
+        <input id="comparison-differences" type="checkbox">
+        Yalnızca farkları göster
+      </label>
+      <div class="table-wrap" id="comparison-table" tabindex="0" role="region" aria-label="İlan özellikleri"></div>
+      <p id="comparison-empty" role="status" hidden>Seçilen ilanların karşılaştırılan özellikleri aynı.</p>
+    </div>
+  </dialog>
   <dialog id="listing-dialog" aria-labelledby="listing-detail-title">
     <div class="detail-gallery" data-carousel>
       <div id="listing-detail-photos" class="carousel-track" tabindex="0" aria-label="İlan fotoğrafları"></div>

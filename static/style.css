@@ -106,7 +106,28 @@ button.secondary:hover { background: #eff4ed; }
 .features { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 4px; }
 .card small { display: block; margin-top: 6px; color: var(--muted); }
 .compare { position: relative; z-index: 2; width: fit-content; display: flex; gap: 6px; align-items: center; margin-top: 10px; }
-.comparison { margin-top: 20px; }
+.comparison-controls:not([hidden]) {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+}
+.comparison-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.comparison-heading h2 { margin: 0; }
+.comparison-heading button { flex: 0 0 44px; padding-inline: 0; font-size: 1.25rem; }
+#comparison-open:disabled { opacity: .6; cursor: default; }
+.comparison-toggle { display: flex; align-items: center; gap: 8px; margin-block: 12px 4px; }
+#comparison-table th[scope="row"] { position: sticky; left: 0; background: white; }
+#comparison-table :is(th, td):not(:first-child) { min-width: 8rem; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; margin-top: 8px; border-collapse: collapse; text-align: left; font-size: .85rem; }
 th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; }
@@ -117,9 +138,10 @@ footer { border-top: 1px solid var(--border); padding-block: 20px; color: var(--
 .faq details { padding: 15px 18px; border: 1px solid var(--border); border-radius: 12px; background: white; }
 .faq summary { cursor: pointer; font-weight: 650; }
 .faq details p { margin-bottom: 0; }
-#reservation-dialog, #listing-dialog { width: min(32rem, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: 16px; color: inherit; }
-#reservation-dialog::backdrop, #listing-dialog::backdrop { background: #16291ec0; }
+#reservation-dialog, #listing-dialog, #comparison { width: min(32rem, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: 16px; color: inherit; }
+#reservation-dialog::backdrop, #listing-dialog::backdrop, #comparison::backdrop { background: #16291ec0; }
 #listing-dialog { width: min(38rem, calc(100% - 24px)); }
+#comparison { width: min(52rem, calc(100% - 24px)); }
 .detail-gallery { position: relative; min-height: 62px; background: #172e25; }
 #listing-detail-photos img { display: block; width: 100%; height: clamp(185px, 37vh, 350px); object-fit: cover; }
 .detail-gallery .carousel-controls { bottom: 12px; right: 12px; }

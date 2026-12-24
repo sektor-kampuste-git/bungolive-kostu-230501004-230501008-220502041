@@ -4,6 +4,11 @@ const listingGrid = document.querySelector("#listings");
 const status = document.querySelector("#status");
 const comparison = document.querySelector("#comparison");
 const comparisonTable = document.querySelector("#comparison-table");
+const comparisonControls = document.querySelector("#comparison-controls");
+const comparisonCount = document.querySelector("#comparison-count");
+const comparisonOpen = document.querySelector("#comparison-open");
+const comparisonDifferences = document.querySelector("#comparison-differences");
+const comparisonEmpty = document.querySelector("#comparison-empty");
 const favoritesToggle = document.querySelector("#favorites");
 const listingSort = document.querySelector("#listing-sort");
 const listingDialog = document.querySelector("#listing-dialog");
@@ -216,9 +221,16 @@ reservationForm.addEventListener("submit", async (event) => {
   }
 });
 
-function updateComparison() {
+function updateComparisonControls() {
+  comparisonControls.hidden = selected.size === 0;
+  comparisonOpen.disabled = selected.size < 2;
+  comparisonCount.textContent = selected.size === 1
+    ? "Karşılaştırmak için bir ilan daha seç."
+    : selected.size + " ilan seçildi";
+}
+
+function renderComparison() {
   const items = [...selected.values()];
-  comparison.hidden = items.length === 0;
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
   for (const label of ["Özellik", ...items.map((item) => item.name)]) {
@@ -237,13 +249,25 @@ function updateComparison() {
   ];
   const body = table.createTBody();
   for (const [label, value] of rows) {
+    const values = items.map(value);
+    if (comparisonDifferences.checked && values.every((entry) => entry === values[0])) continue;
     const row = body.insertRow();
     const heading = element("th", label);
     heading.scope = "row";
-    row.append(heading, ...items.map((item) => element("td", value(item))));
+    row.append(heading, ...values.map((entry) => element("td", entry)));
   }
+  comparisonTable.hidden = body.rows.length === 0;
+  comparisonEmpty.hidden = !comparisonTable.hidden;
   comparisonTable.replaceChildren(table);
+  comparisonTable.scrollLeft = 0;
 }
+
+comparisonOpen.addEventListener("click", () => {
+  comparisonDifferences.checked = false;
+  renderComparison();
+  comparison.showModal();
+});
+comparisonDifferences.addEventListener("change", renderComparison);
 
 function renderListings(items) {
   const showFavorites = favoritesToggle.getAttribute("aria-pressed") === "true";
@@ -297,6 +321,7 @@ function renderListings(items) {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = selected.has(item.id);
+    checkbox.setAttribute("aria-label", item.name + " ilanını karşılaştır");
     const compareLabel = element("label", "Karşılaştır", "compare");
     compareLabel.prepend(checkbox);
     checkbox.addEventListener("change", () => {
@@ -308,7 +333,7 @@ function renderListings(items) {
       if (checkbox.checked) selected.set(item.id, item);
       else selected.delete(item.id);
       status.textContent = visible.length + " ilan bulundu.";
-      updateComparison();
+      updateComparisonControls();
     });
     const title = element("h3", "");
     const details = element("button", item.name, "card-detail-trigger");
@@ -338,7 +363,7 @@ async function search(url, options = {}) {
   searching = true;
   currentListings = [];
   selected.clear();
-  updateComparison();
+  updateComparisonControls();
   listingGrid.replaceChildren();
   status.textContent = "İlanlar aranıyor…";
   try {
