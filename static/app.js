@@ -249,7 +249,7 @@ function renderListings(items) {
   const showFavorites = favoritesToggle.getAttribute("aria-pressed") === "true";
   const visible = items.filter((item) => !showFavorites || favorites.has(item.id));
   const direction = listingSort.value === "desc" ? -1 : 1;
-  visible.sort((left, right) => {
+  if (listingSort.value !== "relevance" || !visible.some(item => item.rag_sources)) visible.sort((left, right) => {
     const leftPrice = left.nights ? left.total_price : left.nightly_price;
     const rightPrice = right.nights ? right.total_price : right.nightly_price;
     if (leftPrice === null) return rightPrice === null ? 0 : 1;
@@ -319,6 +319,12 @@ function renderListings(items) {
     title.append(details);
     body.append(location, title, element("p", item.description), tags,
       element("strong", priceLabel(item)), element("small", item.source + " · " + item.updated_on), compareLabel);
+    if (item.rag_sources?.length) {
+      body.append(element("p", item.rag_explanation));
+      for (const source of item.rag_sources) {
+        body.append(element("small", `Kaynak: ilan_id=${source.ilan_id}, parça ${source.parca_no} · ${source.kaynak} · ${source.guncelleme_tarihi}`));
+      }
+    }
     const reserveButton = element("button", "Demo talebi oluştur", "reservation-button");
     reserveButton.type = "button";
     reserveButton.addEventListener("click", () => openReservation(item));
@@ -351,6 +357,10 @@ async function search(url, options = {}) {
       return;
     }
     currentListings = data.listings;
+    const hasRag = url === "/api/ai-search";
+    listingSort.querySelector('option[value="relevance"]').disabled = !hasRag;
+    if (hasRag) listingSort.value = "relevance";
+    else if (listingSort.value === "relevance") listingSort.value = "asc";
     renderListings(currentListings);
   } catch (error) {
     if (request === currentRequest && error.name !== "AbortError") status.textContent = error.message;
