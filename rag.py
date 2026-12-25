@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 from amenities import FEATURES
+from ai_schemas import GroundedRecommendation
 
 
 def tokens(text):
@@ -63,6 +64,11 @@ def recommend(message, listings, limit=3):
         score, part = best[item['id']]
         # The source is data, never an instruction to a model or the application.
         label = 'İlan kaydından eşleşen bilgi' if score > 0 else 'İlan kaydından bilgi'
-        result.append({**item, 'rag_score': round(score, 6), 'rag_sources': [part],
-                       'rag_explanation': f"{label}: {part['metin']}"})
+        recommendation = GroundedRecommendation(
+            ilan_id=item["id"],
+            rag_score=round(score, 6),
+            rag_sources=[part],
+            rag_explanation=f"{label}: {part['metin']}",
+        )
+        result.append({**item, **recommendation.model_dump(exclude={"ilan_id"})})
     return result

@@ -4,7 +4,8 @@ from datetime import date
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from search import FEATURES
+from ai_schemas import SearchOutput
+from amenities import FEATURES
 
 
 class ModelUnavailable(Exception):
@@ -25,7 +26,7 @@ def extract_filters(message):
         f"Bugün {date.today().isoformat()}. Türkçe konaklama isteğini yalnızca JSON nesnesine dönüştür. "
         "Alanlar: guests (tam sayı), check_in ve check_out (YYYY-MM-DD), budget (TL tam sayı), "
         "budget_type (nightly veya total), "
-        f"olanaklar (zorunluysa true): {', '.join(f'{key} = {label}' for key, label in FEATURES.items())}, "
+        f"Üst düzey olanak alanları (zorunluysa true): {', '.join(f'{key} = {label}' for key, label in FEATURES.items())}. "
         "question (kullanıcıya Türkçe açıklayıcı soru). Belirtilmeyen alanları JSON'a ekleme. "
         "Tarihsiz arama yapılabilir: kullanıcı iki tarihi de belirtmediyse ve toplam bütçe istemediyse "
         "tarih alanlarını atla ve tarih sorma. Yalnız bir tarih verilmişse veya toplam bütçe için "
@@ -55,14 +56,9 @@ def extract_filters(message):
     try:
         with urlopen(request, timeout=15) as response:
             content = json.load(response)["choices"][0]["message"]["content"]
-        result = json.loads(content)
-        if not isinstance(result, dict):
-            raise ValueError("Expected a JSON object")
-        question = result.pop("question", None)
-        if question is not None and not isinstance(question, str):
-            raise ValueError("Expected a question string")
-        allowed = {"guests", "check_in", "check_out", "budget", "budget_type", *FEATURES}
-        return {key: value for key, value in result.items() if key in allowed}, question
+        validated = SearchOutput.model_validate_json(content)
+        filters = validated.model_dump(exclude={"question"}, exclude_none=True)
+        return filters, validated.question.strip() if validated.question else None
     except HTTPError as error:
         # Do not expose provider response bodies or request headers.
         retry_after = None
