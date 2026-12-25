@@ -27,7 +27,7 @@ class ReservationTests(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.database = Path(directory.name) / "bungolive.sqlite3"
-        self.app = create_app(self.database)
+        self.app = create_app(self.database, demo_limit=4)
         operator = self.app.test_cli_runner().invoke(
             args=["create-operator", "test-host", "1"],
             input="local-test-password\nlocal-test-password\n",

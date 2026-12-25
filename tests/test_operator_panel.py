@@ -25,7 +25,7 @@ class OperatorPanelTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.database = Path(directory.name) / "test.sqlite3"
         with patch.dict("os.environ", {"BUNGOLIVE_SESSION_KEY": "test-only-session-key", "RENDER": "false"}):
-            self.app = create_app(self.database)
+            self.app = create_app(self.database, demo_limit=4)
         self.client = self.app.test_client()
         self.guest_client = self.app.test_client()
         register_guest(self.guest_client, "test-misafir")
