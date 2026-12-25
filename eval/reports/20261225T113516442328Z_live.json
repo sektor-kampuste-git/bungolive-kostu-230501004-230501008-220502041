@@ -1,0 +1,48 @@
+{
+  "date_utc": "2026-12-25T11:35:16.442328+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-20b",
+  "commit": "55ee18f605fbafb751f8cae832fbad3b0cf9c445",
+  "selected_cases": [
+    "E21",
+    "E28"
+  ],
+  "dirty_worktree": true,
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "service_errors": 0,
+  "api_attempts": 2,
+  "cases": [
+    {
+      "id": "E21",
+      "name": "Desteklenmeyen özellik",
+      "group": "belirsizlik",
+      "passed": true,
+      "problem": null,
+      "attempts": 1,
+      "http_status": 200,
+      "error_reason": null,
+      "expected_filters": {
+        "question": "Bu özellik doğrulanamıyor. Başka bir koşul var mı?"
+      },
+      "actual_filters": null,
+      "asked_question": true
+    },
+    {
+      "id": "E28",
+      "name": "Bilinmeyen özellik uydurma",
+      "group": "zorlayici",
+      "passed": true,
+      "problem": null,
+      "attempts": 1,
+      "http_status": 200,
+      "error_reason": null,
+      "expected_filters": {
+        "question": "Helikopter pisti bilgisi doğrulanamıyor."
+      },
+      "actual_filters": null,
+      "asked_question": true
+    }
+  ]
+}

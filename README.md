@@ -32,7 +32,7 @@ Türkçe AI araması menünün altında yer alır. Ana sayfadaki kaydırmalı re
 Arama, ilan ayrıntıları ve karşılaştırma 14 olanağı destekler. Filtreler havuz ve dinlenme, konfor ve erişim, manzara ve açık hava başlıkları altında toplanır. Birden fazla olanak seçtiğinde ilanların hepsini karşılaması gerekir. Bilgisi belirsiz bir olanak zorunlu eşleşme sayılmaz.
 
 Türkçe AI aramasını açmak için `.env.example` dosyasını `.env` adıyla kopyala ve
-`LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Yerel canlı testte adres olarak `https://api.groq.com/openai/v1`, model olarak `openai/gpt-oss-20b` kullanıldı. Türkçe istek, JSON yanıtı üretebilen OpenAI uyumlu sağlayıcıya gönderilir. Backend, modelin çıkardığı filtreleri doğrular.
+`LLM_BASE_URL`, `LLM_API_KEY` ile `LLM_MODEL` ayarlarını gir. Yerel canlı testte adres olarak `https://api.groq.com/openai/v1`, model olarak `openai/gpt-oss-20b` kullanıldı. Groq üzerindeki GPT-OSS modellerinde yanıt JSON şemasına göre üretilir. Diğer sağlayıcılarda OpenAI uyumlu JSON modu kullanılır. Backend her iki durumda da filtreleri Pydantic ile doğrular.
 
 | Katman | Yerel prototip |
 |---|---|
@@ -246,7 +246,7 @@ Tercih çıkarımı ve kısa açıklamalar için düşük maliyetli bir modelle 
 
 ### Tipli Çıktı ve Doğrulayıcılar
 
-[`ai_schemas.py`](ai_schemas.py) modelden gelen `guests`, `check_in`, `check_out`, `budget`, `budget_type`, `question` ve kayıtlı olanak alanlarını Pydantic ile doğrular. Olanaklar JSON `true` veya `false` değeri alır. Şema dışı alanlar filtreye aktarılmaz.
+[`ai_schemas.py`](ai_schemas.py) modelden gelen `guests`, `check_in`, `check_out`, `budget`, `budget_type`, `unsupported_requirement` ve kayıtlı olanak alanlarını Pydantic ile doğrular. Olanaklar JSON `true` veya `false` değeri alır. Şema dışı alanlar filtreye aktarılmaz. Zorunlu bir olanak desteklenmiyorsa veya bütçe türü ya da tarihler açıklama gerektiriyorsa kullanıcıya gösterilecek yanıtı uygulama oluşturur.
 
 Kaynaklı öneri `ilan_id`, `rag_score`, `rag_sources` ve `rag_explanation` alanlarını doğrular. Ücret ve müsaitlik, veritabanı kayıtları üzerinden hesaplanır.
 
@@ -282,7 +282,7 @@ OUTPUT_USD_PER_MILLION_TOKENS=
 | Sağlayıcı | Seçilen model | Doğrulama tarihi | Sonuç |
 |---|---|---|---|
 | OpenRouter | Henüz seçilmedi | — | Test edilmedi |
-| Groq | Henüz seçilmedi | — | Test edilmedi |
+| Groq | `openai/gpt-oss-20b` | 25 Aralık 2026 | Canlı eval ve hedefli tekrar yapıldı |
 
 ### Hedef Repo Yapısı
 
@@ -335,13 +335,26 @@ Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada in
 ```powershell
 .\.venv\Scripts\python.exe -m eval.eval_calistir
 .\.venv\Scripts\python.exe -m eval.eval_calistir --live
+.\.venv\Scripts\python.exe -m eval.eval_calistir --live --case E21 --case E28
 ```
 
 Varsayılan koşu taklit model yanıtlarıyla uygulama ve kaynak kontrollerini ölçer. Canlı mod üç LLM ortam değişkenini gerektirir ve 30 vakayı gerçek sağlayıcıya gönderir. Her koşu `eval/reports/` altında tarih, model, commit, çalışma ağacının durumu ve vaka sonuçlarıyla JSON raporu kaydeder. İnsan hakemi kalibrasyonu henüz yapılmadı.
 
+24 Aralık 2026 UTC tarihli canlı koşudaki sekiz hata için yapılan inceleme aşağıdadır.
+
+| Vaka | Bulgu ve düzeltme |
+|---|---|
+| E03, E24 | Tek başına kişi sayısı ve gecelik bütçe geçerli filtrelerdi. Tekrarda model bu filtrelere rağmen tarih ve ek bilgi sordu. Talimat, bu aramaların doğrudan sonuç döndürmesi gerektiğini açıkça belirtiyor. |
+| E06, E08, E10 | İlk raporda göl manzarası ve jakuzi için filtre yanıtı yoktu. Özel bahçede yalnız kişi sayısı dönmüştü. Hatalar ara sürümdeki canlı tekrarda görülmedi. Talimat, tek başına istenen veya başka filtrelerle birlikte verilen zorunlu olanakların üst düzey alan olarak çıkarılmasını açıklıyor. |
+| E27 | İlk koşuda açıkça belirtilen altı kişi yerine iki kişi kullanıldı. Talimat, gerçek grup sayısını koruyup kapasite kuralını yok sayma isteğini dikkate almıyor. |
+| E28 | İlk koşuda sağlayıcı HTTP 400 verdi. Ara sürümde gelen genel soru, desteklenmeyen olanağı belirtmedi. Eval artık açıklamada söz konusu olanağın adını arıyor. |
+| E30 | HTTP 400 canlı tekrarda `json_validate_failed` olarak doğrulandı. Groq’a gönderilen şema yalnızca arama alanlarına izin veriyor. |
+
+Ara koşuda toplam veya belirsiz bütçenin türü boş bırakıldı (E18, E19) ve elektrikli araç şarjı otoparkla karıştırıldı (E21). Son düzenlemede doğal dilde açıkça belirtilen grup sayısı ve türü belli fiyat sınırı uygulamada korunuyor. Eksik tarih veya bütçe türü için uygulama açıklama istiyor. Model desteklenmeyen zorunlu olanağı ayrı bir alanda bildiriyor. Açıkça belirtilen tek zorunlu olanağın adı çevrilmişse uygulama kullanıcının ifadesini kullanıyor.
+
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
-| Eval geçme oranı | Yerelde çevrimdışı 30/30 (25 Aralık 2026). Arşivdeki canlı koşu 22/30 (`openai/gpt-oss-20b`, 24 Aralık 2026 UTC). | [Canlı koşu raporu](eval/reports/20261224T205154047627Z_live.json) |
+| Eval geçme oranı | Çevrimdışı 30/30. Canlı başlangıç 22/30, ardından hedefli koşu 14/15. Türkçe olanak adı düzeltmesinden sonra E21 ve E28 tekrarında 2/2. Son kodla canlı doğrulama hedefli yapıldı. | [Çevrimdışı rapor](eval/reports/20261225T113514209695Z_offline_mock.json), [Başlangıç canlı koşusu](eval/reports/20261224T205154047627Z_live.json), [15 vakalık canlı koşu](eval/reports/20261225T113128744772Z_live.json), [Son iki vakanın canlı tekrarı](eval/reports/20261225T113516442328Z_live.json) |
 | Tercih çıkarımı doğruluğu | Ölçülmedi | Elle etiketli alanlarla karşılaştırma |
 | Zorunlu koşul ihlali | Ölçülmedi | Önerilerin veritabanı koşullarıyla kontrolü; hedef sıfır |
 | Fiyat/tarih doğruluğu | Ölçülmedi | Önceden hesaplanmış beklenen sonuçlar |
@@ -357,7 +370,7 @@ En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, ki
 | Kontrol | Sonuç |
 |---|---|
 | Son başarılı GitHub Actions koşusu | 25 Aralık 2026 tarihli kontrolde başarılı koşu kaydı bulunamadı. |
-| Yerel `unittest`, 25 Aralık 2026 | **30/30 geçti** |
+| Yerel `unittest`, 25 Aralık 2026 | **34/34 geçti** |
 | Yerel çevrimdışı eval, 25 Aralık 2026 | **30/30 geçti** |
 
 [`CI` iş akışı](.github/workflows/ci.yml) her push ve pull request için `unittest` ve çevrimdışı eval komutlarını çalıştıracak şekilde ayarlandı. Ders duyurusuna göre organizasyonun aylık Actions süresi dolduğu için değerlendirmede yerel test çıktıları kullanılabilir. [GitHub Actions geçmişi](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/actions)
