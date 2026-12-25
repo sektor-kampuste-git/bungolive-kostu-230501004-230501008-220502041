@@ -39,10 +39,21 @@
 | 2 | Türkçe RAG veya araç/MCP | **RAG ile karşılanıyor.** TF-IDF, sentetik Türkçe ilan parçalarını sıralıyor. Öneride ilan kimliği ve kaynak parça numarası gösteriliyor. | [RAG kodu](rag.py), [arayüz](static/app.js), [kaynak testleri](tests/test_rag.py) |
 | 3 | Ücretsiz dağıtım ve gizli ayarlar | **Girişsiz demo yayında.** Render Free üzerinde 20 sentetik ilan, standart filtreler ve Türkçe AI araması erişilebilir. Tek canlı AI isteği kaynak atıflı üç ilan döndürdü. Model ayarları ortam değişkenlerinden okunuyor. | [Canlı demo](https://bungolive-demo.onrender.com/), [doğrulama](README.md#isteğe-bağlı-render-yayını), [Render yapılandırması](render.yaml), [ayar örneği](.env.example) |
 | 4 | Eval, güvenlik testi, izler ve CI | **Kısmi.** 30 sentetik vaka, 5 zorlayıcı örnek, tarihli raporlar ve token/süre ölçümü var. Son kodun tam canlı koşusu, insan hakemi kalibrasyonu ve bazı güvenlik testleri açık. CI yapılandırıldı. Kota nedeniyle yerel test sonuçları belgelendi. | [Vaka seti](eval/evaller.json), [koşucu](eval/eval_calistir.py), [raporlar](eval/reports), [güvenlik raporu](docs/red_team.md), [CI](.github/workflows/ci.yml) |
-| 5 | Maliyet ölçümü | **Kısmi.** Tek canlı aramadan istek başına ve aylık önbellekli/önbelleksiz tahmin hesaplandı. Model kademesi ve çıktı sınırı karşılaştırması ile ayrı hesaplama betiği açık. | [Maliyet tablosu](README.md#maliyet), [canlı token ölçümü](eval/reports/20261225T115124183467Z_live.json) |
+| 5 | Maliyet ölçümü | **Kısmi.** Canlı Render isteğinde ölçülen tokenlarla arama başına ve aylık tahmin hesaplandı. Model kademesi ve çıktı sınırı karşılaştırması ile ayrı hesaplama betiği açık. | [Ölçüm ve hesap](README.md#maliyet), [Render günlüğü](https://dashboard.render.com/web/srv-dc21o9ff3r2c73e30grg/logs) |
 | 6 | Güvenlik ve yönetişim | **Büyük ölçüde karşılanıyor.** Ön AI Act risk değerlendirmesi, KVKK notu, yetki sınırları ve insan onayı belgeli. Omnibus sonrası ilgili uygulama tarihleri belgede ayrıca yazılmadı. | [Model kartı](docs/model_karti.md), [kullanım senaryosu](docs/kullanim_senaryosu.md), [yönetişim](README.md#güvenlik-ve-yönetişim) |
 | 7 | Sağlayıcıdan bağımsız istemci ve iki sağlayıcı | **Kısmi.** Adres, anahtar ve model ortam değişkenlerinden okunuyor. Groq doğrulandı, OpenRouter doğrulaması açık. | [İstemci](ai_search.py), [ayar örneği](.env.example), [sağlayıcı tablosu](README.md#kurulum-ve-çalıştırma) |
 | 8 | README’de AI kullanımı | **Karşılanıyor.** Araçlar, kullanım alanları, Codex’in yol açtığı regresyon ve düzeltmenin yeniden test sonucu belgeli. | [AI kullanımı](README.md#ai-kullanımı) |
+
+## Canlı AI aramasının maliyeti
+
+26 Aralık 2026’da canlı Bungolive’da bir sentetik arama Groq `openai/gpt-oss-20b` ile ölçüldü. 1.213 girdi tokenının 1.024’ü önbellekten geldi. Yanıt 144 çıktı tokenı kullandı. Uçtan uca süre 964 ms olarak ölçüldü. [Ölçüm ve tarife](README.md#maliyet)
+
+| Senaryo | Arama başına | 5.000 arama/ay |
+|---|---:|---:|
+| Ölçülen önbellek oranıyla | 0,00017613 USD | 0,88 USD |
+| Önbelleksiz | 0,00025805 USD | 1,29 USD |
+
+Aylık tahmin, tek arama örneği üzerinden 1.000 kullanıcının ayda beşer arama yapacağı varsayımıyla hesaplandı.
 
 ## Teslim öncesi açık işler
 
