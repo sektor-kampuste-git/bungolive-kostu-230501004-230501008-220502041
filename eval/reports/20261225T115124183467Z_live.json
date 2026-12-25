@@ -1,0 +1,48 @@
+{
+  "date_utc": "2026-12-25T11:51:24.183467+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-20b",
+  "commit": "3f6c8768525dc983787dca118c92ef4097e4d5b4",
+  "selected_cases": [
+    "E01"
+  ],
+  "dirty_worktree": false,
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "service_errors": 0,
+  "api_attempts": 1,
+  "cases": [
+    {
+      "id": "E01",
+      "name": "Isıtmalı havuz ve bütçe",
+      "group": "filtre",
+      "passed": true,
+      "problem": null,
+      "attempts": 1,
+      "http_status": 200,
+      "error_reason": null,
+      "expected_filters": {
+        "guests": 2,
+        "heated_pool": true,
+        "budget": 6000,
+        "budget_type": "nightly"
+      },
+      "actual_filters": {
+        "budget": 6000,
+        "budget_type": "nightly",
+        "guests": 2,
+        "heated_pool": true
+      },
+      "asked_question": false,
+      "token_usage": [
+        {
+          "prompt_tokens": 1213,
+          "completion_tokens": 156,
+          "cached_prompt_tokens": 1024
+        }
+      ],
+      "elapsed_ms": 479
+    }
+  ]
+}

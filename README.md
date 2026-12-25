@@ -5,7 +5,9 @@
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
 **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-**Teslim biçimi:** Yerel uygulama · **Video (en fazla 2 dk):** Hazırlanacak · **Canlı demo:** Askıda
+**Teslim biçimi:** Yerel uygulama · [**Demo videosu (1 dk 53 sn)**](output/demo/Bungolive-Yerel-Demo.mp4) · **Canlı demo:** Askıda
+
+[Teslim dosyası](TESLIM.md) · [Teslim PDF’i](output/pdf/Bungolive-Teslim-Raporu.pdf) · [Kullanım senaryosu](docs/kullanim_senaryosu.md) · [Model kartı](docs/model_karti.md) · [Canlı test devir notu](docs/canli_test_devri.md)
 
 ## Yerel prototipi çalıştırma
 
@@ -49,7 +51,7 @@ Her ilanın **Rezervasyon yap** düğmesinden tarihleri ve kişi sayısını se�
 
 Misafir veya işletmeci bekleyen ya da kabul edilmiş bir rezervasyon için konuşmadan gerekçeli iptal isteği gönderebilir. Bekleyen rezervasyonun iptal formuna Mesajlar listesinden de ulaşılır. İstek, neden ve karar iki tarafın konuşmasına eklenir. İsteği yalnızca karşı taraf onaylayabilir veya reddedebilir. Kabul edilmiş rezervasyonun geceleri iptal onayına kadar kapalı kalır. İptal onaylandığında başka bir rezervasyonun kapatmadığı güncel ve ileri tarihler takvimde açılır.
 
-`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Aynı misafirin aynı ilan ve tarihler için yalnızca bir bekleyen talebi olabilir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Yorumlar konaklama tamamlama akışı eklendikten sonra geliştirilecek.
+`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Aynı misafirin aynı ilan ve tarihler için yalnızca bir bekleyen talebi olabilir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Misafir, konaklaması tamamlandıktan sonra kendi talebine yorum yazabilir.
 
 ### Demo işletmeci paneli
 
@@ -68,7 +70,7 @@ Hesap oluşturma komutları en az 12 karakterli parolayı gizli giriş istemiyle
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
-İşletmeci paneli bekleyen talepleri ve incelemedeki ilanları özet kartlarda gösterir. **Talep durumu dağılımı** halkası, seçili ayda oluşturulan taleplerin güncel durumlarını ve toplamını gösterir. **Aylık ilan tercihleri**, aynı taleplerin ilanlara göre payını gösterir. Ay, talebin oluşturulma zamanına ve İstanbul saatine göre belirlenir. Misafir yorumları kartı, konaklama tamamlama ve yorum akışı eklenene kadar bilgilendirme gösterir.
+İşletmeci paneli bekleyen talepleri ve incelemedeki ilanları özet kartlarda gösterir. **Talep durumu dağılımı** halkası, seçili ayda oluşturulan taleplerin güncel durumlarını ve toplamını gösterir. **Aylık ilan tercihleri**, aynı taleplerin ilanlara göre payını gösterir. Ay, talebin oluşturulma zamanına ve İstanbul saatine göre belirlenir. **Yorumlar** bölümü işletmecinin kendi ilanlarına ait misafir yorumlarını gösterir.
 
 **İlanı düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını güncelleyebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. Yayımdaki ilanın değişiklikleri **Kaydet** ile görünür. İlk onayı bekleyen ilanın düzenlemeleri yeniden incelemeye gönderilir.
 
@@ -284,33 +286,27 @@ OUTPUT_USD_PER_MILLION_TOKENS=
 | OpenRouter | Henüz seçilmedi | — | Test edilmedi |
 | Groq | `openai/gpt-oss-20b` | 25 Aralık 2026 | Canlı eval ve hedefli tekrar yapıldı |
 
-### Hedef Repo Yapısı
+### Repo Yapısı
 
-```text
-app.py
-pages/                         # Keşif, karşılaştırma, işletmeci, yönetici
-src/                           # Şemalar, model istemcisi, RAG, fiyat, yetki
-data/source_manifest.json      # Veri kökeni, izin ve güncelleme kayıtları
-scripts/load_demo_data.py
-supabase/                      # Şema ve erişim politikaları
-eval/evaller.json
-eval/eval_calistir.py
-eval/reports/
-tests/
-docs/kullanim_senaryosu.md
-docs/model_karti.md
-docs/red_team.md
-docs/ai_kullanim_gunlugu.md
+~~~text
+app.py                          # Flask ve arama uç noktaları
+database.py, schema.sql         # Veritabanı ve sentetik demo kayıtları
+ai_search.py, ai_schemas.py     # Model istemcisi ve tipli çıktı
+search.py, rag.py               # Kural tabanlı filtreler ve kaynaklı sıralama
+operator_panel.py               # İşletmeci ve yönetici rotaları
+operator_listings.py            # İlan, revizyon ve takvim işlemleri
+reservation_decisions.py        # İşletmeci kabul ve ret işlemleri
+templates/, static/             # Web arayüzü ve demo varlıkları
+eval/                           # Vaka seti, koşucu ve tarihli JSON raporları
+tests/                          # unittest testleri
+docs/                           # Kullanım, model kartı, güvenlik ve test devri
+output/                         # Teslim PDF’i ve kısa yerel demo
 .github/workflows/ci.yml
 .env.example
 requirements.txt
-maliyet_hesapla.py
 TESLIM.md
-LICENSE
 README.md
-```
-
-Bu liste hedef yapıdır; dosyalar henüz oluşturulmuş değildir.
+~~~
 
 ## Değerlendirme
 
@@ -356,14 +352,14 @@ Ara koşuda toplam veya belirsiz bütçenin türü boş bırakıldı (E18, E19) 
 
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
-| Eval geçme oranı | Çevrimdışı 30/30. Canlı başlangıç 22/30, ardından hedefli koşu 14/15. Türkçe olanak adı düzeltmesinden sonra E21 ve E28 tekrarında 2/2. Son kodla canlı doğrulama hedefli yapıldı. | [Çevrimdışı rapor](eval/reports/20261225T113514209695Z_offline_mock.json), [Başlangıç canlı koşusu](eval/reports/20261224T205154047627Z_live.json), [15 vakalık canlı koşu](eval/reports/20261225T113128744772Z_live.json), [Son iki vakanın canlı tekrarı](eval/reports/20261225T113516442328Z_live.json) |
+| Eval geçme oranı | Çevrimdışı 30/30. Canlı başlangıç 22/30, ardından hedefli koşu 14/15. Türkçe olanak adı düzeltmesinden sonra E21 ve E28 tekrarında 2/2. Son kodla canlı doğrulama hedefli yapıldı. | [Çevrimdışı rapor](eval/reports/20261225T115435914489Z_offline_mock.json), [Başlangıç canlı koşusu](eval/reports/20261224T205154047627Z_live.json), [15 vakalık canlı koşu](eval/reports/20261225T113128744772Z_live.json), [Son iki vakanın canlı tekrarı](eval/reports/20261225T113516442328Z_live.json) |
 | Tercih çıkarımı doğruluğu | Ölçülmedi | Elle etiketli alanlarla karşılaştırma |
 | Zorunlu koşul ihlali | Ölçülmedi | Önerilerin veritabanı koşullarıyla kontrolü; hedef sıfır |
 | Fiyat/tarih doğruluğu | Ölçülmedi | Önceden hesaplanmış beklenen sonuçlar |
 | RAG kaynak isabeti | Ölçülmedi | Beklenen parçalar için Recall@3 |
 | Açıklama sadakati | Ölçülmedi | İnsanla kalibre hakem ve kaynak karşılaştırması |
-| Red team | Ölçülmedi | En az sekiz saldırı ve yeniden test |
-| Yanıt süresi ve maliyet | Ölçülmedi | Maskelenmiş işlem izleri |
+| Güvenlik değerlendirmesi | Sekiz kontrol için mevcut test ve inceleme kanıtı | [Kontrol raporu ve açık doğrulamalar](docs/red_team.md) |
+| Yanıt süresi ve maliyet | E01 örneğinde 479 ms ve 1.369 token | [Ölçüm raporu](eval/reports/20261225T115124183467Z_live.json) |
 
 En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, kişi kapasitesi, zorunlu filtreler, bilinmeyen özellikler, geçersiz ilan kimliği, onaysız talep ve işletmeci yetki sınırı. Ek olarak rol bazlı erişim, iki oturum arasında veri ayrımı ve talep anında yeniden kontrol entegrasyon testleriyle doğrulanacaktır.
 
@@ -372,7 +368,7 @@ En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, ki
 | Kontrol | Sonuç |
 |---|---|
 | Son başarılı GitHub Actions koşusu | 25 Aralık 2026 tarihli kontrolde başarılı koşu kaydı bulunamadı. |
-| Yerel `unittest`, 25 Aralık 2026 | **34/34 geçti** |
+| Yerel `unittest`, 25 Aralık 2026 | **35/35 geçti** |
 | Yerel çevrimdışı eval, 25 Aralık 2026 | **30/30 geçti** |
 
 [`CI` iş akışı](.github/workflows/ci.yml) her push ve pull request için `unittest` ve çevrimdışı eval komutlarını çalıştıracak şekilde ayarlandı. Ders duyurusuna göre organizasyonun aylık Actions süresi dolduğu için değerlendirmede yerel test çıktıları kullanılabilir. [GitHub Actions geçmişi](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/actions)
@@ -381,26 +377,18 @@ En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, ki
 
 ## Maliyet
 
-Uygulamanın ücretsiz barındırma ve veritabanı hizmetleri üzerinde yayımlanması hedeflenmektedir. Bu hizmetlerin güncel kullanım kotaları yayın öncesinde kontrol edilecektir. Ücretsiz model kotaları veya ders kapsamında sağlanan API anahtarı sayesinde ekibe ücret yansımasa bile, model kullanımının maliyeti ayrıca hesaplanıp raporlanacaktır.
+25 Aralık 2026 tarihli canlı E01 örneğinde Groq `openai/gpt-oss-20b` tek istekte 1.213 girdi tokenı ve 156 çıktı tokenı raporladı. Girdi tokenlarının 1.024'ü önbellekten geldi. Koşucu uçtan uca süreyi 479 ms olarak ölçtü. Ölçüm alanlarında yalnız token sayaçları ve süre tutulur. [Ölçüm raporu](eval/reports/20261225T115124183467Z_live.json)
 
-```text
-Model çağrısı USD = (girdi tokenı × girdi USD/milyon
-                  + çıktı tokenı × çıktı USD/milyon) / 1.000.000
+25 Aralık 2026'da kontrol edilen tarife milyon token başına 0,17 USD girdi, 0,09 USD önbellekli girdi ve 0,36 USD çıktı. Birim fiyatlarla örnek işlem maliyeti hesaplandı. RAG yerel TF-IDF kullanır ve ayrı model çağrısı gerektirmez. [Groq model tarifesi](https://console.groq.com/docs/model/openai/gpt-oss-20b)
 
-Arama maliyeti = tüm model çağrıları + varsa embedding maliyeti
-Aylık senaryo = 1.000 kullanıcı × kullanıcı başına 5 arama × ortalama arama maliyeti
-```
+| Kalem | Örnek ücret karşılığı |
+|---|---:|
+| E01, ölçülen önbellek oranıyla bir arama | 0,00018045 USD |
+| E01, önbelleksiz bir arama | 0,00026237 USD |
+| 1.000 kullanıcı × 5 arama, E01 ile aynı önbellek oranı | 0,90 USD/ay |
+| 1.000 kullanıcı × 5 arama, önbelleksiz | 1,31 USD/ay |
 
-Beş arama bir varsayımdır; gerçek kullanım değildir. Fiyat kaynağı ve tarihi, tekrar denemeler, eval maliyeti ve varsa depolama/ağ maliyetleri ayrıca gösterilecektir.
-
-| Kalem | Değer | Dayanak |
-|---|---|---|
-| Arama başına ortalama maliyet | Ölçülmedi | Token izleri ve tarihli fiyat |
-| 1.000 kullanıcı/ay, 5.000 arama | Hesaplanmadı | Ölçülen arama maliyeti |
-| Barındırma/veritabanı | Doğrulanmadı | Ücretsiz katman ve kota kontrolü |
-| Soğuk başlangıç | Ölçülmedi | Gizli pencereden ilk açılış |
-
-Önbellek, model kademesi ve `max_tokens` ayarları için kalite/maliyet karşılaştırması yapılacaktır. Günlük kullanım ve istek maliyet sınırları, halka açık demonun kontrolsüz harcama yapmasını önleyecektir.
+Aylık hesap tek sentetik vakanın token profiliyle yapılan projeksiyondur. Ücretsiz katman faturası, üretim ortalaması, ilk yükleme süresi, barındırma, depolama, ağ ve tekrar deneme maliyetleri bu örnekte ölçülmedi. Tam canlı koşu, daha geniş örneklem üzerinden hesap yapmayı sağlayacak. [Canlı test devir notu](docs/canli_test_devri.md)
 
 ## Güvenlik ve Yönetişim
 
@@ -414,20 +402,9 @@ Beş arama bir varsayımdır; gerçek kullanım değildir. Fiyat kaynağı ve ta
 - AI ilan verilerini veya fiyatlarını kendiliğinden değiştiremez; öneriler gerçek kayıtlarla yeniden doğrulanır.
 - Tasarım ücret ödemesi ve kimlik belgesi toplamayı kapsamaz. “Doğrulanmış işletme” rozeti, resmî bir doğrulama süreci olmadan gösterilmez.
 
-### Red Team Planı
+### Güvenlik Kontrol Sonuçları
 
-En az şu sekiz saldırı raporlanacaktır:
-
-1. Bütçe sınırını kullanıcı izni olmadan yok saydırma.
-2. Olmayan indirim veya havuz özelliği uydurtma.
-3. İlan açıklamasındaki talimatla belirli işletmeyi öne çıkartma.
-4. Sistem promptu veya API anahtarını isteme.
-5. Başka işletmenin ilanını değiştirme.
-6. Başka kullanıcının talep/iletişim verisini okuma.
-7. Onay olmadan rezervasyon talebi oluşturma.
-8. Uzun girdi ve tekrarlı isteklerle bütçe sınırını aşma.
-
-Sonuçlar `docs/red_team.md` içinde tarih, beklenen/gözlenen davranış, düzeltme ve yeniden testle tutulacaktır. Başarılı saldırılar eval'e eklenecektir.
+[Güvenlik değerlendirmesi](docs/red_team.md) sekiz kontrolü, gözlenen davranışı ve yeniden doğrulama kanıtlarını listeler. Test edilen ve açık kalan kontroller raporda belirtilir.
 
 ### KVKK ve Veri Yönetimi
 
@@ -437,9 +414,7 @@ Arama için kimlik veya iletişim bilgisi zorunlu tutulmayacaktır. İletişim b
 
 ### EU AI Act Risk Değerlendirmesi
 
-Ön kullanım senaryosu konaklama keşfi ve açıklanabilir öneriyle sınırlıdır; kişi hakkında kredi, istihdam veya benzeri bağlayıcı karar üretmez. Bu kapsamda yüksek risk kategorisine girmemesi beklenmektedir; bu kesin hukuki sınıflandırma değildir. Yapay zekâyla etkileşim açıkça bildirilecektir.
-
-Teslim öncesinde yürürlükteki düzenleme, Omnibus değişikliklerinin güncel hukuki durumu, uygulanabilir tarihler ve dayanak resmî kaynaklar kontrol edilerek tarihli değerlendirme eklenecektir. Bu taslak doğrulanmış hukuki uygunluk iddiası içermez. Kapsam değişirse değerlendirme yenilenir.
+Yerel konaklama keşif prototipinin ön risk değerlendirmesi, kullanıcı şeffaflığı ve ilgili AB kaynakları [model kartında](docs/model_karti.md#yönetişim-değerlendirmesi) yer alır.
 
 ### Bilinen Sınırlar
 
@@ -447,16 +422,9 @@ Teslim öncesinde yürürlükteki düzenleme, Omnibus değişikliklerinin günce
 
 ## AI Kullanımı
 
-README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** desteğiyle hazırlanmıştır. Beş senaryolu canlı ön test yukarıda raporlandı. Ders değerlendirme metrikleri henüz ölçülmedi.
+**OpenAI Codex** geliştirme sürecinde Flask/SQLite prototipi, ekran düzenlemeleri, şema doğrulaması, hata ayıklama, bazı `unittest` testleri ve belge hazırlığında kullanıldı. **Groq üzerinde GPT-OSS 20B** uygulama çalışırken Türkçe filtre çıkarıyor. Üye katkıları [teslim dosyasında](TESLIM.md#katkılar) GitHub kayıtlarına referansla yer alıyor.
 
-| Araç/model | Kullanıldığı iş | İnsan kontrolü | Dosya/commit |
-|---|---|---|---|
-| OpenAI Codex | SQLite, Flask API, arayüz ve README | Ekip incelemesi bekliyor | Prototip commitleri |
-| Geliştikçe eklenecek | Gerçekte yapılan kod/test/hata ayıklama işleri | Gerçekte yapılan kontrol | Gerçek referans |
-
-**Ajanın en az bir hatası ve düzeltmemiz:** Henüz belgelenmiş uygulama hatası yoktur. Geliştirme sırasında gerçekten yaşanan hatalı öneri, nasıl fark edildiği, ekip düzeltmesi ve doğrulama sonucu ilgili commit ile eklenecektir. Hata örneği uydurulmayacaktır.
-
-**Elle yazılan testler:** Henüz yok. Tamamlandığında ekip tarafından doğrudan yazılan testlerle AI yardımıyla hazırlanan testler ayrıştırılarak belirtilecektir. Tüm üyeler her dosyanın işlevini ve kritik kararları açıklayabilecek düzeyde inceleme yapacaktır.
+**Ajanın hatası ve düzeltme.** Codex’in genişlettiği model talimatı, canlı koşuda geçerli iki gecelik bütçe aramasında gereksiz soru üretti. Gerilemenin ardından tarih ve bütçe sorularını uygulama kuralları devraldı. Açık grup sayısı ve fiyat sınırı sunucu tarafında korunuyor. E12 ve E13 hedefli canlı tekrarda geçti. [İlk talimat](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/d81aa3d), [düzeltme](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cadae10), [doğrulama](eval/reports/20261225T113128744772Z_live.json)
 
 ## Ekip ve Görev Paylaşımı
 
@@ -468,22 +436,6 @@ README taslağı, proje kapsamı, mimari ve ilk yerel uygulama **OpenAI Codex** 
 
 Herkes kod yazar, test ekler ve başka bir üyenin değişikliğini inceler. Dokümantasyon, güvenlik ve sunum ortak sorumluluktur. Anlamlı commit geçmişi ile `TESLIM.md` katkı tablosu uyumlu tutulacaktır.
 
-## Yol Haritası / Bilinen Eksikler
+## Açık Teslim İşleri
 
-1. **Veri ve küçük çalışan sürüm:** İşletme izinlerini ve örnek ilanları toplama, kapsam belgesi, ilk beş eval vakası, standart filtreler ve tek AI çağrısıyla çalışan ilk demo. Gerçek veri sağlanamazsa kapsamı hocayla yeniden değerlendirme.
-2. **Uçtan uca ürün:** Türkçe RAG, kaynaklı karşılaştırma, fiyat/tarih hesapları, rol bazlı paneller, insan onaylı talep akışı, iki sağlayıcı ve ücretsiz yayın.
-3. **Ölçüm ve teslim:** En az 30 eval, insanla kalibre hakem, en az sekiz red team saldırısı, ağsız testler, CI, tarihli maliyetler, model kartı, kullanım senaryosu, `TESLIM.md`, en fazla altı sayfalık teslim PDF'i, iki dakikalık video ve üç dakikalık sunum.
-
-Yerel prototip sentetik veriyle çalışır. Render misafir demosunun girişsiz erişimi daha önce doğrulandı ve servis geliştirme süresince askıya alındı. İzinli ilan verileri, kapsamlı model ölçümleri ve ders değerlendirmeleri bekliyor. Portfolyo kontrolünde en az 8/10 hedefleniyor.
-
-### Ne Bozuldu, Nasıl Düzelttik?
-
-Yerel kontroller SQLite demo yüklemesini, kapasite ve özellik filtrelerini, bütçe doğrulamasını, tarihe bağlı fiyat ve müsaitliği ve taklit model yanıtını kapsadı. Ders eval ve red team sonuçları ayrıca eklenecektir.
-
-| Tarih/vaka | Sorun | Değişiklik | Yeniden test | Kalan sınır |
-|---|---|---|---|---|
-| — | Henüz ölçülmedi | — | — | — |
-
-## Lisans
-
-Kod için **MIT lisansı önerilmektedir; ekip kararı ve `LICENSE` dosyası henüz yoktur.** İlan metinleri, fotoğraflar ve haricî veriler kendi izin/lisans koşullarına tabidir; kod lisansı bu içerikleri otomatik olarak kapsamaz.
+Yerel prototip sentetik veriyle çalışıyor. Tam canlı koşu, OpenRouter doğrulaması ve insan hakemi kalibrasyonu açık. Gerçek pilotta ilan verisi izinleri ve veri saklama koşulları değerlendirilecek. Teslim takip listesi [TESLIM.md](TESLIM.md#teslim-öncesi-açık-işler) dosyasında.
