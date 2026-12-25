@@ -22,6 +22,10 @@ EXPLICIT_BUDGET = re.compile(
     r"\b(gecelik|toplam)\s+(?:bütçe\w*\s+)?(?:en\s+(?:fazla|çok)\s+)?"
     r"([0-9]{1,3}(?:\.[0-9]{3})+|[0-9]{1,8})\s*(?:tl\b|lira\b|₺)(?=\s*(?:[,.;!?]|$|ve\b))"
 )
+REQUIRED_AMENITY = re.compile(
+    r"(?:^|[,.!?;])\s*([^,.!?;\n]{1,100}?)\s+(?:zorunlu|şart)(?=\s*(?:[,.;!?]|$))",
+    re.IGNORECASE,
+)
 
 
 def explicit_filters(message):
@@ -41,6 +45,15 @@ def explicit_filters(message):
         if 1 <= budget <= 10_000_000:
             filters.update(budget=budget, budget_type="nightly" if scope == "gecelik" else "total")
     return filters
+
+
+def unsupported_amenity_name(message, name):
+    """Reuse the user's wording if the model translated a single explicit requirement."""
+    name = name.strip()
+    if name.casefold() in message.casefold():
+        return name
+    candidates = REQUIRED_AMENITY.findall(message)
+    return candidates[0] if len(candidates) == 1 else name
 
 
 class ModelUnavailable(Exception):
@@ -120,8 +133,9 @@ def extract_filters(message):
         validated = SearchOutput.model_validate_json(content)
         filters = validated.model_dump(exclude={"unsupported_requirement"}, exclude_none=True)
         filters.update(explicit_filters(message))
-        if validated.unsupported_requirement:
-            return filters, f"Bu olanak doğrulanamıyor: {validated.unsupported_requirement.strip()}."
+        if validated.unsupported_requirement and validated.unsupported_requirement.strip():
+            name = unsupported_amenity_name(message, validated.unsupported_requirement)
+            return filters, f"Bu olanak doğrulanamıyor: {name}."
         if "budget" in filters and "budget_type" not in filters:
             return filters, "Bütçeniz gecelik mi, toplam mı?"
         return filters, None

@@ -3,10 +3,15 @@ import unittest
 from pydantic import ValidationError
 
 from ai_schemas import GroundedRecommendation, SearchOutput
-from ai_search import explicit_filters, response_settings
+from ai_search import explicit_filters, response_settings, unsupported_amenity_name
 
 
 class AiSchemaTests(unittest.TestCase):
+    def test_unsupported_requirement_retains_original_turkish_wording(self):
+        message = "Tenis kortu zorunlu."
+        self.assertEqual(unsupported_amenity_name(message, "Tennis court"), "Tenis kortu")
+        self.assertEqual(unsupported_amenity_name(message, "Tenis kortu"), "Tenis kortu")
+
     def test_explicit_search_facts_preserve_declared_group_and_typed_budget(self):
         self.assertEqual(
             explicit_filters("Yedi kişiyiz, gecelik en çok 9.500 TL. Manzara tercihtir."),
