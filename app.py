@@ -149,7 +149,9 @@ def create_app(database_path=None):
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 800:
             return jsonify(error="1–800 karakter arasında bir konaklama isteği yaz."), 400
         try:
-            filters, question = ai_search.extract_filters(message.strip())
+            filters, question = ai_search.extract_filters(
+                message.strip(), record_usage=app.config.get("LLM_USAGE_RECORDER"),
+            )
             if question:
                 return jsonify(question=question)
             return jsonify(filters=filters, listings=rag.recommend(message.strip(), results(filters)))

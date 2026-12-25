@@ -116,7 +116,8 @@ def main():
     commit, dirty = commit_info()
     now = datetime.now(timezone.utc)
     with TemporaryDirectory() as directory:
-        client = create_app(Path(directory) / 'eval.sqlite3').test_client()
+        app = create_app(Path(directory) / 'eval.sqlite3')
+        client = app.test_client()
         if args.live and not ai_search.enabled():
             parser.exit(2, 'Canlı kontrol için üç LLM ayarı da gerekli.\n')
         mode = 'live' if args.live else 'offline_mock'
@@ -124,10 +125,14 @@ def main():
         print(f'Mod: {mode} | Model: {model}')
         for index, case in enumerate(run_cases):
             attempts = 1
+            usage = []
             if args.live:
                 if index:
                     time.sleep(args.interval)
+                app.config['LLM_USAGE_RECORDER'] = usage.append
+                started = time.perf_counter()
                 response, attempts = live_response(client, case['message'], args.interval, args.retries)
+                elapsed_ms = round((time.perf_counter() - started) * 1000)
             else:
                 stub = case.get('mock_output', case['expected_filters'])
                 body = json.dumps({'choices': [{'message': {'content': json.dumps(stub)}}]})
@@ -141,6 +146,8 @@ def main():
                             'http_status': response.status_code, 'error_reason': data.get('reason'),
                             'expected_filters': case['expected_filters'], 'actual_filters': data.get('filters'),
                             'asked_question': bool(data.get('question'))})
+            if args.live:
+                records[-1].update(token_usage=usage, elapsed_ms=elapsed_ms)
             detail = f' | {problem}' if problem else ''
             print(f"{'BAŞARISIZ' if problem else 'GEÇTİ'} | {case['id']} | {case['name']}{detail}", flush=True)
     passed = sum(record['passed'] for record in records)

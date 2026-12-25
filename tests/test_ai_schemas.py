@@ -3,10 +3,19 @@ import unittest
 from pydantic import ValidationError
 
 from ai_schemas import GroundedRecommendation, SearchOutput
-from ai_search import explicit_filters, response_settings, unsupported_amenity_name
+from ai_search import explicit_filters, response_settings, token_usage, unsupported_amenity_name
 
 
 class AiSchemaTests(unittest.TestCase):
+    def test_usage_records_only_provider_counters(self):
+        result = token_usage({"usage": {
+            "prompt_tokens": 90, "completion_tokens": 20,
+            "prompt_tokens_details": {"cached_tokens": 30, "other": 1},
+            "unknown": "ignored",
+        }})
+        self.assertEqual(result, {"prompt_tokens": 90, "completion_tokens": 20, "cached_prompt_tokens": 30})
+        self.assertIsNone(token_usage({"usage": {"prompt_tokens": True, "completion_tokens": 20}}))
+
     def test_unsupported_requirement_retains_original_turkish_wording(self):
         message = "Tenis kortu zorunlu."
         self.assertEqual(unsupported_amenity_name(message, "Tennis court"), "Tenis kortu")

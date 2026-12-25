@@ -88,7 +88,22 @@ def response_settings(base_url, model):
     return {"max_tokens": 600, "response_format": {"type": "json_object"}}
 
 
-def extract_filters(message):
+def token_usage(response):
+    """Return only numeric counters reported by an OpenAI-compatible provider."""
+    usage = response.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    counts = {key: usage.get(key) for key in ("prompt_tokens", "completion_tokens")}
+    if any(type(value) is not int or value < 0 for value in counts.values()):
+        return None
+    details = usage.get("prompt_tokens_details")
+    cached = details.get("cached_tokens") if isinstance(details, dict) else None
+    if type(cached) is int and 0 <= cached <= counts["prompt_tokens"]:
+        counts["cached_prompt_tokens"] = cached
+    return counts
+
+
+def extract_filters(message, *, record_usage=None):
     if not enabled():
         raise ModelUnavailable("Türkçe AI araması için model ayarları gerekli.", "not_configured")
     system_prompt = (
@@ -129,7 +144,12 @@ def extract_filters(message):
     )
     try:
         with urlopen(request, timeout=15) as response:
-            content = json.load(response)["choices"][0]["message"]["content"]
+            completion = json.load(response)
+        if record_usage is not None and isinstance(completion, dict):
+            usage = token_usage(completion)
+            if usage is not None:
+                record_usage(usage)
+        content = completion["choices"][0]["message"]["content"]
         validated = SearchOutput.model_validate_json(content)
         filters = validated.model_dump(exclude={"unsupported_requirement"}, exclude_none=True)
         filters.update(explicit_filters(message))
