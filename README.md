@@ -226,13 +226,13 @@ flowchart TD
 | Uygulama | Flask ve HTML/CSS/JavaScript | Mevcut API ve arayüz üzerine geliştirme |
 | Veri ve oturum | Supabase PostgreSQL + Auth | Kalıcı veri ve rol bazlı erişim |
 | Yetkilendirme | Row Level Security ve sunucu kontrolleri | İşletmeciyi yalnızca kendi kayıtlarıyla sınırlandırma |
-| Yapısal çıktı | Pydantic | Model çıktısını ve iş kurallarını doğrulama |
+| Yapısal çıktı | Pydantic | Model yanıtını ve kaynaklı önerileri doğrulama |
 | Türkçe RAG | İlk sürüm TF-IDF; embedding karşılaştırması | Küçük derlemde hafif ve ölçülebilir başlangıç |
 | Model erişimi | OpenAI uyumlu istemci | Sağlayıcıyı yapılandırmayla değiştirme |
 | Sağlayıcı hedefleri | OpenRouter + Groq | Aynı akışı iki sağlayıcıda test etme |
 | İzler | Anonimleştirilmiş JSONL + örnek rapor | Gecikme, kaynak, token ve maliyet takibi |
 | Yayın | Render Web Service hedefi | Flask demosu için ücretsiz barındırma |
-| CI | GitHub Actions + pytest | Ağsız testler ve eval |
+| CI | GitHub Actions + `unittest` | Yerel testlerle aynı birim testleri ve çevrimdışı eval |
 
 Ücretsiz katmanların güncel limitleri ve teknik uygunluğu yayın öncesinde kontrol edilecektir. Supabase bağlantıları oturumlar arasında kullanıcı verisi sızdırmayacak şekilde kurulacaktır; ayrıcalıklı anahtarlar istemciye verilmez.
 
@@ -246,17 +246,15 @@ Tercih çıkarımı ve kısa açıklamalar için düşük maliyetli bir modelle 
 
 ### Tipli Çıktı ve Doğrulayıcılar
 
-Arama şeması: `kisi_sayisi`, `giris_tarihi`, `cikis_tarihi`, `butce`, `butce_turu`, `para_birimi`, `zorunlu_ozellikler`, `tercihler`, `eksik_bilgiler`.
+[`ai_schemas.py`](ai_schemas.py) modelden gelen `guests`, `check_in`, `check_out`, `budget`, `budget_type`, `question` ve kayıtlı olanak alanlarını Pydantic ile doğrular. Olanaklar JSON `true` veya `false` değeri alır. Şema dışı alanlar filtreye aktarılmaz.
 
-Öneri şeması: `ilan_id`, `eslesme_gerekceleri`, `karsilanmayan_tercihler`, `bilinmeyenler`, `kaynaklar`. Ücret ve müsaitlik, model çıktısından bağımsız hesaplanan alanlardır.
+Kaynaklı öneri `ilan_id`, `rag_score`, `rag_sources` ve `rag_explanation` alanlarını doğrular. Ücret ve müsaitlik, veritabanı kayıtları üzerinden hesaplanır.
 
-En az şu doğrulayıcılar uygulanacaktır:
-
-1. Çıkış tarihi girişten sonra olmalı; kişi sayısı ve bütçe geçerli aralıkta olmalıdır.
-2. Önerilen ilan kimlikleri filtrelenmiş gerçek adaylar arasında bulunmalıdır.
-3. Kaynak kimlikleri getirilen parçalarda bulunmalı; açıklama kayıtlı özellikle çelişmemelidir.
-4. Zorunlu koşulu karşılamayan veya ilgili bilgisi bilinmeyen ilan kesin eşleşme olarak sunulmamalıdır.
-5. Talep oluşturma işlemi açık kullanıcı onayı ve sunucu tarafı yeniden kontrol gerektirmelidir.
+1. Pydantic kişi sayısını, bütçeyi ve tarih biçimini denetler. [`search.py`](search.py) giriş ve çıkışın birlikte verilmesini, tarihin geçmişte olmamasını ve 1–30 gecelik konaklama aralığını denetler.
+2. [`rag.py`](rag.py) yalnızca arama filtrelerinden geçen ve yayımdaki ilanları sıralar.
+3. Her kaynak parçasının ilan kimliği öneriyle eşleşir ve açıklama kaynak metnini içerir.
+4. Zorunlu olanağın kaydı yoksa veya olanak mevcut değilse ilan sonuçlara alınmaz.
+5. [`reservations.py`](reservations.py) talep oluşturmadan önce açık kullanıcı onayını arar, fiyatı ve müsaitliği sunucuda yeniden kontrol eder.
 
 ## Kurulum ve Çalıştırma
 
@@ -339,11 +337,11 @@ Geliştirme ve nihai değerlendirme vakaları ayrılacaktır. En az 10 vakada in
 .\.venv\Scripts\python.exe -m eval.eval_calistir --live
 ```
 
-Varsayılan koşu taklit model yanıtlarıyla uygulama ve kaynak kontrollerini ölçer; gerçek modelin tercih çıkarımı veya saldırılara direnci hakkında kanıt oluşturmaz. Canlı mod üç LLM ortam değişkenini gerektirir ve 30 istek gönderir. Her koşu `eval/reports/` altında tarih, model, commit, çalışma ağacının durumu ve vaka sonuçlarıyla JSON raporu kaydeder. Canlı sonuçlar ve insan hakemi kalibrasyonu henüz doğrulanmamıştır.
+Varsayılan koşu taklit model yanıtlarıyla uygulama ve kaynak kontrollerini ölçer. Canlı mod üç LLM ortam değişkenini gerektirir ve 30 vakayı gerçek sağlayıcıya gönderir. Her koşu `eval/reports/` altında tarih, model, commit, çalışma ağacının durumu ve vaka sonuçlarıyla JSON raporu kaydeder. İnsan hakemi kalibrasyonu henüz yapılmadı.
 
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
-| Eval geçme oranı | Ölçülmedi | Tarih, N, commit ve sağlayıcıyla otomatik koşucu |
+| Eval geçme oranı | Yerelde çevrimdışı 30/30 (25 Aralık 2026). Arşivdeki canlı koşu 22/30 (`openai/gpt-oss-20b`, 24 Aralık 2026 UTC). | [Canlı koşu raporu](eval/reports/20261224T205154047627Z_live.json) |
 | Tercih çıkarımı doğruluğu | Ölçülmedi | Elle etiketli alanlarla karşılaştırma |
 | Zorunlu koşul ihlali | Ölçülmedi | Önerilerin veritabanı koşullarıyla kontrolü; hedef sıfır |
 | Fiyat/tarih doğruluğu | Ölçülmedi | Önceden hesaplanmış beklenen sonuçlar |
@@ -354,7 +352,15 @@ Varsayılan koşu taklit model yanıtlarıyla uygulama ve kaynak kontrollerini �
 
 En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, kişi kapasitesi, zorunlu filtreler, bilinmeyen özellikler, geçersiz ilan kimliği, onaysız talep ve işletmeci yetki sınırı. Ek olarak rol bazlı erişim, iki oturum arasında veri ayrımı ve talep anında yeniden kontrol entegrasyon testleriyle doğrulanacaktır.
 
-CI'da ağsız testler ve deterministik eval çalışacaktır. Anahtar gerektiren canlı model eval'i yetkili manuel CI iş akışında tarihli rapor üretecektir. Canlı sonuçlar ile taklit istemcili testler ayrı gösterilecektir. Gerçek repo oluşunca yeşil GitHub Actions rozeti eklenecektir.
+### CI ve Yerel Test Sonuçları
+
+| Kontrol | Sonuç |
+|---|---|
+| Son başarılı GitHub Actions koşusu | 25 Aralık 2026 tarihli kontrolde başarılı koşu kaydı bulunamadı. |
+| Yerel `unittest`, 25 Aralık 2026 | **30/30 geçti** |
+| Yerel çevrimdışı eval, 25 Aralık 2026 | **30/30 geçti** |
+
+[`CI` iş akışı](.github/workflows/ci.yml) her push ve pull request için `unittest` ve çevrimdışı eval komutlarını çalıştıracak şekilde ayarlandı. Ders duyurusuna göre organizasyonun aylık Actions süresi dolduğu için değerlendirmede yerel test çıktıları kullanılabilir. [GitHub Actions geçmişi](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/actions)
 
 **Ölçülmeyecekler:** Bölgedeki bütün işletmeleri kapsama, gerçek rezervasyon dönüşümü, satış artışı, bağımsız tesis güvenliği, sahte işletme tespit başarısı ve uzun dönem kullanıcı memnuniyeti. Bunlar pilot kapsamının dışındadır.
 
