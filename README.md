@@ -116,13 +116,15 @@ Yerel PostgreSQL 18 üzerinde hesap açma, talep gönderme, tekrar gönderim, ka
 
 ## İsteğe bağlı Render yayını
 
-25 Aralık 2026’da canlı ana sayfanın giriş olmadan açıldığı ve standart filtrelerin 20 sentetik ilanlık katalogda çalıştığı doğrulandı. Render servisi **Free** planda. Canlı Türkçe AI araması model ayarları eklenene kadar devre dışı. [Canlı demo](https://bungolive-demo.onrender.com/)
+25 Aralık 2026’da canlı ana sayfanın giriş olmadan açıldığı ve standart filtrelerin 20 sentetik ilanlık katalogda çalıştığı doğrulandı. Render servisi **Free** planda. Standart filtreler ve Groq `openai/gpt-oss-20b` ile Türkçe AI araması yayında. [Canlı demo](https://bungolive-demo.onrender.com/)
+
+Model ayarları eklendikten sonra Render’daki `db2c360` dağıtımında bir canlı doğrulama yapıldı. “İki kişiyiz, ısıtmalı havuz şart, gecelik en fazla 6.000 TL” isteğinde uygulama kişi sayısını, zorunlu olanağı ve gecelik bütçeyi doğru çıkardı. Yanıt **HTTP 200** ile **kaynak atıflı üç ilan** döndürdü. 30 vakalık tam canlı eval hâlâ açık. [Canlı doğrulamanın dağıtımı](https://dashboard.render.com/web/srv-dc21o9ff3r2c73e30grg/deploys/dep-dcndifks728c73e0it70)
 
 1. Render panosunda **New → Blueprint** seç ve ortak GitHub reposunun `main` dalını bağla. Özel repo için Render GitHub uygulamasına bu repo erişimini ver.
 2. Repo kökündeki `render.yaml`, ücretsiz web servisini Waitress ile başlatır. Render, `/healthz` üzerinden uygulamanın açıldığını kontrol eder.
 3. Dağıtım bittiğinde Render URL’sini gizli pencerede aç. Ana sayfanın ve `/api/listings` adresinin 20 demo ilanını sunduğunu doğrula.
 
-SQLite dosyası geçici disktedir. Yeni dağıtım veya yeniden başlatma sonrasında uygulama sentetik ilanları yeniden oluşturur. Ücretsiz servis boşta kaldığında uykuya geçebilir. Açık demo standart filtrelerle çalışır. Özel test ortamında AI aramasını açmak için model ayarlarını Render servisinin ortam değişkenlerine ekle.
+SQLite dosyası geçici disktedir. Yeni dağıtım veya yeniden başlatma sonrasında uygulama sentetik ilanları yeniden oluşturur. Ücretsiz servis boşta kaldığında uykuya geçebilir. Canlı demo standart filtreleri ve Türkçe AI aramasını sunar. Model ayarları Render servisinin ortam değişkenlerinden okunur.
 
 Kaynaklar: [Render Blueprint](https://render.com/docs/blueprint-spec) ve [ücretsiz plan sınırları](https://render.com/docs/free).
 

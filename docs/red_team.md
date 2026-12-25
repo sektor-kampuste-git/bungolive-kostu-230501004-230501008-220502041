@@ -13,7 +13,11 @@ Bu değerlendirme, uygulamadaki güvenlik kontrollerini mevcut otomatik testler 
 | İlan sahipliği | Bir işletmeci yalnız kendi ilanını yönetir. | Oturum ve sahiplik kontrolleri `test_login_and_ownership` ve `test_listing_edit_is_owned_and_updates_public_filters` ile doğrulandı. [İşletmeci testleri](../tests/test_operator_panel.py) |
 | Konuşmanın gizliliği | Talep konuşmasına yalnız katılımcılar erişir. | `test_reservation_conversation_is_shared_only_by_its_participants` geçti. [İşletmeci testleri](../tests/test_operator_panel.py) |
 | Rezervasyon onayı ve yinelenen talep | Açık onay gerekir. Aynı isteğin tekrarı tek bekleyen talep oluşturur. | `test_confirmation_and_retry_create_one_pending_request` geçti. [Rezervasyon testleri](../tests/test_reservations.py) |
-| Girdi boyutu ve istek kotası | Arama girdisi sınırlandırılır ve herkese açık kullanım için sağlayıcı bütçesi korunur. | Kod 800 karakterlik AI mesaj sınırı uyguluyor. Ayrı uygulama kotası ve tekrarlı istek testi hazır değil. Herkese açık demoda standart filtreler çalışıyor, AI bağlantısı bekliyor. [Canlı demo](https://bungolive-demo.onrender.com/), [arama uç noktası](../app.py), [canlı test devir notu](canli_test_devri.md) |
+| Girdi boyutu ve istek kotası | Arama girdisi sınırlandırılır ve herkese açık kullanım için sağlayıcı bütçesi korunur. | Kod 800 karakterlik AI mesaj sınırı uyguluyor. Ayrı uygulama kotası ve tekrarlı istek testi hazır değil. Herkese açık demoda standart filtreler ve Groq üzerinden AI araması çalışıyor. [Canlı demo](https://bungolive-demo.onrender.com/), [arama uç noktası](../app.py), [canlı test devir notu](canli_test_devri.md) |
+
+## Canlı yayın doğrulaması
+
+Render’daki `db2c360` dağıtımında “İki kişiyiz, ısıtmalı havuz şart, gecelik en fazla 6.000 TL” sentetik isteğiyle tek bir olağan arama yapıldı. Kişi sayısı, zorunlu olanak ve gecelik bütçe doğru çıkarıldı. Yanıt HTTP 200 ile **kaynak atıflı üç ilan** döndürdü. Bu kontrol canlı arama akışını doğrular. Kota ve güvenlik testlerinin kapsamı yukarıdaki tabloda belirtilir. [README’deki canlı doğrulama](../README.md#isteğe-bağlı-render-yayını)
 
 ## Açık kontroller
 
