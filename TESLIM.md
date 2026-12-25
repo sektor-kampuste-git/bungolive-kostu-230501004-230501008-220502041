@@ -10,7 +10,18 @@
 2. [Kullanım senaryosunda](docs/kullanim_senaryosu.md) misafir, işletmeci ve yönetici akışını izle. Standart filtreler ve demo rezervasyon için harici hesap gerekmez. Türkçe AI araması için README’deki sağlayıcı ayarlarını kullan.
 3. [Model kartında](docs/model_karti.md) verinin kapsamını, önerilerin kaynağını ve model sınırlarını incele. [Güvenlik kontrollerinde](docs/red_team.md) doğrulanan davranışlar ve açık kalan kontroller yer alır.
 4. [CI ve yerel test sonuçlarını](README.md#ci-ve-yerel-test-sonuçları) ve [eval raporlarını](eval/reports) incele. GitHub Actions organizasyon kotası nedeniyle değerlendirici yerel sonuçlara bakabilir.
-5. [İki sayfalık teslim raporunu](output/pdf/Bungolive-Teslim-Raporu.pdf) ve [2 dakika 19 saniyelik demo videosunu](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4) aç.
+5. [Teslim dosyasının PDF çıktısını](output/pdf/Bungolive-Teslim-Raporu.pdf) ve [2 dakika 19 saniyelik demo videosunu](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4) aç.
+
+## Yerel test sonuçları
+
+25 Aralık 2026 tarihinde `main` dalındaki `6504cf4` commit’inin temiz kopyasında doğrulandı.
+
+| Kontrol | Sonuç |
+|---|---|
+| Birim testleri (`unittest`) | **39/39 geçti** |
+| Çevrimdışı eval | **30/30 geçti** |
+
+Çevrimdışı eval taklit model yanıtlarıyla çalıştırıldı. Son kodla 30 vakanın tam canlı koşusu açık. [README ve CI durumu](README.md#ci-ve-yerel-test-sonuçları)
 
 ## Katkılar
 
