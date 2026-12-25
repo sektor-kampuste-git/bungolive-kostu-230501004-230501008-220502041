@@ -31,6 +31,19 @@
 | Gürel Bilgin | TF-IDF önerileri, 30 vakalık veri seti, canlı ve çevrimdışı eval raporları | [PR #2](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/2) |
 | Sudenaz Gündoğdu | İşletmeci paneli ve ilan yönetimi, Pydantic doğrulamaları, CI ve canlı eval düzeltmeleri | [İşletmeci paneli](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cf74c0a), [doğrulama](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cb2e7fa), [canlı eval güncellemesi](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/c067cc6) |
 
+## Sekiz zorunlu bileşen
+
+| # | Gereksinim | Durum | Kanıt |
+|---|---|---|---|
+| 1 | Tipli ve doğrulanmış çıktılar | **Karşılanıyor.** Pydantic kişi sayısı, bütçe, tarih biçimi, olanak tipleri ve kaynak eşleşmesini doğruluyor. | [Şema](ai_schemas.py), [arama kuralları](search.py), [şema testleri](tests/test_ai_schemas.py) |
+| 2 | Türkçe RAG veya araç/MCP | **RAG ile karşılanıyor.** TF-IDF, sentetik Türkçe ilan parçalarını sıralıyor. Öneride ilan kimliği ve kaynak parça numarası gösteriliyor. | [RAG kodu](rag.py), [arayüz](static/app.js), [kaynak testleri](tests/test_rag.py) |
+| 3 | Ücretsiz dağıtım ve gizli ayarlar | **Kısmi.** Yerel Flask demosu çalışıyor. Model ayarları ortam değişkenlerinden okunuyor. Render askıda ve girişsiz canlı URL sunulmuyor. | [Yerel kurulum](README.md#yerel-prototipi-çalıştırma), [Render yapılandırması](render.yaml), [ortam değişkenleri örneği](.env.example) |
+| 4 | Eval, güvenlik testi, izler ve CI | **Kısmi.** 30 sentetik vaka, 5 zorlayıcı örnek, tarihli raporlar ve token/süre ölçümü var. Son kodun tam canlı koşusu, insan hakemi kalibrasyonu ve bazı güvenlik testleri açık. CI yapılandırıldı. Kota nedeniyle yerel test sonuçları belgelendi. | [Vaka seti](eval/evaller.json), [koşucu](eval/eval_calistir.py), [raporlar](eval/reports), [güvenlik raporu](docs/red_team.md), [CI](.github/workflows/ci.yml) |
+| 5 | Maliyet ölçümü | **Kısmi.** Tek canlı aramadan istek başına ve aylık önbellekli/önbelleksiz tahmin hesaplandı. Model kademesi ve çıktı sınırı karşılaştırması ile ayrı hesaplama betiği açık. | [Maliyet tablosu](README.md#maliyet), [canlı token ölçümü](eval/reports/20261225T115124183467Z_live.json) |
+| 6 | Güvenlik ve yönetişim | **Büyük ölçüde karşılanıyor.** Ön AI Act risk değerlendirmesi, KVKK notu, yetki sınırları ve insan onayı belgeli. Omnibus sonrası ilgili uygulama tarihleri belgede ayrıca yazılmadı. | [Model kartı](docs/model_karti.md), [kullanım senaryosu](docs/kullanim_senaryosu.md), [yönetişim](README.md#güvenlik-ve-yönetişim) |
+| 7 | Sağlayıcıdan bağımsız istemci ve iki sağlayıcı | **Kısmi.** Adres, anahtar ve model ortam değişkenlerinden okunuyor. Groq doğrulandı, OpenRouter doğrulaması açık. | [İstemci](ai_search.py), [ayar örneği](.env.example), [sağlayıcı tablosu](README.md#kurulum-ve-çalıştırma) |
+| 8 | README’de AI kullanımı | **Karşılanıyor.** Araçlar, kullanım alanları, Codex’in yol açtığı regresyon ve düzeltmenin yeniden test sonucu belgeli. | [AI kullanımı](README.md#ai-kullanımı) |
+
 ## Teslim öncesi açık işler
 
 - Tam canlı koşu ve ölçüm tekrarı ekipte. [Canlı test devir notu](docs/canli_test_devri.md)
