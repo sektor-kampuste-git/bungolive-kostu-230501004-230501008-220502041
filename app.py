@@ -15,7 +15,8 @@ from amenities import FEATURES, FEATURE_GROUPS
 from database import connect, initialize, is_postgres
 from guest_accounts import register_guest_accounts, valid_guest_token
 from listing_photos import demo_photo_files, gallery_override, published_photo_ids
-from operator_panel import owned_listing, register_operator_panel
+from operator_listings import owned_listing
+from operator_panel import register_operator_panel
 from reservation_threads import guest_unread_messages
 from search import find_listings
 
