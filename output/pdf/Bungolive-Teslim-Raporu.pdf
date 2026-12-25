@@ -2,7 +2,7 @@
 %ìåãû ReportLab Generated PDF document (opensource)
 1 0 obj
 <<
-/F1 2 0 R /F2+0 56 0 R /F3+0 60 0 R
+/F1 2 0 R /F2+0 71 0 R /F3+0 75 0 R
 >>
 endobj
 2 0 obj
@@ -63,7 +63,7 @@ endobj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4)
->> /Border [ 0 0 0 ] /Rect [ 208.2715 518.6898 374.8633 530.6898 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 208.2715 518.6898 369.4727 530.6898 ] /Subtype /Link /Type /Annot
 >>
 endobj
 11 0 obj
@@ -84,48 +84,155 @@ endobj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/1)
->> /Border [ 0 0 0 ] /Rect [ 391 284.3148 415.0829 297.3148 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 393 283.6098 417.0829 294.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
 14 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/2)
->> /Border [ 0 0 0 ] /Rect [ 391 248.3148 415.0829 261.3148 ] /Subtype /Link /Type /Annot
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/3)
+>> /Border [ 0 0 0 ] /Rect [ 421.6957 283.6098 445.7786 294.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
 15 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cf74c0a)
->> /Border [ 0 0 0 ] /Rect [ 391 211.6098 455.1706 222.8898 ] /Subtype /Link /Type /Annot
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/f84b1f6f45120df40c1a482973498ef3ec07001f)
+>> /Border [ 0 0 0 ] /Rect [ 450.3914 283.6098 495.4729 294.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
 16 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cb2e7fa)
->> /Border [ 0 0 0 ] /Rect [ 459.7834 211.6098 504.8878 222.8898 ] /Subtype /Link /Type /Annot
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/2)
+>> /Border [ 0 0 0 ] /Rect [ 393 222.3148 417.0829 235.3148 ] /Subtype /Link /Type /Annot
 >>
 endobj
 17 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/c067cc6)
->> /Border [ 0 0 0 ] /Rect [ 509.5006 211.6098 528.4979 222.8898 ] /Subtype /Link /Type /Annot
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/09731d5)
+>> /Border [ 0 0 0 ] /Rect [ 393 185.6098 419.8827 196.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
 18 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/c067cc6)
->> /Border [ 0 0 0 ] /Rect [ 391 198.6098 464.231 209.8898 ] /Subtype /Link /Type /Annot
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/6637ada)
+>> /Border [ 0 0 0 ] /Rect [ 424.4955 185.6098 472.6659 196.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
 19 0 obj
 <<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/2a0aeaf)
+>> /Border [ 0 0 0 ] /Rect [ 477.2787 185.6098 496.0741 196.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+20 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/1c33b3a)
+>> /Border [ 0 0 0 ] /Rect [ 500.6869 185.6098 523.7417 196.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+21 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/bbb5445)
+>> /Border [ 0 0 0 ] /Rect [ 393 172.6098 476.4571 183.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+22 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cf74c0a)
+>> /Border [ 0 0 0 ] /Rect [ 481.0699 172.6098 517.3435 183.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+23 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cf74c0a)
+>> /Border [ 0 0 0 ] /Rect [ 393 159.6098 418.0973 170.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+24 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/2534632)
+>> /Border [ 0 0 0 ] /Rect [ 422.7101 159.6098 477.2695 170.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+25 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/6612670)
+>> /Border [ 0 0 0 ] /Rect [ 481.8823 159.6098 511.4593 170.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+26 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/502a34d)
+>> /Border [ 0 0 0 ] /Rect [ 516.0721 159.6098 536.8319 170.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+27 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cb2e7fa)
+>> /Border [ 0 0 0 ] /Rect [ 393 146.6098 428.2546 157.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+28 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/6a702a0)
+>> /Border [ 0 0 0 ] /Rect [ 432.8674 146.6098 441.1888 157.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+29 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/c067cc6)
+>> /Border [ 0 0 0 ] /Rect [ 445.8016 146.6098 483.8514 157.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+30 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/3f6c876)
+>> /Border [ 0 0 0 ] /Rect [ 488.4642 146.6098 514.0066 157.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+31 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/5ae7a1b)
+>> /Border [ 0 0 0 ] /Rect [ 518.6194 146.6098 543.3587 157.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+32 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/5ae7a1b)
+>> /Border [ 0 0 0 ] /Rect [ 393 133.6098 425.4915 144.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+33 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/a126b69)
+>> /Border [ 0 0 0 ] /Rect [ 430.1043 133.6098 446.5497 144.8898 ] /Subtype /Link /Type /Annot
+>>
+endobj
+34 0 obj
+<<
 /Annots [ 3 0 R 4 0 R 5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 
-  13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R ] /Contents 64 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 63 0 R /Resources <<
+  13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R 19 0 R 20 0 R 21 0 R 22 0 R 
+  23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R 29 0 R 30 0 R 31 0 R 32 0 R 
+  33 0 R ] /Contents 79 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 78 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 
   /Trans <<
@@ -133,236 +240,236 @@ endobj
 >> /Type /Page
 >>
 endobj
-20 0 obj
+35 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/ai_schemas.py)
 >> /Border [ 0 0 0 ] /Rect [ 425 731.6098 447.7886 742.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-21 0 obj
+36 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/search.py)
 >> /Border [ 0 0 0 ] /Rect [ 452.4014 731.6098 513.6115 742.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-22 0 obj
+37 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/tests/test_ai_schemas.py)
 >> /Border [ 0 0 0 ] /Rect [ 518.2243 731.6098 540.0077 742.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-23 0 obj
+38 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/tests/test_ai_schemas.py)
 >> /Border [ 0 0 0 ] /Rect [ 425 718.6098 453.0118 729.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-24 0 obj
+39 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/rag.py)
 >> /Border [ 0 0 0 ] /Rect [ 425 695.6098 466.7446 706.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-25 0 obj
+40 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/static/app.js)
 >> /Border [ 0 0 0 ] /Rect [ 471.3574 695.6098 498.309 706.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-26 0 obj
+41 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/tests/test_rag.py)
 >> /Border [ 0 0 0 ] /Rect [ 502.9218 695.6098 531.7001 706.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-27 0 obj
+42 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/tests/test_rag.py)
 >> /Border [ 0 0 0 ] /Rect [ 425 682.6098 453.0118 693.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-28 0 obj
+43 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/README.md#yerel-prototipi-%C3%A7al%C4%B1%C5%9Ft%C4%B1rma)
 >> /Border [ 0 0 0 ] /Rect [ 425 646.6098 482.4189 657.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-29 0 obj
+44 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/render.yaml)
 >> /Border [ 0 0 0 ] /Rect [ 487.0317 646.6098 516.6087 657.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-30 0 obj
+45 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/render.yaml)
 >> /Border [ 0 0 0 ] /Rect [ 425 633.6098 484.7368 644.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-31 0 obj
+46 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/.env.example)
 >> /Border [ 0 0 0 ] /Rect [ 489.3496 633.6098 514.1898 644.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-32 0 obj
+47 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/.env.example)
 >> /Border [ 0 0 0 ] /Rect [ 425 620.6098 504.2941 631.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-33 0 obj
+48 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/eval/evaller.json)
 >> /Border [ 0 0 0 ] /Rect [ 425 597.6098 462.0171 608.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-34 0 obj
+49 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/eval/eval_calistir.py)
 >> /Border [ 0 0 0 ] /Rect [ 466.6299 597.6098 495.78 608.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-35 0 obj
+50 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/tree/main/eval/reports)
 >> /Border [ 0 0 0 ] /Rect [ 500.3928 597.6098 533.0725 608.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-36 0 obj
+51 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/red_team.md)
 >> /Border [ 0 0 0 ] /Rect [ 425 584.6098 490.0656 595.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-37 0 obj
+52 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/.github/workflows/ci.yml)
 >> /Border [ 0 0 0 ] /Rect [ 494.6784 584.6098 502.9998 595.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-38 0 obj
+53 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/README.md#maliyet)
 >> /Border [ 0 0 0 ] /Rect [ 425 522.6098 488.5877 533.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-39 0 obj
+54 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/eval/reports/20261225T115124183467Z_live.json)
 >> /Border [ 0 0 0 ] /Rect [ 493.2005 522.6098 538.3737 533.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-40 0 obj
+55 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/eval/reports/20261225T115124183467Z_live.json)
 >> /Border [ 0 0 0 ] /Rect [ 425 509.6098 455.8621 520.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-41 0 obj
+56 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/model_karti.md)
 >> /Border [ 0 0 0 ] /Rect [ 425 460.6098 472.436 471.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-42 0 obj
+57 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/kullanim_senaryosu.md)
 >> /Border [ 0 0 0 ] /Rect [ 477.0488 460.6098 512.0693 471.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-43 0 obj
+58 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/kullanim_senaryosu.md)
 >> /Border [ 0 0 0 ] /Rect [ 425 447.6098 466.6391 458.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-44 0 obj
+59 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/README.md#g%C3%BCvenlik-ve-y%C3%B6neti%C5%9Fim)
 >> /Border [ 0 0 0 ] /Rect [ 471.2519 447.6098 511.3671 458.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-45 0 obj
+60 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/ai_search.py)
 >> /Border [ 0 0 0 ] /Rect [ 425 398.6098 454.3062 409.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-46 0 obj
+61 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/.env.example)
 >> /Border [ 0 0 0 ] /Rect [ 458.9189 398.6098 505.6986 409.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-47 0 obj
+62 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/README.md#kurulum-ve-%C3%A7al%C4%B1%C5%9Ft%C4%B1rma)
 >> /Border [ 0 0 0 ] /Rect [ 425 385.6098 492.971 396.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-48 0 obj
+63 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/README.md#ai-kullan%C4%B1m%C4%B1)
 >> /Border [ 0 0 0 ] /Rect [ 425 350.3148 473.4366 363.3148 ] /Subtype /Link /Type /Annot
 >>
 endobj
-49 0 obj
+64 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/canli_test_devri.md)
 >> /Border [ 0 0 0 ] /Rect [ 233.5889 262.8898 322.2119 274.8898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-50 0 obj
+65 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/model_karti.md)
 >> /Border [ 0 0 0 ] /Rect [ 500.1172 224.4898 550.1076 236.4898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-51 0 obj
+66 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/blob/main/docs/red_team.md)
 >> /Border [ 0 0 0 ] /Rect [ 60 210.2898 144.9658 222.2898 ] /Subtype /Link /Type /Annot
 >>
 endobj
-52 0 obj
+67 0 obj
 <<
-/Annots [ 20 0 R 21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R 29 0 R 
-  30 0 R 31 0 R 32 0 R 33 0 R 34 0 R 35 0 R 36 0 R 37 0 R 38 0 R 39 0 R 
-  40 0 R 41 0 R 42 0 R 43 0 R 44 0 R 45 0 R 46 0 R 47 0 R 48 0 R 49 0 R 
-  50 0 R 51 0 R ] /Contents 65 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 63 0 R /Resources <<
+/Annots [ 35 0 R 36 0 R 37 0 R 38 0 R 39 0 R 40 0 R 41 0 R 42 0 R 43 0 R 44 0 R 
+  45 0 R 46 0 R 47 0 R 48 0 R 49 0 R 50 0 R 51 0 R 52 0 R 53 0 R 54 0 R 
+  55 0 R 56 0 R 57 0 R 58 0 R 59 0 R 60 0 R 61 0 R 62 0 R 63 0 R 64 0 R 
+  65 0 R 66 0 R ] /Contents 80 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 78 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 
   /Trans <<
@@ -370,7 +477,7 @@ endobj
 >> /Type /Page
 >>
 endobj
-53 0 obj
+68 0 obj
 <<
 /Filter [ /FlateDecode ] /Length 714
 >>
@@ -386,7 +493,7 @@ xúm’›NA∆ÒsÆb€Ù vﬁ/Mâ¢$Ù#µΩ Ñ—í‘Ö,x‡›wûyàNõíË¸ag·ó]Ùù.ÔnÓÜ›©õ~˜õ˚|Íw√vÃ«˝À
 ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—_ˇ∆ç˛˙ø≈Èw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~á?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛ÛÑ8OÃ
 å∑∑¥y«2õÍ¨É#g7‰∑1yÿp~˛ Â©úendstream
 endobj
-54 0 obj
+69 0 obj
 <<
 /Filter [ /FlateDecode ] /Length 19329 /Length1 37800
 >>
@@ -456,16 +563,16 @@ F#Ï˚
 çaOXz#‹k†›6~√YÖv√a8‘´∏T1p‰|Wµ“g¢VÉ<B¯∆¿_7Vå#4›Ù ~6∆˙«ﬂä≠c3ƒxxs√t£^ïF3ƒv{Í∆JÂ‘PÜRi0Úc·—EªZñ™∞‘ˆËÌJ⁄›ƒÍª[©¯UhÈPFπÒÏIÂ∆PˆT«xÖµy/kWèzìƒ*÷™Ça<°KBÜ3ÈU°OHß:∆¯ê®„!o{¬íêjˇ?—µóD˝çßØ•RΩÇ—·ö–5Ú∑ı¸s™⁄@¥„ò-ôœ,z-+®ﬁü=|∆lZ¢nÇfÖöÕ¸N~/îÆC¸a˛ôˇﬂ‚BFv}˙%6Ù]„ª8∆wqåˇq’r~À¯3ñ°rÔªx∆wÒåÔ‚ﬂ≈3Æ∂Êﬂ≈4Æåi$®Û]\„ª∏∆wqçˇmq‘ÕÓ∏Cõ'œß·©gLb∆ë{∏¢º!C(™Ö¬`H£WÙ¥ ﬁÌñ1?ÌY‘-b´cÏïW˘ué#À…u>áàü9`“—˛vZñ»ÙOdäôp"ìü»‰%2ÊDFHd¯DÜ ﬂ∞\'Kñ^fÈ_Y˙ñ^dÈ,Ω¿“s,˝ê•øcÈ{,}õ•ßX˙K_eÈ+,}ô•'YzÇ•/±Ù8Kè≤TÖl/KücÈfñﬁÕ“6ñnbi)KKX∫Å•ÎY∫ñ•kX∫ö•”XZ√“ë,µb>&\ îå≤gπ…`â˛·„dO⁄;øÅd’m…æU∑•ºık»/[…¸VHÊ-ÑdÓÇdﬂ‹k•.Yö‰Nõ5íô-êÃòù‰õ1˚é[RS'ØöX◊†(	Ñ+∫mdf¯à		ã<·D~ø´3Û„c¬?`ÏèYÍ.Ó∑8¢rªpnü))z®Û∏≈~_V¥º¬"|ı˜	Ö¥@Kø`0∫ﬂdè•7¬”:Li›˛mΩ2À_§¯ü¡ÿhy.ÆÛ„…A◊Tﬁ?x®zÔ’ÔÂ˚Û¬Í›ìÜ˜¡rrN(˙…ü¯ê¸ßº¸®¸'◊efFÒ§qÚØÇ¡®¸~nﬂËÑZ.T{Ü˘„&KÙÂ@ê|\®„≤1ÙÕsbËK®˘≈/πê¸;OJÙx¿oµú)(dù8Œ§gDÂﬂz<—?„B«vB-›∞oán∑´∑uÍm≠lÉ˚˜·⁄çvn°õèüˇ<)9˙¿Û≤˘+WrÙ¸6!¥pfﬂäôÓMâŒúN∑o„‘€≤˚DKKH®dCg&H˚¡’\ËÚ∆–!:ÑñÌ A•ˆeˆäÇ˙Ï[}“¸˝¯–õ†;?£Ú{ <l8ëïï_Äç„©>º?‹Óåûz·8˛¸+@ñW_fy9˘"P‰‹.T0ÕlñÜÓ}é=∑F•¿€6'Î‚hÔ>—#ÙN≤â¢wÏk3≤7”6gdD7µ	°∂∆–› «Ìkihı!¥fÉän≈4¿n⁄∫Æçp›◊˙BË≥ˇµÅkŸ@{o†æ∑wÄ€]Ïvˆw€"nsë€PËñ
 ‹|ÿMÚ›9t4≠&nRC«∞*3êI)•Qb•h	±-%É‡™ÜÎWp	P2 Jê…pÒƒN¬{“>æ3≥"@ç‘ÔÎ©ﬁó®ﬁüKı–ª	“ApU√ı\ÜÎ∏$®1BOFr7\<ï‰,Ë(ß∑µOo[Ò kdÄ≠o»ö≤e≠ΩÇ∂åL´?”F^§Ö0l!√B¥ò¥@^G[˚~‹ó#e‘ﬁKÓ’⁄ÎÒ^ÇÕÓ0å&≥§”õyA4 ôs§¥Lâ˜f⁄¯r˛<ˇ˘·lûLOÿ√€í2ì¬Iºè¶[º∫Tã€Ó±8Ö$KÿGÛ ˙ñı)À)ÎUñUÊ/À(ÛïyÀ‹eŒ2[ô°L*„ÀHYM§é∆ù’§∫Æ2ÓíVO®åGB’Ìºø6^™éj&◊Ô•Ùﬁî∆πª⁄)©ãwµspsù4πæù¶`ıæC@IØnº„ûX(îo∆}_óãaÊ˛Ù©é›˜+Ø˘Ü—bñ¿'Ò‹#⁄€'ß*ﬁ∑™)ûW’8åU.ißRUK;5Vµ4A÷NıÍs#‰Ç√¥.⁄È@,-≠jÅ‚Rl≈û∞ÁAµØP–≈Kñ^⁄µp™_4-˛gØxiqhÒívòc•qoº(}ù÷{Hıö⁄ Í∏æÆö…Ò‘ <º‡¡¨d?Mæó√D¬_ü\_·¶CH3-É´?\EpÖ· á+.3\\<\Tﬂ‹Ÿ¨4_n˛kÛ_ö/6—|°˘\ÛáÕøk~Ø˘ÌÊSÕØ5ø⁄¸JÛÀÕ'õO4ø‘|º˘hÛÅÊΩÕœ5onæªπ≠ySÛÜÊıÕkõ◊4Ønû÷\”<≤Ÿ⁄¸ØR¢˚˚˜_	Ö˛Íì9]endstream
 endobj
-55 0 obj
+70 0 obj
 <<
-/Ascent 728.0273 /CapHeight 700.1953 /Descent -210.4492 /Flags 4 /FontBBox [ -572.7539 -411.1328 1999.023 1298.34 ] /FontFile2 54 0 R 
+/Ascent 728.0273 /CapHeight 700.1953 /Descent -210.4492 /Flags 4 /FontBBox [ -572.7539 -411.1328 1999.023 1298.34 ] /FontFile2 69 0 R 
   /FontName /AAAAAA+SegoeUI /ItalicAngle 0 /MissingWidth 645.5078 /StemV 87 /Type /FontDescriptor
 >>
 endobj
-56 0 obj
+71 0 obj
 <<
-/BaseFont /AAAAAA+SegoeUI /FirstChar 0 /FontDescriptor 55 0 R /LastChar 127 /Name /F2+0 /Subtype /TrueType 
-  /ToUnicode 53 0 R /Type /Font /Widths [ 645.5078 216.7969 424.3164 242.1875 565.918 588.8672 461.9141 229.0039 585.9375 619.1406 
+/BaseFont /AAAAAA+SegoeUI /FirstChar 0 /FontDescriptor 70 0 R /LastChar 127 /Name /F2+0 /Subtype /TrueType 
+  /ToUnicode 68 0 R /Type /Font /Widths [ 645.5078 216.7969 424.3164 242.1875 565.918 588.8672 461.9141 229.0039 585.9375 619.1406 
   266.1133 531.25 753.9062 687.0117 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 
   645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 
   645.5078 645.5078 273.9258 284.1797 392.0898 590.8203 539.0625 818.3594 800.293 229.9805 
@@ -480,14 +587,14 @@ endobj
   458.9844 483.8867 452.1484 301.7578 239.2578 301.7578 684.082 645.5078 ]
 >>
 endobj
-57 0 obj
+72 0 obj
 <<
 /Filter [ /FlateDecode ] /Length 701
 >>
 stream
 xúu’[kA∆Ò{?≈^∂î¢3Ô)rÑ\Ù@m?Ä—1íUVsëoﬂyˆët(≠êÃ›Ÿ‰«Æ¯NØÔoÓ˚›©õ~ˆÎe9u€]ø qˇ2¨K˜Pw˝$Ân≥[üŒG„ÔıÛÍ0ô÷ãóØ«SyæÔ∑˚…|ﬁMø◊ì«”⁄Ωª_ñÂq_~ﬁº⁄?mﬁO¶_áMv˝„ˇŒ/_áßÚ\˙S7õ,›¶lÎø˘º:|Y=ón˙èã˛l˘Òz(]è≠Î˝¶´uV˝côÃg≥E7èª≈§ÙõøŒ•|¡k∂Î_´·ºwV_ã⁄	ù$°sÌ<À-„˚È≠„˛€@€ÿw◊h˜ÿ∏'¯æ£/öøˇ©ÈÀ¶Øöæn˙¶È€¶Ô˛tj¸)5ùõñ¶µik⁄õé¶j¸©Òß∆üj¸©Òß∆üÈœc”üqˇ3˝„˝œÙ◊•6˝u©M]j”üqœ3˝œ(”_ó⁄Ù◊•6˝u©M]j”üÒL3˝u©M]j”üÒ¨Ö~Å_Ë??Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙèﬂNø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ùü'ƒy`V`⁄ΩM°ıÀ0‘5éƒq`‰Ï˙Ú65˚Æ¬œoa¶†Äendstream
 endobj
-58 0 obj
+73 0 obj
 <<
 /Filter [ /FlateDecode ] /Length 16736 /Length1 32856
 >>
@@ -550,16 +657,16 @@ Yõ—lF€ˇ#€!˜ìàêXüÎhºµ¨¿ïw\9fçÅ⁄Ø26⁄SéNÉıôá~ÄªNC€’2!óéàﬁŸé‰‹…¢ΩÃ4Z∫r§‹>ñ⁄¿Î¿ä
 û¡m∏UÃæÓ‡g:ÿ¿mp›‘!:÷k7Ø¡Åµ´π¿8V≠VVØg)ÃçÆÿÇ∆ı8p+·∏e=ÿ∞^¨[Ø
 xÚÆ\á#«aÊ0Ö˙lá&À!d:ÿ†e8GÎÒ$ÑÉ¡„qr†*<∏ªèÉ¯¸ﬂMÁæ1ûÌ2Œ;áuÁFú´8˜ÏπœÒ∫Û3Œﬂv˛«Û‹Y∂715Õ8(Õî*∏œ‡<G¥ôåC¶$ø1ŸoJH4zMáqnƒã≈kı&≥EØ—ÍÙÇJ≠g9^è0£XW¢â-b'±≤‹CËCƒxpº¡•rfß¡ ŸAR8∏pPajaraR°∑0°–SË*tZMÖöB°ê-DÖU°±V†äö‚àH©òR	*±ﬁÍHv†"¢©öQ{ „;¬–an=ÑQMÑªık…Ùµáp,Èﬁ‡y$é"ınÒë&Úæ÷∆á#Ÿ§pW|UD≤'G<˛‚¿Âüvzjø¨ı¿†‘≤»‡≤Ü»ê≤˙R:`Y‰lY‰|Y[C‰ºø4rÆ¨*ıës~π70  æb˙˜ƒ⁄óıœ7`Úv˘mÄj;≈¶}ú#ÆH‰J§€h™™ã+"Íj8™fD‹~®ºï\®Ë˝≈`/˛/Œ2“‰endstream
 endobj
-59 0 obj
+74 0 obj
 <<
-/Ascent 728.0273 /CapHeight 700.1953 /Descent -210.4492 /Flags 262148 /FontBBox [ -572.7539 -430.6641 1999.023 1298.34 ] /FontFile2 58 0 R 
+/Ascent 728.0273 /CapHeight 700.1953 /Descent -210.4492 /Flags 262148 /FontBBox [ -572.7539 -430.6641 1999.023 1298.34 ] /FontFile2 73 0 R 
   /FontName /AAAAAA+SegoeUI-Bold /ItalicAngle 0 /MissingWidth 645.5078 /StemV 165 /Type /FontDescriptor
 >>
 endobj
-60 0 obj
+75 0 obj
 <<
-/BaseFont /AAAAAA+SegoeUI-Bold /FirstChar 0 /FontDescriptor 59 0 R /LastChar 127 /Name /F3+0 /Subtype /TrueType 
-  /ToUnicode 57 0 R /Type /Font /Widths [ 645.5078 284.1797 422.3633 619.1406 479.9805 604.9805 439.9414 610.8398 645.5078 645.5078 
+/BaseFont /AAAAAA+SegoeUI-Bold /FirstChar 0 /FontDescriptor 74 0 R /LastChar 127 /Name /F3+0 /Subtype /TrueType 
+  /ToUnicode 72 0 R /Type /Font /Widths [ 645.5078 284.1797 422.3633 619.1406 479.9805 604.9805 439.9414 610.8398 645.5078 645.5078 
   645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 
   645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 645.5078 
   645.5078 645.5078 275.8789 327.1484 493.1641 592.2852 575.1953 867.1875 849.6094 292.9688 
@@ -574,30 +681,30 @@ endobj
   552.2461 538.0859 479.0039 369.1406 326.1719 369.1406 707.0312 645.5078 ]
 >>
 endobj
-61 0 obj
+76 0 obj
 <<
-/PageMode /UseNone /Pages 63 0 R /Type /Catalog
+/PageMode /UseNone /Pages 78 0 R /Type /Catalog
 >>
 endobj
-62 0 obj
+77 0 obj
 <<
-/Author (\376\377\000S\000u\000d\000e\000n\000a\000z\000 \000G\000\374\000n\000d\000o\001\037\000d\000u\000,\000 \000B\000e\000y\000z\000a\000 \000B\000a\000y\000r\000a\000k\000,\000 \000G\000\374\000r\000e\000l\000 \000B\000i\000l\000g\000i\000n) /CreationDate (D:20261225214606+03'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261225214606+03'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (\376\377\000S\000u\000d\000e\000n\000a\000z\000 \000G\000\374\000n\000d\000o\001\037\000d\000u\000,\000 \000B\000e\000y\000z\000a\000 \000B\000a\000y\000r\000a\000k\000,\000 \000G\000\374\000r\000e\000l\000 \000B\000i\000l\000g\000i\000n) /CreationDate (D:20261225223301+03'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261225223301+03'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (\(unspecified\)) /Title (Bungolive teslim dosyas\232) /Trapped /False
 >>
 endobj
-63 0 obj
+78 0 obj
 <<
-/Count 2 /Kids [ 19 0 R 52 0 R ] /Type /Pages
+/Count 2 /Kids [ 34 0 R 67 0 R ] /Type /Pages
 >>
 endobj
-64 0 obj
+79 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2564
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3219
 >>
 stream
-Gb!#]9lo&I&A@sBlqB'MlQ?05IN@Ig8_kZ@,ZYHCjFW2l_skhq.:q^MhZZ8CPTiDVX\Lqr>7q6OJUMIo/liB/^6n^\0*!V;nGF"'`aO#u9Fq62[r=2d,EW82*s7A!+%7/?'LorLnF?0S$,QctL&uaplOQ#2S.S6NL^G8Vl@D2_cMSf>qX+bdYhgkdi',?l[)mfp&/!feV1`WjkEh+tY0,4iJkqUdQsJO\]m`J/j@>ScL"T7J?'EBX&JDo(kDX6Jkhg$:AV>UW;%uOa"M@$69N`>85"/SpIBg>%$G@#^NUTd!n2AnRW[:LL8?/PNNS_Ihp'5uIg\4#IN:tjS$,-$6G'gT'#,>e2Fr=tS)ggm7@c9!]'@nI6\%4b55P"`KWZ*alp$Kb)\6S*Q(,"&ue])Ulk^u+]^$OZ1Pt@@BXK;!XCRV:bFh3/n7/YA:0sfM5FXr@^g?id'S[Q9c5!pLB&e^VmBMWuP;mjd,<A'aL(>[djQ\Ak)kAj9.a+XK=?#u:-pC;CdO8>)<>iO!P;5JYjf=2/b-5F8jal6bL&](=/*[G"5Y*Kr3kBNOr_<_ihI7UfYZugUFU_Ae0(Y?lE#H'`\2)qV]<LKY*3_r&j>jS``q%Hb2Z_L*@4CF*VE"QggR!<crK]=m;^.+3P01a/o+-@hYMZS.A8JL+Tp4??/FhELkliVVCUq^CNA5K?(.ZnL'0+HMZrXUjGc,t5^)^dlMGkL(X].4jB-7V[c#g!i>l:S>FTAI#VF%@Bn7Gs.G$LbV#93$R6Qj9QJ@)Aq.AYS&gr6\"RhTH,mcHRj3IC!r7(TdgfJC1r^7[:)jdgVk1jUf5:Bd[-#XY8-i93Rb#c%icBX*G=M:`3Rb:3'1F9BR?d%XoN\_N>TB%>B6J*C5USn87:,Rml2GXO(:<F]UGY16G<gMmSVUBmjD6N9@2m'S`+.9T;Q!8DmR;%7%%oAnc55,1I66]1ql4.AU_WCncdo8c#+FV//2gLRpUnZ@7osRR\QL;2r5D460^KW!<A[UG^b-T]!dHaEeE_EJ=qZ2O[9f/iu40DI]?'FY<"18i,KD-Tr#R6;L/`mq@#8![3F'2PCA1<@EYNU0nre_N7Sn\po]-n#Ab`!CCN@\;*4?'8n/s^Mced[P#;p9:jke+8U.^)PC-(+A3&OWYr"BUR%3eV&?^Ca\7:iW\R)haJuPJX5$fOP[is4IPqY0N_'p9'[gQ0_oG/s1e\se$Km^7DIPnI-<Te\CQFO5Bh,`03-'l9[Dud1A$*40/g^YZ;bsJ-(Lq^N#ko^LB,'GKQ\`'E[mr7AQg7XcL?1KHIoS,.];IL<_nQ*9:eR3D/aob:i+WGYou6!MH(.iGKD"Du/COhSBN`mZ_Gi"dXO8`QWi,)<WEKL(;!k-$]@4kK-%)#Hr/<N2*r`D%Uc#`50RYp;%=:K:_@VQ5^A$[pI*F'h(uldWU;6A$A+nE^a,srAEPAb5QLOn8.i:Y'860dmmVp[//B-W`M_WU%a@^6,8T)^.;*)>#9-p>S:2E?5:9].5ao(=GE?m*oSL7hXKZ@*Z4cET"i]b#RXWV5c/0838<i9<3'!IY%g8be[<6T7abc@I/20,D4,crQE#7Rg5!GAKT-TZ+f9%TBAfUHbmGAF"m-h*<q@sH!V/6Cd'V_\tW=C@Y\3"R7!dNfSf+<&7X?t2=JllPTSeb-Q(/Bdn:FF#9B\CM@N0Z`X5`sLAQmZCn2H`TXQVt"TRB+r]gQ[!b0Hh?AX4dC39*oUhr@.K82pihHF;(rAF?_+gfe+o_3>Q+6DO3X:Z`qoGao]#$Nnon9P7D$0=Jgd1!Y?2_u[D`"je#F=.VK/GVP-*0q*d)>m2uNR<C-gj$hZgY.L@FuS-3\8D?D?T)LFqI&"_2dphX\Rl[\+j(#o"Cei;0<nZ1%gEXh^W?EYA-g:k*8$U/*e140[5TeN@^G1:OTdA_U90>qSk.P,fh3.4!0;\3E(4QoZJ.ObhX&98,Rm[Bb=n/8]S]e(VkZc!jSN*`+]JA!G8j^Kci?YlrDFrS`6m\FSk2S_LPoogZCdR)dPo/pf-];gWC:a!17;2.nbO%sYoK3=kr*h*'54_8c6pjI]k*5#.hp$W'dDmo6Vt\esU+Yjp-5RkSPh4_tV!HHKRjMAqV7M:5'"0g/+ZRIiV4Xp`."c!dlke)!1@Ct\$M>aSQY5'%69Ek,)$6=*>i.:]T^$r<q;RQ08.\S@HN\@#A<W8Qfc-jYfWbk__)l);MKmm"Z"/j+Q%$9Sjd<GP,/3sh^h=3n%o)._:d\/=kL084P4"<,hMND[-NC';t,]6:!3l+tmVo#cI^1!&,N1-8(,\G`<6-e=&S:+iIW@m4amhTHNBKK=mWp`1<N"TnY:94Z_Qo2TZKcS1(>!PJKf!Z=R<+P/.U%k:'gc6)K`l3EPG3q;pj"p28.Fc4WhYq7,T8/USDcnGn$)j@FB<)8;6p9h)R?!**XYi^h\G^\A)8Kf.n4Gs-p_5+p!f"HDl!f)<b3fRM5YDT2"4`RJ&e<O?UE:43Jk:4eXYruA7?@HC0@V]iY0Xr/s%snaM**eZ5B_?HELGLpe#Aj(,=T~>endstream
+Gb!#^=``=W&q9SY5h3SnAebFrO2lKcCc4k%&o/S$.ke+1.h"'A8SLfrp!XA3'WFWfCjE(Y>_sc4faXUhrq`9J@IV1js0k!3=**s'/LOebq&SFO.Ph#phTRWdUdCqg6=Zmf8.Z\nOcl5^I<SO"-&IRP::(f3+X>STPd<>YMGV8gOAIC9%Ur<f0>I^/XhkO@aZKftih)/t<'.FF$8d*T[47JRQE2\6`Y^)p2qK//J"lbu(Gc"Vk.foe#0O:[WT)=$7Qu(hO,Lh0_EcKsMBb(`\3X9AGT79>MXjSW[C^BI=sFZ=L_+FEh).."cB=\Kb'IQ4gq^`!(\em&QQZfaq]e`@f:J2D-e^2*1UgB!%'V+L^%!!1YZ&T-5E`]a*G]I;043J6FuoTTmbB*iX)-=JX!C?b3:%X1i-06\2WT?G2.UURU<Lb%8S5#6ngJ`Ne_g9Qk2*RYeX4!nmJ^U@QSe_Gh2pD;"^.3$Ua;VV``=uBD_k=iA@5RC16XeaaJkp@ig>V<q9ciHPP^3s&<^bI)(b<([BP@1+R`\QW`YMT9.s>P?6URpG4T+_Q.]+`L$JfC$`:F`!fml-[S2S#'+<LO`#]`Hgi8*W/bm^R[`WEk8?1`/+UE.3`4FG#<Z0RVO?_T1S9F=pbS)[qINMO>)B`BWaBU56MHGKY.I86++qc^>5eXp_$pF<.\"$q<hrE/b5S0`eZM3ItN*osOX;gq!5fC:"+'LQN^\mrjea$"L5Wi<(1he0[>ueZjq5Sjhhl8;#nrR!H5'TrqH..-o$R.$d"PAI=YUW>O^u(CS[uE;UQZgZdFK<@WDWM]ONBu1J[V0K@U`aK2/p?]HNG/[bHCa-<Ajo%h^O/]nKLfd4:#R:e`!$g0..1fZ&1?H]lk.(M:oM:q&VrF1\\56BYfbZEbOH9@[41EAYqVB%b`gc9-.U3CQcO!,>DP,3bATWP"aC*_R^D\6(1eNff*uuX<"4(#CB-N+_IjZC0*.[U[T]/H"3<ah!T<U^_*IECnD2[XSh'ncBl5"@R6-j'@t>r0h@ih1*8PD_JS^<"d[Ad]d&i*'``/A*[OY).\P0jBr(Pdb_F$L**g$L?`;q'r"!T3o<2qA1V,S:0"siqm"4=#eJK+YBFU*-o4_kjl"j#TQ/hd)HT+MU*b*=#mHW)moD4L_VadoEB^Gbdh;VYGDfMN9&\S5o=$ofI`Ml%s[B6@W1QL<\o1E]M]!NlJ6>us4;>U1/AjIW25[fO$j"f+fNH$>^(1utG7Q0-Q2V&mrGP#DBmh?[@k"]R:W[Q07ekVg<<3U6hNVM?Ha)?/f_OnRQ,D,ge*HUI)(=Q+61@;l?ta3e>I-6ned0<:;eG0"IbaB,iF;AM-SSkE!-&"_.rZ>#/pYY\:FRg`F1iA;rb3`%LmVG"\Q_'TW%0r_^7o)/iCGjqfr\NUlpK#S9`.]-V[5]P[cn,sXAV)oPD@$.,g[k^IrgW+kV^=1e]2\tKGlaNZ#;+Fd^o3k,h-_q&j;A%t-n?GE>EOfqW/1`."kp"63a/!KN'FnAp7^;mg:LU%]hC!YX'nhXKeQX]pFck&3<TX$1Kk6)@lEr,;N^Pu^;XmT*NE)[bQ/oBto)p'M\jXt(Ae8@.eL!)D+$d_oX*mu.[4`E@iP#dt7LFAA5%tdr(ICI16LK<9TWs:f`!VJ+'ga3@@g)p2-a/+BH&`1!m_[NE?07I7&(1o5#,+#FM*qp=I_i_7dFh/2Cn2Xm&VD"d.mKYj%N^I[(@K;eY?O+0e/go^F#&>n6fKI\=$W4b__C4ko'LHt,Ro5$p<2OBSmqZ]D9DW"K`)ND>W%;W-/bW_fIPHAgob)#Md^0k0O%7unQE<C?:m,`eUPKO+&`hD;"nT-pY5cj55<'HpAH<"Y'en9Sl*jikO'oBNi%CAq+1VYBEd]@f#C;dH;rt05!^Xm*AG/c6*YLbnHiQ3bF0_O>O$*RH.fQi#gsZ(#d`oK>qtT4ijO!DG.#<k,f*u+-l:UMf9i)`R_fTE;WL<PW`Ognon:38[o/S"Is^(^A.*)8gYVrA\VfUmKA08KqHt4Xof*r3PeG-]+q.3jEriDjUY&he/b_LQp<bnPbhn`&C&0ejrW2rdkR;tfp!["]LOb1-]s76=p>S1o_o>b:EJ!8B[[oQS<LTIeV_,QTCKsP:JT`A@c]WPXA'`9'j8*j!<oU@":O_T71K^'UR27d=h3H3#Bd#FAd7e+gqk22ND16_4PT#R"mS*^nl\o*'NVRHsB$FueK@%jE6".I7.3\+`@WHnMR&ag%q@r:2nohrM@mRh?NBpE($&X;O-E%qV>7&oE.`rqIoCde!F<I5!emU5-"gfXS0G]7.,%Id#0?%o6(lEP\[1=A96V%$;Ys1I&-3)n%]tito*M\Y:T&g(qfB<t$U.b`M'[I@JVnNg`EPph#9gZ=9d,t8nMtaC7gJ4)I?"Rn7%ie.A3ZGTV-ceTP\CokmA3CnG9VZiZJqn_n#/F#W!!5V`pc/hU_p/'c)GPPTFH2=1KOHgta.+Jm2['EF8[>K(mf:`3p2a@qbK@\S0<\IOk/Pn1Pc<JC!hE0Y!C)D$DDjec]s>8UnL^ZL,>3ZDC4K8F/giWh^?Lq?@-.CX"s1<p/M/T"oY-G3I`69]hN9YCJ$5PYnN:N`V66jHOJU`khlHTgTtdc,QSpYjXt'J8Fl9lrA`Zqs[m"^GVLYa%BVsN1c(G1Z`65@o\TDF*C^*OTI2Tb402l)fX??ToB[#2I;rP"r-1/A-`b%lUj!9Ff:sn$<1Q)EkjPcCG@nrS\34.rP.tFp&KY4qF%b*L=Z.=:Q(WJ9;F=bFP&JXtJ'Fs1`S2Lc*N]tbXY6]*#d*#!M5qF#!_>8F-&4rmD#U"&hZj%btJf'g$bAi*>J#I!MEX]9]]0d#>k!j790KI-0jS/e\Qc$L%^6E-<#ci1N7+TQ?$S(A<G3$0KI1&6#;j'T_(k!Zb[;mc?2&3h]e&.rABbZ4Ug<-CNngFj_YoI<GLd=bMQ&?N>1m^:E0mj9A+38H<.I9/6bAfM>!:,ZIS7YacBLgsGP9kU4h.Ul6HKZdqrq/rdF%Bt.j7"10COJZ4iMl;$HD5&i1DQ`<D4[`HPN\g*NW>s+F:=*b"<-`QC?RGi3ID4g;jO?E1H"X_mk]*4nip&ET.nR\8s``,>Y@/7Ge/L!;qTQANUtklb5C.oooO2Iak+YF^4TsBf(]`q)h(nET6_^EWk/V1:*/^iCceTkE^;>W!lusd'`~>endstream
 endobj
-65 0 obj
+80 0 obj
 <<
 /Filter [ /ASCII85Decode /FlateDecode ] /Length 3197
 >>
@@ -605,7 +712,7 @@ stream
 Gau`VgN)%.&q0LUTP@i>ZO2:'6/p9`**:]_c&AEcWi;F'>/E69hE3'K=o%Bm)n\e/-omH794aLm#rIJ+F)\]^:)JAgs'B5h]Ub6F+#r52bl8ej;+9W>aOU3?7Ohr"+k3_=M?KVM(b*SKmI`nCPU+\=N!+^IK9UboTU_F+.7+ce$ON)M#MP:1rW5d_egd1$!L[S.;uDQ9L^)]eUB8]SHFq>gMq!0]jEJU'R9tC<o^O`^QN&6%5KWg.SC_GY5_W2-BQ?KqlMB,OBGt<XBbZs@('.0,Af*Iq5VL8I&ZG)R1X[2(@"`kGJp@`2CuQMX@o9E"F@GV&C16Pajs.c._e6lsj;Z,503o&N<1ldt%!aEM.4tAULC7jM;;a0D1cPeRD%p4doc:hB^4XpP#OjBog=+IQc"Xi4A&a^)Dfs\L:RJ@H*<sQD-\Q.oBX)>8Y1_Cj"675F`:T^Fo.9K^B\_o@TD=9TD;YqbMI7`Qj._"@NKB6$%maV83\ZTd;=T^\m[*Kt@BXN^PKMu>gH.S(9Raa-pT&>BIr$!n1A4G4,HU4E_o%)DV8iYC[j7PIifgFhf[2SWVgFEIh*^H5E7M7EgBu)')WqtX8bhUck7s-\2C:;1Vf=`a\8H1GB@.RQ3UJs;?FK!Ag8t7a.&iiSXrAQLXd=$6]*1bGhLd%Q]Z+)Upba:?n5%T+h.EIC9D91b%Y)(6c2&A3^f6hc)HOnEIXRB(N@i50_R$#Y/B71`E3"FoH_YIt>-e`:g"\V'^n%\7q0`RKR4?i"1*@GQ7Ss_?/\"=47)4i!\."/YU53QE9>>J;O]2T4`Gci&6Q$9@`WJ!^lp[.Y%Pnjukt)ub^'jDNVk3])k%qBVYL%1]^RC;Ym,!;#`FYRY,[$CPRek*e-Ots8m&#K>YAI:7djG,J@0OsWE%qN8WRZ7oNq$F&52aQMjYb!IHFR*[9g&%0o=LVA+Y<f1"4G&6+/Elp+>Ejpc\(rh_s<BP5KlZ0o@hbJ+WEB'@#Y*)*h&e_2F_Y)8N[/Ai8?i,"9OR`*.5G9H37_h.?ZtNK)CfU8\W>Th>C[A*en'&%:c4%+T=kp4V%LLdnhJF2t<n)PsM?<\.0gM%&MUrF^YQEK87h[s%LlQ7HsgSs60-O=KYCH!9A4oGiC\ehE;):icq.[!IHg5H][@PJ3AQsYUF?oJZN3&`WHWN^O9`3g\:+jFTW)Sj7:R"/t"[D"l(6SX3=;2rATgp.J](F<C3!0/#j=u+Pk/'*lah1-!]-[7)(&CICuZA%!m7oA"U^%kiI2+F&F9agi(p-ej;_q^_6?I%fGNlWq8Go,o:RhXcm+05EQ;!VqL$7^L+JQW!DfL-k(Jm#RO8\d\'PIas7MJE1PreZNtTQNU'(+&JuEY*Grn"Xf,2go9"DS'^S8'+"`/#@d]uadDC&<4Gssn2oC@[$7\+Ldu>Grn#bW*7^(rIchpp5g*[g/1"G$')I'_PYVL.N-g3sOjrAK;VW^E]I24lSqA,tbh!CF)#'UAX0Cks/&YP96Jcf97I@Og[+i56N&d0l-,*ECUiEMhj1D4)d,AiTqKh$4MYbXu!7`8EK%sVrJPZ\g\i&?pf*7jjU>P4^E@o>!C:s#%JpUa[*`_k.t7tTEG=B-kR]"A*dnMO'Xk!3^XmLDY(]#[rdln3bB+L:C2pOO+SGo;<Y-emVJJ+uB'DMiaJ[G1i^\MYe>[0Ic`81Lj&j0]RnmVI2f;ZN&OVRKEY*@GT4#U1L(AkUVRR6cUj=:#iS6h<^q"B69OL1='_WWc)a@kS9ONt1eae,TdVA\iK-^i:K_d+Cu>T3ic0+:;n.WaogqB5sr)lCrTFR*Oqp"-')(%smNb-J/E*_i@NL-3uDp,g>l4p^D+JgNj)t9X5np_%(Wfil0PiDNdB9psaTrSE(fd8UuCROd3sX8b(MA2FqGm\K#9,[7TZ?N..I"WoL:N"+%:Rr6R/rX46tHOr/;3XaIF^=^l,D[CiEB2H:G#^Yr$QhU-a0)6Z!,?Y_]\J]d79WuEeU,cPe$T1<X"dNI6rXQYHIE4Hi&?m&AUjk^&tA2M_do,"*o/h$&\/d4+\,#nHDnb_<8:`LAC_!F[`")W>kd:]b)4eatCf<l.`-Eb:<68iKIN2V2`Oc89G8.[U$0"/WhbNB[@I/S\&IO(8<RZsrnYhdB(>C$<H,"QA-k1?(AOr#uh(C6eSNBu9t#$;eICPE6KDj4;'-QFEsB">NX<@BiL*kqA$F_%no?Qig4Utj-JPWHPQZ3U1L#.<J+;@8ZM\Rc]*_E>0q!]cXtCb$e=+9thB,Y+gIL`('jhUDjCNAO=IL_$>]#^E0BX!1977S34rYkQg*KLUBEj<n*,9k;@3gk*8#bOt+YE\+(3&fq#A@fk*;'Q*'o9>"2[dhcA<).snu_;=i"REPckZ!U/ZHF&=_&KN(^8bYfR$.T!`7!#miD)EPX*e1;],Ur?$Fsof9._f5T`F%X1:`e!$_jDMfCjoTiC0Q]Nl?</:GP&_D7m;5R<&2_-Z3i%[nYMY)!#X65g+Ld5Z4G#,_O&s%!A:)QQW$PWCN/-oWl6ED_:,pM:`XoJX8Es9Ni("#k:gn&Fnu%.'lLai,Jie.,/qG24XWRg\_UUN:O?KQSrMo,@Q8*]n/6KV#lY@k)lWLR0o0u0[;Kc`T"@O-mfEIS,52V0;279f[*EKJ?/Z`"NjXRLV^QT,?@++T>rFj=^qjB5$EDo'*8t5,pHI,pnFTT'rAXZQ3VBNe%/G,Iek5)^jM7ON.e(uQ[M=gK!\n-<MFW)q&7$e+obCiYg/^?$>#!L)_EleN9\ZF<hq%I;HN(S;9cn!D2gr,0$/iS)]R_oK<U)?CB_)DiKQ4&.Gs_H#q,*]&f@rh_!tk8@fi6]#)HB9#^S00%BCl[nIk9sRiG2t&EQ/H?e1X/Uk.N:L>0_EjHRm`nfZf/Ok2iaoBG\R>g+-OTj,@dj&t@BrS8nYiP-S*J2K988V+9$@qIC(/JP5mbQ!W]NXuL*!ojTG#+HV>3gppCV*98689Q1#'j^2V@=ehu<>uRT'mFp+//mZ&18I\ATo+C0e.?@ce#s!S2N]"l5pWb!oO;A9`'nBhN(o/u3jUI]p!=O&)d"!%#V[Z/A3&NaQp4[!8h:IT@WUW^$q;:'CS0O/N`>B/iq-o\>I4F4&9,2!fj'lIqjE4V$h9.a(9BAZsp+t-hcJo>bi7PX(BW>8K6SA?G5C<1g~>endstream
 endobj
 xref
-0 66
+0 81
 0000000000 65535 f 
 0000000061 00000 n 
 0000000118 00000 n 
@@ -621,67 +728,82 @@ xref
 0000002731 00000 n 
 0000003019 00000 n 
 0000003258 00000 n 
-0000003497 00000 n 
-0000003744 00000 n 
-0000003996 00000 n 
-0000004248 00000 n 
-0000004494 00000 n 
-0000004820 00000 n 
-0000005076 00000 n 
-0000005333 00000 n 
-0000005605 00000 n 
-0000005872 00000 n 
-0000006121 00000 n 
-0000006381 00000 n 
-0000006646 00000 n 
-0000006906 00000 n 
-0000007205 00000 n 
-0000007464 00000 n 
-0000007718 00000 n 
-0000007978 00000 n 
-0000008233 00000 n 
-0000008493 00000 n 
-0000008760 00000 n 
-0000009020 00000 n 
-0000009279 00000 n 
-0000009551 00000 n 
-0000009811 00000 n 
-0000010104 00000 n 
-0000010392 00000 n 
-0000010653 00000 n 
-0000010927 00000 n 
-0000011196 00000 n 
-0000011490 00000 n 
-0000011745 00000 n 
-0000012005 00000 n 
-0000012298 00000 n 
-0000012573 00000 n 
-0000012845 00000 n 
-0000013112 00000 n 
-0000013370 00000 n 
-0000013821 00000 n 
-0000014611 00000 n 
-0000034033 00000 n 
-0000034288 00000 n 
-0000035634 00000 n 
-0000036411 00000 n 
-0000053240 00000 n 
-0000053506 00000 n 
-0000054870 00000 n 
-0000054940 00000 n 
-0000055459 00000 n 
-0000055527 00000 n 
-0000058183 00000 n 
+0000003502 00000 n 
+0000003787 00000 n 
+0000004026 00000 n 
+0000004273 00000 n 
+0000004525 00000 n 
+0000004777 00000 n 
+0000005029 00000 n 
+0000005276 00000 n 
+0000005528 00000 n 
+0000005775 00000 n 
+0000006027 00000 n 
+0000006279 00000 n 
+0000006531 00000 n 
+0000006778 00000 n 
+0000007030 00000 n 
+0000007282 00000 n 
+0000007534 00000 n 
+0000007786 00000 n 
+0000008033 00000 n 
+0000008285 00000 n 
+0000008722 00000 n 
+0000008978 00000 n 
+0000009235 00000 n 
+0000009507 00000 n 
+0000009774 00000 n 
+0000010023 00000 n 
+0000010283 00000 n 
+0000010548 00000 n 
+0000010808 00000 n 
+0000011107 00000 n 
+0000011366 00000 n 
+0000011620 00000 n 
+0000011880 00000 n 
+0000012135 00000 n 
+0000012395 00000 n 
+0000012662 00000 n 
+0000012922 00000 n 
+0000013181 00000 n 
+0000013453 00000 n 
+0000013713 00000 n 
+0000014006 00000 n 
+0000014294 00000 n 
+0000014555 00000 n 
+0000014829 00000 n 
+0000015098 00000 n 
+0000015392 00000 n 
+0000015647 00000 n 
+0000015907 00000 n 
+0000016200 00000 n 
+0000016475 00000 n 
+0000016747 00000 n 
+0000017014 00000 n 
+0000017272 00000 n 
+0000017723 00000 n 
+0000018513 00000 n 
+0000037935 00000 n 
+0000038190 00000 n 
+0000039536 00000 n 
+0000040313 00000 n 
+0000057142 00000 n 
+0000057408 00000 n 
+0000058772 00000 n 
+0000058842 00000 n 
+0000059361 00000 n 
+0000059429 00000 n 
+0000062740 00000 n 
 trailer
 <<
 /ID 
-[<133cacd57b28634c882be47ae5443f33><133cacd57b28634c882be47ae5443f33>]
+[<09daace77a797d3d5d9873fdd5daa6af><09daace77a797d3d5d9873fdd5daa6af>]
 % ReportLab generated PDF document -- digest (opensource)
 
-/Info 62 0 R
-/Root 61 0 R
-/Size 66
+/Info 77 0 R
+/Root 76 0 R
+/Size 81
 >>
 startxref
-61472
+66029
 %%EOF
