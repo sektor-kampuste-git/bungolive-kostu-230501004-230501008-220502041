@@ -105,6 +105,31 @@ CREATE TABLE IF NOT EXISTS unpublished_listings (
     listing_id INTEGER PRIMARY KEY REFERENCES listings(id)
 );
 
+CREATE TABLE IF NOT EXISTS archived_listings (
+    listing_id INTEGER PRIMARY KEY REFERENCES listings(id),
+    archived_by INTEGER NOT NULL REFERENCES administrators(operator_id),
+    archived_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS listing_edit_requests (
+    id TEXT PRIMARY KEY NOT NULL,
+    listing_id INTEGER NOT NULL REFERENCES listings(id),
+    operator_id INTEGER NOT NULL REFERENCES operators(id),
+    administrator_id INTEGER NOT NULL REFERENCES administrators(operator_id),
+    body TEXT NOT NULL CHECK (length(trim(body)) BETWEEN 1 AND 800),
+    sent_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS listing_edit_requests_recipient ON listing_edit_requests (operator_id, sent_at);
+
+CREATE TABLE IF NOT EXISTS operator_message_reads (
+    operator_id INTEGER NOT NULL REFERENCES operators(id),
+    kind TEXT NOT NULL CHECK (kind IN ('reservation', 'inquiry', 'moderation')),
+    reference TEXT NOT NULL,
+    read_through TEXT NOT NULL,
+    PRIMARY KEY (operator_id, kind, reference)
+);
+
 CREATE TABLE IF NOT EXISTS listing_photos (
     id TEXT PRIMARY KEY NOT NULL,
     revision_reference TEXT NOT NULL REFERENCES listing_revisions(reference),
@@ -144,6 +169,20 @@ CREATE TABLE IF NOT EXISTS stay_reviews (
     reference TEXT PRIMARY KEY NOT NULL REFERENCES reservation_requests(reference) ON DELETE CASCADE,
     body TEXT NOT NULL CHECK (length(trim(body)) BETWEEN 1 AND 800),
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS stay_review_replies (
+    reference TEXT PRIMARY KEY REFERENCES stay_reviews(reference) ON DELETE CASCADE,
+    operator_id INTEGER NOT NULL REFERENCES operators(id),
+    body TEXT NOT NULL CHECK (length(trim(body)) BETWEEN 1 AND 800),
+    created_at TEXT NOT NULL,
+    guest_read_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS operator_review_reads (
+    operator_id INTEGER NOT NULL REFERENCES operators(id),
+    reference TEXT NOT NULL REFERENCES stay_reviews(reference) ON DELETE CASCADE,
+    PRIMARY KEY (operator_id, reference)
 );
 
 CREATE TABLE IF NOT EXISTS listing_inquiries (

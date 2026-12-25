@@ -18,6 +18,9 @@ const listingSort = document.querySelector("#listing-sort");
 const listingDialog = document.querySelector("#listing-dialog");
 const detailPhotos = document.querySelector("#listing-detail-photos");
 const detailReserve = document.querySelector("#listing-detail-reserve");
+const detailReviews = document.querySelector("#listing-detail-reviews");
+const detailReviewStatus = document.querySelector("#listing-detail-review-status");
+const detailWriteReview = document.querySelector("#listing-detail-write-review");
 const reservationDialog = document.querySelector("#reservation-dialog");
 const reservationForm = document.querySelector("#reservation-form");
 const reservationFields = document.querySelector("#reservation-fields");
@@ -51,6 +54,7 @@ let favoriteListings = [];
 let appliedFilters = new URLSearchParams();
 let reservation;
 let inspectedListing;
+let reviewRequest;
 let quoteTimer;
 let quoteRequest;
 
@@ -89,6 +93,45 @@ function listingPhotos(item) {
   return [[base + ".webp", "Temsili dış görünüm"], [base + "-interior.webp", "Temsili iç mekân"]];
 }
 
+async function loadListingReviews(item) {
+  reviewRequest?.abort();
+  const pending = new AbortController();
+  reviewRequest = pending;
+  detailReviews.replaceChildren();
+  detailWriteReview.hidden = true;
+  detailWriteReview.removeAttribute("href");
+  detailReviewStatus.textContent = "Yorumlar yükleniyor…";
+  try {
+    const response = await fetch(item.reviews_url, { signal: pending.signal });
+    if (!response.ok) throw new Error("Yorumlar alınamadı.");
+    const { reviews, review_url } = await response.json();
+    if (pending !== reviewRequest || !listingDialog.open) return;
+    detailReviewStatus.textContent = reviews.length ? "" : "Bu ilan için henüz yorum yok.";
+    if (review_url) {
+      detailWriteReview.href = review_url;
+      detailWriteReview.hidden = false;
+    }
+    detailReviews.replaceChildren(...reviews.map((review) => {
+      const row = element("li", "");
+      const heading = element("div", "");
+      const date = element("time", calendarDate.format(new Date(review.date)));
+      date.dateTime = review.date;
+      heading.append(element("strong", review.author), date);
+      row.append(heading, element("p", review.body));
+      if (review.reply_body) {
+        const reply = element("blockquote", "", "stay-review-reply");
+        reply.append(element("strong", review.reply_author + " · Ev sahibinin cevabı"), element("p", review.reply_body));
+        row.append(reply);
+      }
+      return row;
+    }));
+  } catch (error) {
+    if (error.name !== "AbortError" && pending === reviewRequest && listingDialog.open) {
+      detailReviewStatus.textContent = "Yorumlar şu anda yüklenemedi.";
+    }
+  }
+}
+
 function openListing(item) {
   inspectedListing = item;
   const photos = listingPhotos(item);
@@ -117,7 +160,12 @@ function openListing(item) {
   }));
   listingDialog.showModal();
   resetGallery();
+  loadListingReviews(item);
 }
+
+listingDialog.addEventListener("close", () => {
+  if (!listingDialog.open) reviewRequest?.abort();
+});
 
 detailReserve.addEventListener("click", () => {
   listingDialog.close();

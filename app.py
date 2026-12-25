@@ -18,6 +18,7 @@ from listing_photos import demo_photo_files, gallery_override, published_photo_i
 from operator_listings import owned_listing
 from operator_panel import register_operator_panel
 from reservation_threads import guest_unread_messages
+from stay_reviews import has_unread_review_replies, reviews_for
 from search import find_listings
 
 
@@ -54,6 +55,7 @@ def create_app(database_path=None):
             for listing in listings:
                 listing["requestable"] = listing["id"] in hosted
                 listing["message_url"] = url_for("guest.listing_message", listing_id=listing["id"])
+                listing["reviews_url"] = url_for("listing_reviews", listing_id=listing["id"])
                 listing["photos"] = [
                     url_for("listing_photo", photo_id=photo_id)
                     for photo_id in published_photo_ids(connection, listing["id"])
@@ -66,14 +68,25 @@ def create_app(database_path=None):
         photo_id = str(photo_id)
         with closing(connect(database)) as connection:
             photo = connection.execute(
-                """SELECT p.image, r.listing_id FROM listing_photos p JOIN listing_revisions r
-                   ON p.revision_reference = r.reference WHERE p.id = ?""",
+                """SELECT p.image, r.listing_id, a.archived_at FROM listing_photos p JOIN listing_revisions r
+                   ON p.revision_reference = r.reference LEFT JOIN archived_listings a ON a.listing_id = r.listing_id
+                   WHERE p.id = ?""",
                 (photo_id,),
             ).fetchone()
             if photo is None or photo_id not in published_photo_ids(connection, photo["listing_id"]):
                 abort(404)
             if session.get("operator_id") is not None:
-                owned_listing(connection, session["operator_id"], photo["listing_id"])
+                owned_listing(connection, session["operator_id"], photo["listing_id"], include_archived=True)
+            elif photo["archived_at"]:
+                guest_id = session.get("guest_id")
+                listing_id = photo["listing_id"]
+                if not guest_id or not connection.execute(
+                    """SELECT 1 FROM guest_reservations g JOIN reservation_requests r ON r.reference = g.reference
+                       WHERE g.guest_id = ? AND r.listing_id = ?
+                       UNION ALL SELECT 1 FROM listing_inquiries WHERE guest_id = ? AND listing_id = ? LIMIT 1""",
+                    (guest_id, listing_id, guest_id, listing_id),
+                ).fetchone():
+                    abort(404)
         return Response(bytes(photo["image"]), mimetype="image/webp",
                         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache"})
 
@@ -82,6 +95,7 @@ def create_app(database_path=None):
         role = None
         account = None
         unread_count = 0
+        unread_trip_replies = False
         guest_id, operator_id = session.get("guest_id"), session.get("operator_id")
         if guest_id or operator_id:
             with closing(connect(database)) as connection:
@@ -92,6 +106,7 @@ def create_app(database_path=None):
                     ).fetchone()
                     if account:
                         unread_count = sum(guest_unread_messages(connection, guest_id).values())
+                        unread_trip_replies = has_unread_review_replies(connection, guest_id)
                 else:
                     role = "operator"
                     account = connection.execute(
@@ -104,6 +119,7 @@ def create_app(database_path=None):
             amenities=FEATURES, account_role=role if account else None,
             account_name=account["name"] if account else None, today=date.today().isoformat(),
             unread_count=unread_count,
+            unread_trip_replies=unread_trip_replies,
         ), {"Cache-Control": "no-store"}
 
     @app.get("/giris")
@@ -120,6 +136,36 @@ def create_app(database_path=None):
             return jsonify(listings=results(request.args))
         except ValueError as error:
             return jsonify(error=str(error)), 400
+
+    @app.get("/api/listings/<int:listing_id>/reviews")
+    def listing_reviews(listing_id):
+        if not 1 <= listing_id <= 2**63 - 1:
+            abort(404)
+        with closing(connect(database)) as connection:
+            if session.get("operator_id") is not None:
+                owned_listing(connection, session["operator_id"], listing_id)
+            if not find_listings(connection, {}, listing_id=listing_id):
+                abort(404)
+            reviews = [
+                {"author": row["author"], "body": row["body"],
+                 "date": row["date"].isoformat(), "reply_body": row["reply_body"], "reply_author": row["reply_author"]}
+                for row in reviews_for(connection, listing_id=listing_id)
+            ]
+            review_url = None
+            if session.get("guest_id"):
+                eligible = connection.execute(
+                    """SELECT r.reference FROM reservation_requests r
+                       JOIN guest_reservations gr ON gr.reference = r.reference
+                       WHERE gr.guest_id = ? AND r.listing_id = ? AND r.status = 'accepted' AND r.check_out <= ?
+                         AND NOT EXISTS (SELECT 1 FROM stay_reviews v WHERE v.reference = r.reference)
+                         AND NOT EXISTS (SELECT 1 FROM reservation_cancellations c WHERE c.reference = r.reference
+                                         AND c.status IN ('pending', 'approved'))
+                       ORDER BY r.check_out DESC, r.reference LIMIT 1""",
+                    (session["guest_id"], listing_id, date.today().isoformat()),
+                ).fetchone()
+                if eligible:
+                    review_url = url_for("guest.trips", _anchor=f"yorum-{eligible['reference']}")
+        return jsonify(reviews=reviews, review_url=review_url), {"Cache-Control": "no-store"}
 
     @app.get("/api/listings/<int:listing_id>/calendar")
     def listing_calendar(listing_id):

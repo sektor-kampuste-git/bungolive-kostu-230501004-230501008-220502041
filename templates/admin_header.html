@@ -1,0 +1,11 @@
+<header class="site-header page-header">
+  <a class="brand" href="{{ url_for('operator.admin_catalog') }}">Bungolive<span>.</span></a>
+  <nav aria-label="Yetkili menüsü">
+    <a href="{{ url_for('operator.admin_catalog') }}">Tüm ilanlar</a>
+    <a href="{{ url_for('operator.review_queue') }}">İlk yayın onayları</a>
+    <form method="post" action="{{ url_for('operator.logout') }}">
+      <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+      <button type="submit" class="secondary">Çıkış yap</button>
+    </form>
+  </nav>
+</header>

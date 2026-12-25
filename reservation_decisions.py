@@ -8,6 +8,20 @@ MAX_REJECTION_REASON = 300
 OVERLAP_REASON = "Seçtiğin tarihler başka bir konaklama için ayrıldı."
 
 
+def record_rejections(connection, requests, reason, decided_at):
+    """Record reasons and close pending cancellations for already rejected requests."""
+    if not requests:
+        return
+    connection.executemany(
+        "INSERT INTO reservation_decisions (reference, rejection_reason, decided_at) VALUES (?, ?, ?)",
+        [(row["reference"], reason, decided_at) for row in requests],
+    )
+    connection.executemany(
+        "UPDATE reservation_cancellations SET status = 'closed', decided_at = ? WHERE reference = ? AND status = 'pending'",
+        [(decided_at, row["reference"]) for row in requests],
+    )
+
+
 def decide(connection, operator_id, reference, decision, rejection_reason=""):
     """Apply a host decision and reserve accepted dates in one transaction."""
     with write_transaction(connection):
@@ -46,12 +60,4 @@ def decide(connection, operator_id, reference, decision, rejection_reason=""):
                    RETURNING reference""",
                 (reservation["listing_id"], reservation["check_out"], reservation["check_in"]),
             ).fetchall()
-            if overlaps:
-                connection.executemany(
-                    "INSERT INTO reservation_decisions (reference, rejection_reason, decided_at) VALUES (?, ?, ?)",
-                    [(row["reference"], OVERLAP_REASON, decided_at) for row in overlaps],
-                )
-                connection.executemany(
-                    "UPDATE reservation_cancellations SET status = 'closed', decided_at = ? WHERE reference = ? AND status = 'pending'",
-                    [(decided_at, row["reference"]) for row in overlaps],
-                )
+            record_rejections(connection, overlaps, OVERLAP_REASON, decided_at)

@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
-from flask import abort, render_template
+from flask import abort, render_template, session
 
 from database import write_transaction
 from listing_photos import listing_gallery
@@ -38,6 +38,8 @@ def reservations_for(connection, *, guest_id=None, operator_id=None, reference=N
                    l.name, l.source, gr.guest_id, g.username, gr.guest_read_through,
                    COALESCE(host.display_name, host.username) AS host_name, d.rejection_reason, d.decided_at,
                    review.body AS stay_review,
+                   reply.body AS reply_body, reply.guest_read_at AS reply_read_at,
+                   COALESCE(reply_owner.display_name, reply_owner.username) AS reply_author,
                    latest.sent_at AS last_message_at, latest.body AS latest_message,
                    active_cancel.id AS cancellation_id, active_cancel.status AS cancellation_status,
                    active_cancel.requester AS cancellation_requester, active_cancel.reason AS cancellation_reason,
@@ -49,6 +51,8 @@ def reservations_for(connection, *, guest_id=None, operator_id=None, reference=N
             LEFT JOIN operators host ON host.id = assignment.operator_id
             LEFT JOIN guest_reservations gr ON gr.reference = r.reference
             LEFT JOIN stay_reviews review ON review.reference = r.reference
+            LEFT JOIN stay_review_replies reply ON reply.reference = r.reference
+            LEFT JOIN operators reply_owner ON reply_owner.id = reply.operator_id
             LEFT JOIN guests g ON g.id = gr.guest_id
             LEFT JOIN reservation_decisions d ON d.reference = r.reference
             LEFT JOIN reservation_cancellations active_cancel ON active_cancel.reference = r.reference
@@ -147,7 +151,50 @@ def mark_guest_messages_read(connection, item, messages, *, inquiry=False):
         )
 
 
-def render_inbox(connection, rows, *, host=False, inquiries=(), unread=None):
+def has_unread_operator_messages(connection, operator_id):
+    """Check guest messages and private moderation notices for one operator."""
+    row = connection.execute(
+        """SELECT EXISTS (
+               SELECT 1 FROM operator_listings o JOIN reservation_requests r ON r.listing_id = o.listing_id
+               JOIN reservation_messages m ON m.reference = r.reference AND m.sender = 'guest'
+               LEFT JOIN operator_message_reads seen ON seen.operator_id = o.operator_id
+                   AND seen.kind = 'reservation' AND seen.reference = r.reference
+               WHERE o.operator_id = ? AND (seen.read_through IS NULL OR m.sent_at > seen.read_through)
+               UNION ALL
+               SELECT 1 FROM listing_inquiries i JOIN listing_inquiry_messages m ON m.reference = i.reference
+               LEFT JOIN operator_message_reads seen ON seen.operator_id = i.operator_id
+                   AND seen.kind = 'inquiry' AND seen.reference = i.reference
+               WHERE i.operator_id = ? AND m.sender = 'guest' AND (seen.read_through IS NULL OR m.sent_at > seen.read_through)
+               UNION ALL
+               SELECT 1 FROM listing_edit_requests m
+               LEFT JOIN operator_message_reads seen ON seen.operator_id = m.operator_id
+                   AND seen.kind = 'moderation' AND seen.reference = m.id
+               WHERE m.operator_id = ? AND seen.reference IS NULL
+           ) AS unread""", (operator_id, operator_id, operator_id),
+    ).fetchone()
+    return bool(row["unread"])
+
+
+def mark_operator_message_read(connection, operator_id, kind, reference, latest):
+    """Record only the newest inbound message included in the displayed thread."""
+    if latest is None:
+        return
+    with write_transaction(connection):
+        connection.execute(
+            """INSERT INTO operator_message_reads (operator_id, kind, reference, read_through)
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT (operator_id, kind, reference) DO UPDATE SET read_through = excluded.read_through
+               WHERE operator_message_reads.read_through < excluded.read_through""",
+            (operator_id, kind, reference, latest),
+        )
+
+
+def mark_operator_thread_read(connection, operator_id, kind, reference, messages):
+    latest = max((message["sent_at"] for message in messages if message["sender"] == "guest"), default=None)
+    mark_operator_message_read(connection, operator_id, kind, reference, latest)
+
+
+def render_inbox(connection, rows, *, host=False, inquiries=(), unread=None, edit_requests=()):
     items = []
     covers = {}
     for row in [*rows, *inquiries]:
@@ -181,6 +228,12 @@ def render_inbox(connection, rows, *, host=False, inquiries=(), unread=None):
                 "closed": "İptal isteği kapatıldı",
             }[item["last_cancel_status"]]
         items.append(item)
+    for message in edit_requests:
+        items.append({
+            "moderation": True, "reference": message["id"], "name": message["name"],
+            "admin_name": message["admin_name"], "preview": message["body"],
+            "activity_date": as_datetime(message["sent_at"]).astimezone(ISTANBUL),
+        })
     items.sort(key=lambda item: item["activity_date"], reverse=True)
     return render_template("reservation_inbox.html", items=items, statuses=STATUSES, host=host)
 
@@ -196,7 +249,9 @@ def render_thread(connection, item, *, host=False, **form):
         """SELECT sender, body, sent_at FROM reservation_messages
            WHERE reference = ? ORDER BY sent_at, id""", (item["reference"],),
     ).fetchall()
-    if not host and item["guest_id"]:
+    if host:
+        mark_operator_thread_read(connection, session["operator_id"], "reservation", item["reference"], messages)
+    elif item["guest_id"]:
         mark_guest_messages_read(connection, item, messages)
     for message in messages:
         events.append({

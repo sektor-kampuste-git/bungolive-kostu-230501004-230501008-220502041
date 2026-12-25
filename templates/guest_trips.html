@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seyahatlerim | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='guest_trips.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('index') }}">Bungolive<span>.</span></a>
+    <nav aria-label="Misafir menüsü">
+      {% include 'home_link.html' %}
+      <a href="{{ url_for('guest.requests') }}">Taleplerim</a>
+      <a href="{{ url_for('guest.inbox') }}">Mesajlar</a>
+    </nav>
+  </header>
+  <main class="operator-page">
+    <h1>Seyahatlerim</h1>
+    {% if review_error %}<p role="alert" class="login-error">{{ review_error }}</p>{% endif %}
+    {% if review_saved %}<p role="status" class="profile-notice">Yorumun kaydedildi.</p>{% endif %}
+    {% if reservations %}
+    <div class="guest-requests guest-trips">
+      {% for item in reservations %}
+      <article class="panel">
+        {% if item.cover %}<img class="trip-cover" src="{{ item.cover }}" alt="{{ item.name }}" loading="lazy">{% endif %}
+        <h2>{{ item.name }}</h2>
+        <p class="request-status" data-status="accepted">{{ 'Tamamlandı' if item.check_out <= today else ('Konaklama sürüyor' if item.check_in <= today else 'Yaklaşan seyahat') }}</p>
+        <p><time datetime="{{ item.check_in }}">{{ item.check_in }}</time> – <time datetime="{{ item.check_out }}">{{ item.check_out }}</time> · {{ item.guests }} kişi</p>
+        {% if item.cancellation_status == 'pending' %}<p>İptal onayı bekleniyor.</p>{% endif %}
+        <div class="actions trip-actions">
+          <a class="reservation-answer secondary" href="{{ url_for('guest.reservation_thread', reference=item.reference) }}">Mesaja git</a>
+          {% if not item.stay_review and item.check_out <= today and item.cancellation_status != 'pending' %}
+          <button type="button" class="secondary" aria-controls="yorum-{{ item.reference }}" data-trip-review hidden>Yorum yap</button>
+          {% endif %}
+        </div>
+        {% with review_return='trips' %}{% include 'guest_stay_review.html' %}{% endwith %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>Henüz onaylanmış bir rezervasyonun yok.</p>
+    <a class="hero-link" href="{{ url_for('index') }}#kesfet">Bungalovları keşfet</a>
+    {% endif %}
+  </main>
+</body>
+</html>

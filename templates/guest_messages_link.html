@@ -1,0 +1,6 @@
+<a class="message-nav-link" href="{{ url_for('guest.inbox') }}" data-unread-url="{{ url_for('guest.unread_messages') }}"
+   {% if unread_count %}aria-label="Mesajlar, {{ unread_count }} okunmamış mesaj"{% endif %}>
+  <span class="guest-message-dot" data-unread-dot aria-hidden="true"{% if not unread_count %} hidden{% endif %}></span>
+  Mesajlar
+  <span class="unread-message-count" data-unread-count aria-hidden="true"{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</span>
+</a>

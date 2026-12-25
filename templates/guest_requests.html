@@ -45,15 +45,7 @@
         {% endif %}
         <small>Referans <span class="request-reference">{{ item.reference }}</span></small>
         <p><a class="reservation-answer" href="{{ url_for('guest.reservation_thread', reference=item.reference) }}">Mesaja git</a></p>
-        {% if item.stay_review %}
-        <div id="yorum-{{ item.reference }}" class="stay-review"><strong>Yorumun</strong><p>{{ item.stay_review }}</p></div>
-        {% elif item.status == 'accepted' and item.check_out <= today and item.cancellation_status != 'pending' %}
-        <form id="yorum-{{ item.reference }}" class="stay-review" method="post" action="{{ url_for('guest.stay_review', reference=item.reference) }}">
-          <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
-          <label>Konaklama yorumun <textarea name="review" required maxlength="800" rows="3"></textarea></label>
-          <button type="submit" class="secondary">Yorumu gönder</button>
-        </form>
-        {% endif %}
+        {% include 'guest_stay_review.html' %}
       </article>
       {% endfor %}
     </div>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İlan düzenleme isteği | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header page-header">
+    <a class="brand" href="{{ url_for('operator.dashboard') }}">Bungolive<span>.</span></a>
+  </header>
+  <main class="operator-page reservation-messages">
+    <a class="home-link" href="{{ url_for('operator.inbox') }}">← Mesajlara dön</a>
+    <h1>İlan düzenleme isteği</h1>
+    <section class="panel">
+      <h2>{{ item.name }}</h2>
+      <p><strong>{{ item.admin_name }}</strong> · Yetkili · <time datetime="{{ sent_at.isoformat() }}">{{ sent_at.strftime('%d.%m.%Y %H:%M') }}</time></p>
+      <p class="admin-copy">{{ item.body }}</p>
+      {% if not item.archived_at %}<a class="reservation-answer" href="{{ url_for('operator.edit_listing', listing_id=item.listing_id) }}">İlanı düzenle</a>{% endif %}
+    </section>
+  </main>
+</body>
+</html>

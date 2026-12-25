@@ -51,7 +51,7 @@ Her ilanın **Rezervasyon yap** düğmesinden tarihleri ve kişi sayısını se�
 
 Misafir veya işletmeci bekleyen ya da kabul edilmiş bir rezervasyon için konuşmadan gerekçeli iptal isteği gönderebilir. Bekleyen rezervasyonun iptal formuna Mesajlar listesinden de ulaşılır. İstek, neden ve karar iki tarafın konuşmasına eklenir. İsteği yalnızca karşı taraf onaylayabilir veya reddedebilir. Kabul edilmiş rezervasyonun geceleri iptal onayına kadar kapalı kalır. İptal onaylandığında başka bir rezervasyonun kapatmadığı güncel ve ileri tarihler takvimde açılır.
 
-`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Aynı misafirin aynı ilan ve tarihler için yalnızca bir bekleyen talebi olabilir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Misafir, konaklaması tamamlandıktan sonra kendi talebine yorum yazabilir.
+`POST /api/reservation-quote` fiyat ve talep referansını döndürür. `POST /api/reservation-requests` misafir oturumu, CSRF başlığı ve açık onay gerektirir. Aynı misafirin aynı ilan ve tarihler için yalnızca bir bekleyen talebi olabilir. Önceki demo talepleri bir hesaba bağlanmadan işletmeci panelinde kalır. Misafir, çıkış tarihi geldiğinde tamamlanan konaklamasını **Seyahatlerim** bölümünde açıp **Yorum yap** düğmesiyle deneyimini paylaşabilir. Yorum ve varsa işletmecinin yanıtı, ilan ayrıntılarında oturum açmadan da görülebilir.
 
 ### Demo işletmeci paneli
 
@@ -70,7 +70,7 @@ Hesap oluşturma komutları en az 12 karakterli parolayı gizli giriş istemiyle
 
 Panelin üstündeki ilan takvimi bağlantısından tarih seçerek gecelik fiyatı ve müsaitliği güncelleyebilirsin. Değişiklik tarihli arama ve teklif hesaplarına yansır. Kabul edilmiş bir talebin konaklama geceleri tekrar açılamaz. Çıkış günü konaklama gecesi sayılmaz.
 
-İşletmeci paneli bekleyen talepleri ve incelemedeki ilanları özet kartlarda gösterir. **Talep durumu dağılımı** halkası, seçili ayda oluşturulan taleplerin güncel durumlarını ve toplamını gösterir. **Aylık ilan tercihleri**, aynı taleplerin ilanlara göre payını gösterir. Ay, talebin oluşturulma zamanına ve İstanbul saatine göre belirlenir. **Yorumlar** bölümü işletmecinin kendi ilanlarına ait misafir yorumlarını gösterir.
+İşletmeci paneli bekleyen talepleri ve incelemedeki ilanları özet kartlarda gösterir. **Talep durumu dağılımı** halkası, seçili ayda oluşturulan taleplerin güncel durumlarını ve toplamını gösterir. **Aylık ilan tercihleri**, aynı taleplerin ilanlara göre payını gösterir. Ay, talebin oluşturulma zamanına ve İstanbul saatine göre belirlenir. **Yorumlar** bölümünde işletmeci kendi ilanlarına gelen yorumları görebilir ve yanıtlayabilir. Yeni yorum geldiğinde işletmecinin **Yorumlar** menüsünde, yanıt geldiğinde misafirin **Seyahatlerim** bağlantısında kırmızı bir nokta görünür.
 
 **İlanı düzenle** bağlantısından atanan ilanın adını, bölgesini, açıklamasını ve olanaklarını güncelleyebilirsin. Olanaklar için **Var**, **Yok** veya **Bilinmiyor** seçilebilir. Yayımdaki ilanın değişiklikleri **Kaydet** ile görünür. İlk onayı bekleyen ilanın düzenlemeleri yeniden incelemeye gönderilir.
 
@@ -84,7 +84,11 @@ Yeni veya mevcut ilana en fazla dört JPEG, PNG veya WebP fotoğraf yüklenebili
 
 ### Demo yönetici paneli
 
-İşletmeci oturumunu kapatıp aynı giriş ekranında `bungolive-admin` hesabıyla oturum aç. Panel, yayımdaki ve önerilen değerleri yan yana gösterir. **Onayla ve yayımla** değişikliği arama sonuçlarına yansıtır. **Reddet** kararı yayımdaki içeriği korur. Yönetici onayı işletmenin yasal doğrulaması anlamına gelmez.
+İşletmeci oturumunu kapatıp ana sayfada **Giriş yap → yetkili girişi** bağlantısından `bungolive-admin` hesabıyla oturum aç. Hesap oluştururken görünen adı belirtmek için `create-admin bungolive-admin --name "Demo Yetkili"` kullanabilirsin.
+
+**Tüm ilanlar** ekranında bir bungalovu adıyla arat. İlan ayrıntılarında fotoğrafları, olanakları, misafir yorumlarını ve işletmeci yanıtlarını inceleyebilirsin. **İlanın düzenlenmesi için istek gönder**, açıklamanı yalnızca ilgili ev sahibinin **Mesajlar** kutusuna gönderir. **İlanı sil** işlemi onaylandığında ilan arama ve rezervasyondan kaldırılır. Bekleyen talepler gerekçeli olarak kapanır, kabul edilmiş rezervasyonlar, yorumlar ve konuşmalar korunur.
+
+**İlk yayın onayları** ekranı, yayımdaki ve önerilen değerleri yan yana gösterir. **Onayla ve yayımla** değişikliği arama sonuçlarına yansıtır. **Reddet** kararı yayımdaki içeriği korur. Yönetici onayı işletmenin yasal doğrulaması anlamına gelmez.
 
 ### Yerel demo kontrolü
 

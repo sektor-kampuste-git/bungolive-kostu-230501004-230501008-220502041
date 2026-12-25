@@ -5,17 +5,19 @@ from hmac import compare_digest
 from secrets import token_urlsafe
 from uuid import uuid4
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from account_names import display_name
 from database import INTEGRITY_ERRORS, connect, write_transaction
 from listing_inquiries import inquiries_for, inquiry_thread, start_inquiry
+from listing_photos import listing_gallery
 from reservation_cancellations import handle_cancellation
 from reservation_threads import (
     MESSAGE_LIMIT, STATUSES, guest_unread_messages, message_text, owned_reservation, render_inbox,
     render_thread, reservations_for, save_message, timestamp,
 )
+from stay_reviews import has_unread_review_replies, mark_review_replies_read
 
 
 def valid_guest_token(value):
@@ -30,7 +32,8 @@ def register_guest_accounts(app, database):
     @guest.before_request
     def protect_form():
         if request.method == "POST":
-            if request.endpoint in ("guest.reservation_thread", "guest.listing_message", "guest.inquiry", "guest.profile"):
+            if request.endpoint in ("guest.reservation_thread", "guest.listing_message", "guest.inquiry",
+                                     "guest.profile", "guest.stay_review"):
                 request.max_content_length = 16 * 1024
             if not valid_guest_token(request.form.get("csrf", "")):
                 abort(400)
@@ -159,6 +162,25 @@ def register_guest_accounts(app, database):
             review_error=session.pop("review_error", None), review_saved=session.pop("review_saved", False),
         )
 
+    @guest.get("/seyahatlerim")
+    def trips():
+        guest_id = session.get("guest_id")
+        if not guest_id:
+            return redirect(url_for("guest.login"))
+        with closing(connect(database)) as connection:
+            reservations = [dict(item) for item in reservations_for(connection, guest_id=guest_id)
+                            if item["status"] == "accepted"]
+            covers = {}
+            for item in reservations:
+                listing_id = item["listing_id"]
+                if listing_id not in covers:
+                    photos = listing_gallery(connection, listing_id, item["source"])
+                    covers[listing_id] = photos[0]["url"] if photos else None
+                item["cover"] = covers[listing_id]
+            mark_review_replies_read(connection, guest_id, reservations)
+        return render_template("guest_trips.html", reservations=reservations, today=date.today().isoformat(),
+                               review_error=session.pop("review_error", None), review_saved=session.pop("review_saved", False))
+
     @guest.post("/taleplerim/<uuid:reference>/yorum")
     def stay_review(reference):
         guest_id = session.get("guest_id")
@@ -179,7 +201,16 @@ def register_guest_accounts(app, database):
                     (item["reference"], body, timestamp()),
                 )
                 session["review_saved"] = bool(saved.rowcount)
-        return redirect(url_for("guest.requests", _anchor=f"yorum-{reference}"), code=303)
+        destination = "guest.trips" if request.form.get("return_to") == "trips" else "guest.requests"
+        return redirect(url_for(destination, _anchor=f"yorum-{reference}"), code=303)
+
+    @guest.get("/seyahatlerim/okunmamis")
+    def unread_review_replies():
+        guest_id = session.get("guest_id")
+        if not guest_id:
+            abort(401)
+        with closing(connect(database)) as connection:
+            return jsonify(unread=has_unread_review_replies(connection, guest_id))
 
     @guest.get("/mesajlar")
     def inbox():
@@ -189,6 +220,15 @@ def register_guest_accounts(app, database):
             guest_id = session["guest_id"]
             return render_inbox(connection, reservations_for(connection, guest_id=guest_id),
                                 inquiries=inquiries_for(connection, guest_id), unread=guest_unread_messages(connection, guest_id))
+
+    @guest.get("/mesajlar/okunmamis")
+    def unread_messages():
+        guest_id = session.get("guest_id")
+        if not guest_id:
+            abort(401)
+        with closing(connect(database)) as connection:
+            count = sum(guest_unread_messages(connection, guest_id).values())
+        return jsonify(unread=bool(count), count=count)
 
     @guest.route("/ilanlar/<int:listing_id>/mesaj", methods=["GET", "POST"])
     def listing_message(listing_id):

@@ -8,6 +8,7 @@
   <script src="{{ url_for('static', filename='reservation_calendar.js') }}" defer></script>
   <script src="{{ url_for('static', filename='operator_editors.js') }}" defer></script>
   <script src="{{ url_for('static', filename='operator_dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='unread_messages.js') }}" defer></script>
 </head>
 <body class="dashboard-body">
   <header class="dashboard-topbar">
@@ -33,9 +34,18 @@
       <summary>Menü <span aria-hidden="true">›</span></summary>
       <nav class="operator-tabs" aria-label="İşletmeci paneli bölümleri">
         {% for key, label, icon in [('ilanlar', 'İlanlarım', '⌂'), ('talepler', 'Talepler', '≡'), ('takvim', 'Takvim', '▦'), ('yorumlar', 'Yorumlar', '▤')] %}
-        <a href="{{ url_for('operator.dashboard', bolum=key, ay=month) }}" {% if section == key %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span> {{ label }}{% if key == 'talepler' and pending_count %}<strong class="operator-request-count" aria-label="{{ pending_count }} bekleyen talep">{{ pending_count }}</strong>{% endif %}</a>
+        <a href="{{ url_for('operator.dashboard', bolum=key, ay=month) }}" {% if section == key %}aria-current="page"{% endif %}
+           {% if key == 'yorumlar' %}class="operator-messages-link" data-unread-url="{{ url_for('operator.unread_reviews') }}"
+           data-unread-name="Yorumlar" data-unread-description="yeni yorum var"{% if unread_reviews %} aria-label="Yorumlar, yeni yorum var"{% endif %}{% endif %}>
+          {% if key == 'yorumlar' %}<span class="operator-message-dot" data-unread-dot aria-hidden="true"{% if not unread_reviews %} hidden{% endif %}></span>{% endif %}
+          <span aria-hidden="true">{{ icon }}</span> {{ label }}{% if key == 'talepler' and pending_count %}<strong class="operator-request-count" aria-label="{{ pending_count }} bekleyen talep">{{ pending_count }}</strong>{% endif %}
+        </a>
         {% endfor %}
-        <a href="{{ url_for('operator.inbox') }}"><span aria-hidden="true">✉</span> Mesajlar</a>
+        <a class="operator-messages-link" href="{{ url_for('operator.inbox') }}"
+           data-unread-url="{{ url_for('operator.unread_messages') }}"{% if unread_messages %} aria-label="Mesajlar, okunmamış mesaj var"{% endif %}>
+          <span class="operator-message-dot" data-unread-dot aria-hidden="true"{% if not unread_messages %} hidden{% endif %}></span>
+          <span aria-hidden="true">✉</span> Mesajlar
+        </a>
       </nav>
     </details>
   <main class="operator-page operator-dashboard">
@@ -68,11 +78,13 @@
         <div class="dashboard-listing-copy">
           <span class="tag">{{ listing.area }}</span>
           <h2>{{ listing.name }}</h2>
-          <p class="dashboard-listing-status">{{ 'İnceleme bekliyor' if listing.under_review else ('Yayımlanmadı' if listing.unpublished else 'Yayında') }}</p>
+          <p class="dashboard-listing-status">{{ 'Yayından kaldırıldı' if listing.archived_at else ('İnceleme bekliyor' if listing.under_review else ('Yayımlanmadı' if listing.unpublished else 'Yayında')) }}</p>
+          {% if not listing.archived_at %}
           <div class="dashboard-listing-links">
             {% if section != 'takvim' %}<a data-panel-dialog href="{{ url_for('operator.edit_listing', listing_id=listing.id) }}">İlanı düzenle</a>{% endif %}
             <a data-panel-dialog href="{{ url_for('operator.calendar', listing_id=listing.id) }}">Takvimi düzenle</a>
           </div>
+          {% endif %}
         </div>
       </article>
       {% else %}<p class="panel">Henüz ilanın yok. İlk ilanını bu ekrandan oluşturabilirsin.</p>
@@ -140,6 +152,7 @@
     {% elif section == 'yorumlar' %}
     <section class="dashboard-reviews" aria-labelledby="reviews-title">
       <h2 id="reviews-title">Misafir yorumları</h2>
+      {% if reply_notice %}<p class="profile-notice" role="status">{{ reply_notice }}</p>{% endif %}
       {% for listing in listings %}
       <article class="panel listing-reviews">
         <h3>{{ listing.name }}</h3>
@@ -147,7 +160,22 @@
         {% if reviews %}
         <ul>
           {% for review in reviews %}
-          <li><div><strong>{{ review.author }}</strong> <time datetime="{{ review.date.isoformat() }}">{{ review.date.strftime('%d.%m.%Y') }}</time></div><p>{{ review.body }}</p></li>
+          <li id="yorum-{{ review.reference }}">
+            <div><strong>{{ review.author }}</strong> <time datetime="{{ review.date.isoformat() }}">{{ review.date.strftime('%d.%m.%Y') }}</time></div>
+            <p>{{ review.body }}</p>
+            {% if review.reply_body %}
+            {% with reply=review %}{% include 'stay_review_reply.html' %}{% endwith %}
+            {% else %}
+            <details class="review-reply-form">
+              <summary>Cevap yaz</summary>
+              <form method="post" action="{{ url_for('operator.review_reply', reference=review.reference) }}">
+                <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+                <label>Cevabın <textarea name="reply" required maxlength="800" rows="3"></textarea></label>
+                <button type="submit" class="secondary">Cevabı gönder</button>
+              </form>
+            </details>
+            {% endif %}
+          </li>
           {% endfor %}
         </ul>
         {% else %}<p class="dashboard-empty">Bu ilan için henüz yorum yok.</p>{% endif %}
