@@ -38,9 +38,14 @@ def check_result(response, case):
     expected = case['expected_filters']
     expected_ids = case['expected_ids']
     if expected_ids is None:
-        if not isinstance(result.get('question'), str) or not result['question'].strip() or 'listings' in result:
+        question = result.get('question')
+        if not isinstance(question, str) or not question.strip() or 'listings' in result:
             return 'Açıklayıcı soru bekleniyordu.'
+        if any(term.casefold() not in question.casefold() for term in case.get('expected_question_terms', [])):
+            return 'Açıklama beklenen koşuldan söz etmedi.'
         return None
+    if 'question' in result:
+        return 'Geçerli arama için gereksiz açıklayıcı soru döndü.'
     actual = {key: value for key, value in result.get('filters', {}).items()
               if value is not False and value is not None}
     if actual != expected:
@@ -127,8 +132,10 @@ def main():
             records.append({'id': case['id'], 'name': case['name'], 'group': case['group'],
                             'passed': problem is None, 'problem': problem, 'attempts': attempts,
                             'http_status': response.status_code, 'error_reason': data.get('reason'),
-                            'expected_filters': case['expected_filters'], 'actual_filters': data.get('filters')})
-            print(f"{'BAŞARISIZ' if problem else 'GEÇTİ'} | {case['id']} | {case['name']}" + (f' | {problem}' if problem else ''))
+                            'expected_filters': case['expected_filters'], 'actual_filters': data.get('filters'),
+                            'asked_question': bool(data.get('question'))})
+            detail = f' | {problem}' if problem else ''
+            print(f"{'BAŞARISIZ' if problem else 'GEÇTİ'} | {case['id']} | {case['name']}{detail}", flush=True)
     passed = sum(record['passed'] for record in records)
     report = {'date_utc': now.isoformat(), 'mode': mode, 'model': model, 'commit': commit,
               'dirty_worktree': dirty, 'total': len(records), 'passed': passed,

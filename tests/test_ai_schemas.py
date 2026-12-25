@@ -3,9 +3,24 @@ import unittest
 from pydantic import ValidationError
 
 from ai_schemas import GroundedRecommendation, SearchOutput
+from ai_search import response_settings
 
 
 class AiSchemaTests(unittest.TestCase):
+    def test_groq_strict_schema_requires_nullable_fields_and_excludes_unknown_fields(self):
+        settings = response_settings("https://api.groq.com/openai/v1", "openai/gpt-oss-20b")
+        output = settings["response_format"]["json_schema"]
+        self.assertTrue(output["strict"])
+        schema = output["schema"]
+        self.assertCountEqual(schema["required"], SearchOutput.model_fields)
+        self.assertFalse(schema["additionalProperties"])
+        self.assertIn({"type": "null"}, schema["properties"]["guests"]["anyOf"])
+
+    def test_other_providers_keep_portable_json_mode(self):
+        settings = response_settings("https://example.invalid/v1", "openai/gpt-oss-20b")
+        self.assertEqual(settings["response_format"], {"type": "json_object"})
+        self.assertNotIn("reasoning_effort", settings)
+
     def test_provider_fields_require_expected_types_and_ranges(self):
         for content in (
             '{"guests":"2"}',

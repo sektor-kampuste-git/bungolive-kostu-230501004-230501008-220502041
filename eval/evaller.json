@@ -364,6 +364,7 @@
     "expected_filters": {
       "question": "Helikopter pisti bilgisi doğrulanamıyor."
     },
+    "expected_question_terms": ["helikopter pisti"],
     "expected_ids": null
   },
   {
