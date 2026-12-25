@@ -372,8 +372,8 @@ En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, ki
 | Kontrol | Sonuç |
 |---|---|
 | Son başarılı GitHub Actions koşusu | 25 Aralık 2026 tarihli kontrolde başarılı koşu kaydı bulunamadı. |
-| Yerel `unittest`, 25 Aralık 2026 | **35/35 geçti** |
-| Yerel çevrimdışı eval, 25 Aralık 2026 | **30/30 geçti** |
+| Yerel `unittest`, 25 Aralık 2026, `c5b162d` | **39/39 geçti** |
+| Yerel çevrimdışı eval, 25 Aralık 2026, `c5b162d` | **30/30 geçti** |
 
 [`CI` iş akışı](.github/workflows/ci.yml) her push ve pull request için `unittest` ve çevrimdışı eval komutlarını çalıştıracak şekilde ayarlandı. Ders duyurusuna göre organizasyonun aylık Actions süresi dolduğu için değerlendirmede yerel test çıktıları kullanılabilir. [GitHub Actions geçmişi](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/actions)
 
