@@ -367,7 +367,7 @@ Ara koşuda toplam veya belirsiz bütçenin türü boş bırakıldı (E18, E19) 
 | RAG kaynak isabeti | Ölçülmedi | Beklenen parçalar için Recall@3 |
 | Açıklama sadakati | Ölçülmedi | İnsanla kalibre hakem ve kaynak karşılaştırması |
 | Güvenlik değerlendirmesi | Sekiz kontrol için mevcut test ve inceleme kanıtı | [Kontrol raporu ve açık doğrulamalar](docs/red_team.md) |
-| Yanıt süresi ve maliyet | E01 örneğinde 479 ms ve 1.369 token | [Ölçüm raporu](eval/reports/20261225T115124183467Z_live.json) |
+| Yanıt süresi ve maliyet | Canlı Render aramasında 964 ms ve 1.357 token | [Canlı ölçüm ve maliyet tablosu](#maliyet) |
 
 En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, kişi kapasitesi, zorunlu filtreler, bilinmeyen özellikler, geçersiz ilan kimliği, onaysız talep ve işletmeci yetki sınırı. Ek olarak rol bazlı erişim, iki oturum arasında veri ayrımı ve talep anında yeniden kontrol entegrasyon testleriyle doğrulanacaktır.
 
@@ -385,16 +385,16 @@ En az sekiz ağsız test hedeflenmektedir: tarih/gece hesabı, toplam ücret, ki
 
 ## Maliyet
 
-25 Aralık 2026 tarihli canlı E01 örneğinde Groq `openai/gpt-oss-20b` tek istekte 1.213 girdi tokenı ve 156 çıktı tokenı raporladı. Girdi tokenlarının 1.024'ü önbellekten geldi. Koşucu uçtan uca süreyi 479 ms olarak ölçtü. Ölçüm alanlarında yalnız token sayaçları ve süre tutulur. [Ölçüm raporu](eval/reports/20261225T115124183467Z_live.json)
+26 Aralık 2026 saat 00.08’de (Türkiye saati) `cfc367e` sürümünün canlı Render adresine bir sentetik Türkçe arama gönderildi. Groq `openai/gpt-oss-20b` için **1.213 girdi tokenı** ve **144 çıktı tokenı** ölçüldü. Girdinin 1.024 tokenı önbellekten, 189 tokenı normal girdiden geldi. İstek uçtan uca **964 ms** sürdü ve kaynak atıflı üç ilan döndürdü. Yanıttaki istek kimliği (`16b4d26e11ba418d9fbcedce8d283f8f`) Render günlüğündeki sayaçlarla eşleştirildi. [Render ölçüm günlüğü](https://dashboard.render.com/web/srv-dc21o9ff3r2c73e30grg/logs)
 
-25 Aralık 2026'da kontrol edilen tarife milyon token başına 0,17 USD girdi, 0,09 USD önbellekli girdi ve 0,36 USD çıktı. Birim fiyatlarla örnek işlem maliyeti hesaplandı. RAG yerel TF-IDF kullanır ve ayrı model çağrısı gerektirmez. [Groq model tarifesi](https://console.groq.com/docs/model/openai/gpt-oss-20b)
+26 Aralık 2026’da kontrol edilen tarife milyon token başına 0,17 USD normal girdi, 0,09 USD önbellekli girdi ve 0,36 USD çıktı. Önbellekli örnek için `(189 × 0,17 + 1.024 × 0,09 + 144 × 0,36) / 1.000.000` formülü kullanıldı. Önbelleksiz tahminde girdi tokenlarının tamamına 0,17 USD tarifesi uygulandı. RAG yerel TF-IDF kullanır ve ayrı model çağrısı gerektirmez. [Groq model tarifesi](https://console.groq.com/docs/model/openai/gpt-oss-20b)
 
 | Kalem | Örnek ücret karşılığı |
 |---|---:|
-| E01, ölçülen önbellek oranıyla bir arama | 0,00018045 USD |
-| E01, önbelleksiz bir arama | 0,00026237 USD |
-| 1.000 kullanıcı × 5 arama, E01 ile aynı önbellek oranı | 0,90 USD/ay |
-| 1.000 kullanıcı × 5 arama, önbelleksiz | 1,31 USD/ay |
+| Ölçülen önbellek oranıyla bir arama | 0,00017613 USD |
+| Önbelleksiz bir arama | 0,00025805 USD |
+| 1.000 kullanıcı × 5 arama, aynı önbellek oranıyla | 0,88 USD/ay |
+| 1.000 kullanıcı × 5 arama, önbelleksiz | 1,29 USD/ay |
 
 Aylık hesap tek sentetik vakanın token profiliyle yapılan projeksiyondur. Ücretsiz katman faturası, üretim ortalaması, ilk yükleme süresi, barındırma, depolama, ağ ve tekrar deneme maliyetleri bu örnekte ölçülmedi. Tam canlı koşu, daha geniş örneklem üzerinden hesap yapmayı sağlayacak. [Canlı test devir notu](docs/canli_test_devri.md)
 

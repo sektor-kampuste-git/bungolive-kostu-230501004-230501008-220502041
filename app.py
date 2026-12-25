@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from dotenv import load_dotenv
 from flask import Flask, Response, abort, after_this_request, jsonify, redirect, render_template, request, session, url_for
+from flask.logging import default_handler
 
 import ai_search
 import reservations
@@ -31,6 +32,8 @@ def create_app(database_path=None, demo_limit=None):
     on_render = os.getenv("RENDER") == "true"
     if on_render:
         app.logger.setLevel(INFO)
+        if default_handler in app.logger.handlers:
+            app.logger.propagate = False
     app.config["MAX_CONTENT_LENGTH"] = 4096
     app.config.update(
         SECRET_KEY=os.getenv("BUNGOLIVE_SESSION_KEY") or token_urlsafe(32),
