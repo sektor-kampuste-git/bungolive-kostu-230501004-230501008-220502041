@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yetkili paneli | Bungolive</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% include 'admin_header.html' %}
+  <main class="operator-page admin-catalog">
+    <h1>Hoşgeldiniz, {{ admin_name }}</h1>
+    <section aria-labelledby="admin-listings-title">
+      <h2 id="admin-listings-title">Bungalov ilanları</h2>
+      <form method="get" class="panel admin-search" role="search">
+        <label>İlan adı <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Örn. Çam Teras"></label>
+        <button type="submit">Ara</button>
+        {% if query %}<a class="home-link" href="{{ url_for('operator.admin_catalog') }}">Temizle</a>{% endif %}
+      </form>
+      <p role="status">{{ listings|length }} ilan bulundu.</p>
+      <div class="dashboard-listing-grid">
+        {% for listing in listings %}
+        <article class="panel dashboard-listing">
+          <a class="admin-listing-card" href="{{ url_for('operator.admin_detail', listing_id=listing.id) }}">
+            {% if listing.cover %}<div class="dashboard-listing-media"><img src="{{ listing.cover }}" alt="" loading="lazy"></div>{% endif %}
+            <div class="dashboard-listing-copy">
+              <span class="tag">{{ listing.area }}</span>
+              <h3>{{ listing.name }}</h3>
+              <p class="dashboard-listing-status">{{ 'Yayından kaldırıldı' if listing.archived_at else ('Yayımlanmadı' if listing.unpublished else 'Yayında') }}</p>
+            </div>
+          </a>
+        </article>
+        {% else %}
+        <p>Bu adla eşleşen ilan yok.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

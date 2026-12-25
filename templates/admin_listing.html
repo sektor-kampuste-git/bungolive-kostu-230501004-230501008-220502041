@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ listing.name }} | Yetkili paneli</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% include 'admin_header.html' %}
+  <main class="operator-page admin-detail">
+    <a class="home-link" href="{{ url_for('operator.admin_catalog') }}">← Tüm ilanlara dön</a>
+    <h1>{{ listing.name }}</h1>
+    {% if result == 'gonderildi' %}<p class="profile-notice" role="status">Düzenleme isteği ev sahibinin Mesajlar kutusuna gönderildi.</p>{% endif %}
+    {% if result == 'silindi' %}<p class="profile-notice" role="status">İlan yayından kaldırıldı.</p>{% endif %}
+    {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+    <div class="admin-detail-grid">
+      <div class="admin-detail-main">
+        <section class="panel" aria-labelledby="admin-facts">
+          <h2 id="admin-facts">İlan bilgileri</h2>
+          {% if photos %}
+          <div class="admin-gallery">
+            {% for photo in photos %}<a href="{{ photo }}"><img src="{{ photo }}" alt="{{ listing.name }} · Fotoğraf {{ loop.index }}" loading="lazy"></a>{% endfor %}
+          </div>
+          {% endif %}
+          <p class="admin-copy">{{ listing.description }}</p>
+          <dl class="admin-facts">
+            <div><dt>Bölge</dt><dd>{{ listing.area }}</dd></div>
+            <div><dt>Durum</dt><dd>{{ 'Yayından kaldırıldı' if listing.archived_at else ('Yayımlanmadı' if listing.unpublished else 'Yayında') }}</dd></div>
+            <div><dt>İlan sahibi</dt><dd>{{ listing.owner_name or 'Atanmamış' }}</dd></div>
+            <div><dt>Kapasite</dt><dd>{{ listing.capacity }} kişi</dd></div>
+            <div><dt>Gecelik fiyat</dt><dd>{{ '{:,}'.format(listing.nightly_price).replace(',', '.') }} ₺</dd></div>
+            <div><dt>Temizlik ücreti</dt><dd>{{ '{:,}'.format(listing.cleaning_fee).replace(',', '.') ~ ' ₺' if listing.cleaning_fee is not none else 'Bilinmiyor' }}</dd></div>
+          </dl>
+          <h3>Olanaklar</h3>
+          <dl class="admin-facts">
+            {% set labels = {1: 'Var', 0: 'Yok', none: 'Bilinmiyor'} %}
+            {% for key, label in features.items() %}<div><dt>{{ label }}</dt><dd>{{ labels[listing[key]] }}</dd></div>{% endfor %}
+          </dl>
+        </section>
+        <section class="panel listing-reviews" aria-labelledby="admin-reviews">
+          <h2 id="admin-reviews">Misafir yorumları</h2>
+          {% if reviews %}
+          <ul>
+            {% for review in reviews %}
+            <li>
+              <div><strong>{{ review.author }}</strong> <time datetime="{{ review.date.isoformat() }}">{{ review.date.strftime('%d.%m.%Y') }}</time></div>
+              <p>{{ review.body }}</p>
+              {% with reply=review %}{% include 'stay_review_reply.html' %}{% endwith %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}<p>Bu ilanda henüz yorum yok.</p>{% endif %}
+        </section>
+      </div>
+      <aside class="panel admin-actions" aria-labelledby="admin-actions-title">
+        <h2 id="admin-actions-title">İlan işlemleri</h2>
+        {% if listing.archived_at %}
+        <p>İlan yayından kaldırıldı.</p>
+        {% else %}
+        {% if listing.operator_id %}
+        <details{% if error %} open{% endif %}>
+          <summary>İlanın düzenlenmesi için istek gönder</summary>
+          <form method="post" action="{{ url_for('operator.admin_detail', listing_id=listing.id) }}">
+            <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+            <label>İlanda düzeltilmesini istediklerinizi belirtiniz:<textarea name="message" rows="5" required maxlength="{{ message_limit }}">{{ draft_message }}</textarea></label>
+            <button type="submit">Gönder</button>
+          </form>
+        </details>
+        {% else %}<p>Bu ilana henüz bir ev sahibi atanmadı.</p>{% endif %}
+        <details>
+          <summary class="admin-danger">İlanı sil</summary>
+          <p>İlan aramadan ve rezervasyondan kaldırılır. Bekleyen talepler reddedilir. Kabul edilmiş rezervasyonlar, yorumlar ve konuşma geçmişi korunur.</p>
+          <form method="post" action="{{ url_for('operator.admin_delete_listing', listing_id=listing.id) }}">
+            <input type="hidden" name="csrf" value="{{ session.operator_csrf }}">
+            <button type="submit" class="admin-danger-button" name="confirmed" value="1">Silmeyi onayla</button>
+          </form>
+        </details>
+        {% endif %}
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

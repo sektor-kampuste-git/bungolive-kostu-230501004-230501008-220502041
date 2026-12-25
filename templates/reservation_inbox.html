@@ -21,16 +21,25 @@
     {% if items %}
     <ul class="reservation-inbox">
       {% for item in items %}
+      {% if item.moderation %}
+      {% set target = url_for('operator.edit_request_message', request_id=item.reference) %}
+      {% else %}
       {% set thread_endpoint = ('operator.' if host else 'guest.') ~ ('inquiry' if item.inquiry else 'reservation_thread') %}
+      {% set target = url_for(thread_endpoint, reference=item.reference) %}
+      {% endif %}
       <li class="panel inbox-entry">
-        <a class="inbox-primary" href="{{ url_for(thread_endpoint, reference=item.reference) }}">
+        <a class="inbox-primary" href="{{ target }}">
           {% if item.cover %}
           <img class="inbox-cover" src="{{ item.cover.url }}" alt="" loading="lazy">
           {% else %}
           <span class="inbox-cover inbox-cover-placeholder" aria-hidden="true">{{ item.name[:1]|upper }}</span>
           {% endif %}
           <span class="inbox-listing">
-            {% if item.inquiry %}
+            {% if item.moderation %}
+            <strong>İlan düzenleme isteği</strong>
+            <span>{{ item.name }} · {{ item.admin_name }}</span>
+            <span class="inbox-message-preview">{{ item.preview }}</span>
+            {% elif item.inquiry %}
             <strong>{{ item.name }}</strong>
             {% if host %}<span>Misafir {{ item.username }}</span>{% endif %}
             <span class="inbox-message-preview">{{ item.preview }}</span>
@@ -49,7 +58,7 @@
         <div class="inbox-meta">
           <time datetime="{{ item.activity_date.isoformat() }}">{{ item.activity_date.strftime('%d.%m · %H:%M') }}</time>
           {% if item.unread_count %}<span class="unread-message-count" aria-label="{{ item.unread_count }} okunmamış mesaj">{{ item.unread_count }}</span>{% endif %}
-          {% if not item.inquiry %}<div class="inbox-actions">
+          {% if not item.inquiry and not item.moderation %}<div class="inbox-actions">
             <span class="request-status" data-status="{{ item.status }}">{{ statuses[item.status] }}</span>
             {% if item.cancellation_status == 'pending' %}
             <a class="request-cancel-link" href="{{ url_for(thread_endpoint, reference=item.reference, _anchor='iptal') }}">İptal isteği</a>

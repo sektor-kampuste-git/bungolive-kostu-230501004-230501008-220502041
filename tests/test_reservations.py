@@ -142,7 +142,7 @@ class ReservationTests(unittest.TestCase):
         client = self.app.test_client()
         home = client.get("/").get_data(as_text=True)
         self.assertIn('href="/giris">Giriş yap</a>', home)
-        self.assertNotIn(">Mesajlar</a>", home)
+        self.assertNotIn('data-unread-url="/hesap/mesajlar/okunmamis"', home)
         roles = client.get("/giris").get_data(as_text=True)
         self.assertIn('href="/hesap/giris?devam=anasayfa"', roles)
         self.assertIn('href="/isletmeci/giris"', roles)
@@ -157,7 +157,10 @@ class ReservationTests(unittest.TestCase):
         response = client.post(path, data={**data, "display_name": "  Beyza   Bayrak  "})
         self.assertEqual(response.headers["Location"], "/")
         self.assertIn("Hoş geldin, Beyza Bayrak", client.get("/").get_data(as_text=True))
-        self.assertIn('href="/hesap/mesajlar">Mesajlar</a>', client.get("/").get_data(as_text=True))
+        signed_in = client.get("/").get_data(as_text=True)
+        self.assertIn('href="/hesap/seyahatlerim"', signed_in)
+        self.assertIn('data-unread-url="/hesap/seyahatlerim/okunmamis"', signed_in)
+        self.assertEqual(signed_in.count('href="/hesap/mesajlar" data-unread-url="/hesap/mesajlar/okunmamis"'), 1)
         with client.session_transaction() as session:
             csrf = session["guest_csrf"]
         profile = {"csrf": csrf, "display_name": "Beyza", "city": "Sakarya", "email": "beyza@example.test",

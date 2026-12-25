@@ -1,0 +1,13 @@
+{% if item.stay_review %}
+<div id="yorum-{{ item.reference }}" class="stay-review">
+  <strong>Yorumun</strong><p>{{ item.stay_review }}</p>
+  {% with reply=item %}{% include 'stay_review_reply.html' %}{% endwith %}
+</div>
+{% elif item.status == 'accepted' and item.check_out <= today and item.cancellation_status != 'pending' %}
+<form id="yorum-{{ item.reference }}" class="stay-review" method="post" action="{{ url_for('guest.stay_review', reference=item.reference) }}">
+  <input type="hidden" name="csrf" value="{{ session.guest_csrf }}">
+  {% if review_return == 'trips' %}<input type="hidden" name="return_to" value="trips">{% endif %}
+  <label>Konaklama yorumun <textarea name="review" required maxlength="800" rows="3"></textarea></label>
+  <button type="submit" class="secondary">Yorumu gönder</button>
+</form>
+{% endif %}

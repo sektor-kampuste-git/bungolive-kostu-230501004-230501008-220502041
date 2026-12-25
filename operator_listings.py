@@ -14,13 +14,15 @@ from listing_photos import MAX_PHOTOS, demo_photo_files, gallery_override, publi
 LISTING_CONTENT_FIELDS = ("name", "area", "description", *FEATURES)
 
 
-def owned_listing(connection, operator_id, listing_id):
+def owned_listing(connection, operator_id, listing_id, *, include_archived=False):
     """Find a listing assigned to the current operator."""
     listing = connection.execute(
         """SELECT l.* FROM listings l
            JOIN operator_listings o ON o.listing_id = l.id
-           WHERE o.operator_id = ? AND l.id = ?""",
-        (operator_id, listing_id),
+           WHERE o.operator_id = ? AND l.id = ? AND (? = 1 OR NOT EXISTS (
+               SELECT 1 FROM archived_listings a WHERE a.listing_id = l.id
+           ))""",
+        (operator_id, listing_id, int(include_archived)),
     ).fetchone()
     if listing is None:
         abort(404)

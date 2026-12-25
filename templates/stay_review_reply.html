@@ -1,0 +1,6 @@
+{% if reply.reply_body %}
+<blockquote class="stay-review-reply">
+  <strong>{{ reply.reply_author }} · Ev sahibinin cevabı</strong>
+  <p>{{ reply.reply_body }}</p>
+</blockquote>
+{% endif %}

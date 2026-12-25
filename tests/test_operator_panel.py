@@ -53,6 +53,21 @@ class OperatorPanelTests(unittest.TestCase):
         self.assertIsNotNone(match, page)
         return match.group(1)
 
+    def admin_login(self):
+        result = self.app.test_cli_runner().invoke(
+            args=["create-admin", "test-admin", "--name", "Deniz Yetkili"],
+            input=f"{self.password}\n{self.password}\n",
+        )
+        self.assertEqual(result.exit_code, 0, result.output)
+        path = "/isletmeci/yonetim/giris"
+        self.client.get(path)
+        with self.client.session_transaction() as session:
+            csrf = session["operator_csrf"]
+        result = self.client.post(path, data={"csrf": csrf, "username": "test-admin", "password": self.password})
+        self.assertEqual(result.location, "/isletmeci/yonetim/ilanlar")
+        with self.client.session_transaction() as session:
+            return session["operator_csrf"]
+
     def reservation(self, listing_id, *, guest_client=None, start=None, note=""):
         guest_client = guest_client or self.guest_client
         with guest_client.session_transaction() as session:
@@ -93,6 +108,104 @@ class OperatorPanelTests(unittest.TestCase):
         self.assertEqual(self.client.post(f"/isletmeci/talepler/{other}", data={
             "csrf": csrf, "decision": "accepted",
         }).status_code, 404)
+
+    def test_admin_search_detail_and_private_owner_message(self):
+        public = self.app.test_client()
+        self.assertIn('href="/isletmeci/yonetim/giris">yetkili girişi</a>', public.get("/giris").get_data(as_text=True))
+        base = "/isletmeci/yonetim/ilanlar"
+        self.assertEqual(public.get(base).location, "/isletmeci/yonetim/giris")
+        reference, _ = self.reservation(1)
+        with closing(connect(self.database)) as connection, write_transaction(connection):
+            connection.execute("INSERT INTO stay_reviews (reference, body, created_at) VALUES (?, ?, ?)",
+                               (reference, "Temiz ve sessizdi.", "2026-01-02T10:00:00+00:00"))
+        owner_csrf = self.login()
+        self.assertEqual(self.client.get(base).status_code, 403)
+        self.assertEqual(self.client.post(base + "/1", data={"csrf": owner_csrf, "message": "Kontrol."}).status_code, 403)
+        auth = self.client.post("/isletmeci/yonetim/giris",
+                                data={"csrf": owner_csrf, "username": "test-operator", "password": self.password})
+        self.assertEqual(auth.status_code, 401)
+        csrf = self.admin_login()
+        catalog = self.client.get(base).get_data(as_text=True)
+        self.assertIn("Hoşgeldiniz, Deniz Yetkili", catalog)
+        self.assertIn("Orman Evi", catalog)
+        found = self.client.get(base, query_string={"q": "  GOL KIYISI "}).get_data(as_text=True)
+        self.assertIn("Göl Kıyısı", found)
+        self.assertNotIn("Orman Evi", found)
+        self.assertIn("Çam Teras", self.client.get(base, query_string={"q": "cam"}).get_data(as_text=True))
+        self.assertIn("Bu adla eşleşen ilan yok.", self.client.get(base, query_string={"q": "%_"}).get_data(as_text=True))
+        detail = self.client.get(base + "/1").get_data(as_text=True)
+        for value in ("Temiz ve sessizdi.", "Isıtmalı havuz", "cabin-1.webp", "İlanda düzeltilmesini istediklerinizi belirtiniz:"):
+            self.assertIn(value, detail)
+        self.assertEqual(self.client.get("/isletmeci/ilanlar/1/icerik").status_code, 404)
+        self.assertEqual(self.client.post(base + "/1", data={"message": "Kontrol."}).status_code, 400)
+        self.assertEqual(self.client.post(base + "/1", data={"csrf": csrf, "message": " "}).status_code, 400)
+        note = "Lütfen yeni dış mekân fotoğrafını ekleyin."
+        sent = self.client.post(base + "/1", data={"csrf": csrf, "message": note}, follow_redirects=True)
+        self.assertIn("Mesajlar kutusuna gönderildi", sent.get_data(as_text=True))
+        self.assertEqual(self.client.post(base + "/3", data={"csrf": csrf, "message": note}).status_code, 409)
+        self.login()
+        self.assertTrue(self.client.get("/isletmeci/mesajlar/okunmamis").json["unread"])
+        self.assertIn('aria-label="Mesajlar, okunmamış mesaj var"', self.client.get("/isletmeci/").get_data(as_text=True))
+        inbox = self.client.get("/isletmeci/mesajlar").get_data(as_text=True)
+        self.assertIn(note, inbox)
+        self.assertTrue(self.client.get("/isletmeci/mesajlar/okunmamis").json["unread"])
+        path = re.search(r'href="(/isletmeci/mesajlar/yetkili/[a-f0-9-]+)"', inbox).group(1)
+        message = self.client.get(path).get_data(as_text=True)
+        self.assertIn("Deniz Yetkili", message)
+        self.assertIn(note, message)
+        self.assertFalse(self.client.get("/isletmeci/mesajlar/okunmamis").json["unread"])
+        self.assertNotIn(note, self.guest_client.get("/hesap/mesajlar").get_data(as_text=True))
+        self.login("second-operator")
+        self.assertFalse(self.client.get("/isletmeci/mesajlar/okunmamis").json["unread"])
+        self.assertNotIn(note, self.client.get("/isletmeci/mesajlar").get_data(as_text=True))
+        self.assertEqual(self.client.get(path).status_code, 404)
+
+    def test_operator_indicator_tracks_unopened_guest_threads_and_new_replies(self):
+        with self.guest_client.session_transaction() as session:
+            guest_csrf = session["guest_csrf"]
+        inquiry = self.guest_client.post("/hesap/ilanlar/1/mesaj", data={
+            "csrf": guest_csrf, "message_id": str(uuid4()), "message": "Otopark var mı?",
+        })
+        self.assertEqual(inquiry.status_code, 303)
+        reference, _ = self.reservation(1, note="Geç giriş yapabilir miyiz?")
+        csrf = self.login()
+        status_path = "/isletmeci/mesajlar/okunmamis"
+        thread = f"/isletmeci/mesajlar/{reference}"
+        self.assertTrue(self.client.get(status_path).json["unread"])
+        self.assertEqual(self.client.get(thread).status_code, 200)
+        self.assertTrue(self.client.get(status_path).json["unread"])
+        self.assertEqual(self.client.get(inquiry.location.replace("/hesap/", "/isletmeci/", 1)).status_code, 200)
+        self.assertFalse(self.client.get(status_path).json["unread"])
+        self.assertEqual(self.client.post(thread, data={"csrf": csrf, "message_id": str(uuid4()),
+                                                        "message": "Evet, yapabilirsiniz."}).status_code, 303)
+        self.assertFalse(self.client.get(status_path).json["unread"])
+        self.assertEqual(self.guest_client.post(f"/hesap/mesajlar/{reference}", data={
+            "csrf": guest_csrf, "message_id": str(uuid4()), "message": "Teşekkürler.",
+        }).status_code, 303)
+        self.assertTrue(self.client.get(status_path).json["unread"])
+
+    def test_admin_delete_removes_public_listing_and_preserves_history(self):
+        accepted, _ = self.reservation(1)
+        pending, terms = self.reservation(1, start=date.today() + timedelta(days=7))
+        token = self.login()
+        self.assertEqual(self.client.post(f"/isletmeci/talepler/{accepted}",
+                                          data={"csrf": token, "decision": "accepted"}).status_code, 303)
+        csrf = self.admin_login()
+        path = "/isletmeci/yonetim/ilanlar/1/sil"
+        self.assertEqual(self.client.get(path).status_code, 405)
+        self.assertEqual(self.client.post(path, data={"csrf": csrf}).status_code, 400)
+        self.assertEqual(self.client.post(path, data={"confirmed": "1"}).status_code, 400)
+        self.assertEqual(self.client.post(path, data={"csrf": csrf, "confirmed": "1"}).status_code, 303)
+        self.assertEqual(self.client.post(path, data={"csrf": csrf, "confirmed": "1"}).status_code, 303)
+        public = self.app.test_client()
+        self.assertNotIn(1, {item["id"] for item in public.get("/api/listings").json["listings"]})
+        self.assertEqual(public.get("/api/listings/1/calendar").status_code, 404)
+        self.assertEqual(public.post("/api/reservation-quote", json=terms).status_code, 409)
+        self.assertEqual(self.guest_client.get("/hesap/ilanlar/1/mesaj").status_code, 404)
+        self.assertIn("İlan yayından kaldırıldı.", self.guest_client.get(f"/hesap/mesajlar/{pending}").get_data(as_text=True))
+        self.assertIn("Talep kabul edildi", self.guest_client.get(f"/hesap/mesajlar/{accepted}").get_data(as_text=True))
+        self.login()
+        self.assertEqual(self.client.get("/isletmeci/ilanlar/1/icerik").status_code, 404)
 
     def test_listing_message_survives_signup_and_is_shared_without_a_reservation(self):
         guest = self.app.test_client()
@@ -148,30 +261,95 @@ class OperatorPanelTests(unittest.TestCase):
             self.assertEqual(self.client.post("/isletmeci" + thread_path, data={
                 "csrf": csrf, "message": text, "message_id": str(uuid4()),
             }).status_code, 303)
-        self.assertIn('aria-label="2 okunmamış mesaj"', self.guest_client.get("/").get_data(as_text=True))
+        self.assertIn('aria-label="Mesajlar, 2 okunmamış mesaj"', self.guest_client.get("/").get_data(as_text=True))
+        unread_path = "/hesap/mesajlar/okunmamis"
+        self.assertEqual(self.guest_client.get(unread_path).json, {"unread": True, "count": 2})
+        self.assertEqual(self.app.test_client().get(unread_path).status_code, 401)
         self.assertIn('aria-label="2 okunmamış mesaj"', self.guest_client.get("/hesap/mesajlar").get_data(as_text=True))
         self.assertIn("<strong>Orman Bungalovları</strong>", self.guest_client.get("/hesap" + thread_path).get_data(as_text=True))
-        self.assertNotIn('aria-label="2 okunmamış mesaj"', self.guest_client.get("/").get_data(as_text=True))
+        self.assertNotIn('aria-label="Mesajlar, 2 okunmamış mesaj"', self.guest_client.get("/").get_data(as_text=True))
+        self.assertEqual(self.guest_client.get(unread_path).json, {"unread": False, "count": 0})
 
     def test_reviews_are_limited_to_completed_stays_and_grouped_by_owned_listing(self):
         reference, _ = self.reservation(1)
         path = f"/hesap/taleplerim/{reference}/yorum"
+        api = "/api/listings/1/reviews"
+        trips = "/hesap/seyahatlerim"
         with self.guest_client.session_transaction() as session:
             guest_csrf = session["guest_csrf"]
         data = {"csrf": guest_csrf, "review": "Sessiz ve rahat bir konaklamaydı."}
         self.assertEqual(self.guest_client.post(path, data=data).status_code, 409)
+        self.assertIsNone(self.guest_client.get(api).json["review_url"])
+        self.assertNotIn("Orman Evi", self.guest_client.get(trips).get_data(as_text=True))
+        self.assertEqual(self.app.test_client().get(trips).location, "/hesap/giris")
         self.login()
         with closing(connect(self.database)) as connection, write_transaction(connection):
             connection.execute("UPDATE reservation_requests SET status = 'accepted', check_in = ?, check_out = ? WHERE reference = ?",
                                ((date.today() - timedelta(days=1)).isoformat(), date.today().isoformat(), reference))
-        self.assertEqual(self.guest_client.post(path, data=data).status_code, 303)
+        self.assertEqual(self.guest_client.get(api).json["review_url"], f"{trips}#yorum-{reference}")
+        trip_page = self.guest_client.get(trips).get_data(as_text=True)
+        self.assertIn("Orman Evi", trip_page)
+        self.assertIn("Konaklama yorumun", trip_page)
+        self.assertIsNone(self.app.test_client().get(api).json["review_url"])
+        saved = self.guest_client.post(path, data={**data, "return_to": "trips"})
+        self.assertEqual(saved.location, f"{trips}#yorum-{reference}")
+        self.assertIn(data["review"], self.guest_client.get(trips).get_data(as_text=True))
         self.assertEqual(self.guest_client.post(path, data={**data, "review": "İkinci yorum"}).status_code, 303)
+        self.assertIn(data["review"], self.guest_client.get("/hesap/taleplerim").get_data(as_text=True))
+        published = self.guest_client.get(api).json
+        self.assertIsNone(published["review_url"])
+        self.assertEqual([entry["body"] for entry in published["reviews"]], [data["review"]])
+        self.assertEqual(self.app.test_client().get(api).json, published)
         reports = self.client.get("/isletmeci/?bolum=yorumlar").get_data(as_text=True)
         self.assertLess(reports.index("Orman Evi"), reports.index(data["review"]))
         self.assertLess(reports.index(data["review"]), reports.index("Aylık ilan tercihleri"))
         self.assertNotIn("İkinci yorum", reports)
         self.login("second-operator")
         self.assertNotIn(data["review"], self.client.get("/isletmeci/?bolum=yorumlar").get_data(as_text=True))
+        self.assertEqual(self.client.get(api).status_code, 404)
+
+    def test_review_reply_is_visible_to_guest_admin_and_public_with_private_notifications(self):
+        reference, _ = self.reservation(1)
+        trips = "/hesap/seyahatlerim"
+        trip_indicator = trips + "/okunmamis"
+        dashboard = "/isletmeci/"
+        reviews = dashboard + "?bolum=yorumlar"
+        owner_indicator = "/isletmeci/yorumlar/okunmamis"
+        reply_path = f"/isletmeci/yorumlar/{reference}/cevap"
+        with self.guest_client.session_transaction() as session:
+            guest_csrf = session["guest_csrf"]
+        self.assertNotIn("data-trip-review", self.guest_client.get(trips).get_data(as_text=True))
+        with closing(connect(self.database)) as connection, write_transaction(connection):
+            connection.execute("UPDATE reservation_requests SET status = 'accepted', check_in = ?, check_out = ? WHERE reference = ?",
+                               ((date.today() - timedelta(days=2)).isoformat(), (date.today() - timedelta(days=1)).isoformat(), reference))
+        self.assertIn("data-trip-review", self.guest_client.get(trips).get_data(as_text=True))
+        self.assertEqual(self.guest_client.post(f"/hesap/taleplerim/{reference}/yorum", data={
+            "csrf": guest_csrf, "review": "Sessiz bir konaklamaydı.", "return_to": "trips",
+        }).status_code, 303)
+        self.assertFalse(self.guest_client.get(trip_indicator).json["unread"])
+        other_csrf = self.login("second-operator")
+        self.assertFalse(self.client.get(owner_indicator).json["unread"])
+        self.assertEqual(self.client.post(reply_path, data={"csrf": other_csrf, "reply": "Başka ilan"}).status_code, 404)
+        owner_csrf = self.login()
+        self.assertTrue(self.client.get(owner_indicator).json["unread"])
+        self.assertIn('aria-label="Yorumlar, yeni yorum var"', self.client.get(dashboard).get_data(as_text=True))
+        self.assertIn("Cevabı gönder", self.client.get(reviews).get_data(as_text=True))
+        self.assertFalse(self.client.get(owner_indicator).json["unread"])
+        self.assertEqual(self.client.post(reply_path, data={"reply": "Eksik token"}).status_code, 400)
+        response = "Yeniden görüşmek üzere, teşekkürler."
+        self.assertEqual(self.client.post(reply_path, data={"csrf": owner_csrf, "reply": response}).status_code, 303)
+        self.assertEqual(self.client.post(reply_path, data={"csrf": owner_csrf, "reply": "İkinci cevap"}).status_code, 303)
+        self.assertTrue(self.guest_client.get(trip_indicator).json["unread"])
+        self.assertIn('aria-label="Seyahatlerim, yeni yorum cevabı var"', self.guest_client.get("/").get_data(as_text=True))
+        guest_trips = self.guest_client.get(trips).get_data(as_text=True)
+        self.assertLess(guest_trips.index("Sessiz bir konaklamaydı."), guest_trips.index(response))
+        self.assertFalse(self.guest_client.get(trip_indicator).json["unread"])
+        public = self.app.test_client().get("/api/listings/1/reviews").json
+        self.assertEqual(public["reviews"][0]["reply_body"], response)
+        admin_csrf = self.admin_login()
+        admin_page = self.client.get("/isletmeci/yonetim/ilanlar/1").get_data(as_text=True)
+        self.assertLess(admin_page.index("Sessiz bir konaklamaydı."), admin_page.index(response))
+        self.assertEqual(self.client.post(reply_path, data={"csrf": admin_csrf, "reply": "Yetkili"}).status_code, 403)
 
     def test_manually_closed_checkout_cannot_be_selected_for_a_quote(self):
         _, terms = self.reservation(1)

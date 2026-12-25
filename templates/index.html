@@ -10,6 +10,7 @@
   <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
   <script src="{{ url_for('static', filename='reservation_calendar.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% if account_role == 'guest' %}<script src="{{ url_for('static', filename='unread_messages.js') }}" defer></script>{% endif %}
 </head>
 <body>
   <header class="site-header homepage-header">
@@ -18,8 +19,16 @@
       <a href="#kesfet">Keşfet</a>
       <button type="button" id="favorites" class="secondary" aria-pressed="false" aria-controls="listings">♡ Favoriler</button>
       <a href="#sorular">Sık sorulan sorular</a>
-      {% if account_role %}
-      <a href="{{ url_for('guest.inbox' if account_role == 'guest' else 'operator.inbox') }}">Mesajlar</a>
+      {% if account_role == 'guest' %}
+      <a class="message-nav-link" href="{{ url_for('guest.trips') }}"
+         data-unread-url="{{ url_for('guest.unread_review_replies') }}" data-unread-name="Seyahatlerim"
+         data-unread-description="yeni yorum cevabı var"{% if unread_trip_replies %} aria-label="Seyahatlerim, yeni yorum cevabı var"{% endif %}>
+        <span class="guest-message-dot" data-unread-dot aria-hidden="true"{% if not unread_trip_replies %} hidden{% endif %}></span>
+        Seyahatlerim
+      </a>
+      {% include 'guest_messages_link.html' %}
+      {% elif account_role %}
+      <a href="{{ url_for('operator.inbox') }}">Mesajlar</a>
       {% endif %}
     </nav>
     {% if account_role %}
@@ -27,7 +36,6 @@
       <summary><span>Hoş geldin, {{ account_name }}</span><span class="disclosure-arrow" aria-hidden="true"></span></summary>
       <div class="homepage-account-links">
           {% if account_role == 'guest' %}
-      <a class="message-nav-link" href="{{ url_for('guest.inbox') }}">Mesajlar{% if unread_count %} <span class="unread-message-count" aria-label="{{ unread_count }} okunmamış mesaj">{{ unread_count }}</span>{% endif %}</a>
           <a href="{{ url_for('guest.requests') }}">Taleplerim</a>
           <a href="{{ url_for('guest.profile') }}">Profilim</a>
           {% else %}
@@ -194,6 +202,12 @@
       <div class="actions">
         <button type="button" id="listing-detail-reserve">Rezervasyon yap</button>
       </div>
+      <section class="listing-detail-reviews listing-reviews" aria-labelledby="listing-detail-reviews-title">
+        <h3 id="listing-detail-reviews-title">Misafir yorumları</h3>
+        <a class="action-link" id="listing-detail-write-review" hidden>Deneyimini yaz</a>
+        <p id="listing-detail-review-status" role="status"></p>
+        <ul id="listing-detail-reviews"></ul>
+      </section>
     </div>
   </dialog>
   <dialog id="reservation-dialog" aria-labelledby="reservation-title">

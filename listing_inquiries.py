@@ -4,7 +4,9 @@ from flask import abort, redirect, render_template, request, url_for
 
 from database import write_transaction
 from listing_photos import listing_gallery
-from reservation_threads import ISTANBUL, MESSAGE_LIMIT, as_datetime, mark_guest_messages_read, save_message
+from reservation_threads import (
+    ISTANBUL, MESSAGE_LIMIT, as_datetime, mark_guest_messages_read, mark_operator_thread_read, save_message,
+)
 
 
 def inquiries_for(connection, owner_id, *, host=False, reference=None):
@@ -36,7 +38,9 @@ def render_inquiry(connection, item, action, *, host=False, error=None, draft=""
             """SELECT sender, body, sent_at FROM listing_inquiry_messages
                WHERE reference = ? ORDER BY sent_at, id""", (item["reference"],),
         ).fetchall()
-        if not host:
+        if host:
+            mark_operator_thread_read(connection, item["operator_id"], "inquiry", item["reference"], messages)
+        else:
             mark_guest_messages_read(connection, item, messages, inquiry=True)
         for message in messages:
             date = as_datetime(message["sent_at"])
@@ -73,7 +77,8 @@ def listing_recipient(connection, listing_id):
     item = connection.execute(
         """SELECT l.id AS listing_id, l.name, l.source, o.operator_id
            FROM listings l LEFT JOIN operator_listings o ON o.listing_id = l.id
-           WHERE l.id = ? AND NOT EXISTS (SELECT 1 FROM unpublished_listings u WHERE u.listing_id = l.id)""",
+           WHERE l.id = ? AND NOT EXISTS (SELECT 1 FROM unpublished_listings u WHERE u.listing_id = l.id)
+             AND NOT EXISTS (SELECT 1 FROM archived_listings a WHERE a.listing_id = l.id)""",
         (listing_id,),
     ).fetchone()
     if item is None:

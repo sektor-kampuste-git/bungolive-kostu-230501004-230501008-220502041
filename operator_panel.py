@@ -13,6 +13,7 @@ from flask import Blueprint, Response, abort, current_app, jsonify, redirect, re
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from account_names import display_name
+from admin_listings import admin_account, edit_requests_for, register_admin_listings
 from database import INTEGRITY_ERRORS, connect, write_transaction
 from listing_inquiries import inquiries_for, inquiry_thread
 from listing_photos import (
@@ -25,8 +26,10 @@ from operator_listings import (
 from reservation_cancellations import handle_cancellation
 from reservation_decisions import MAX_REJECTION_REASON, OVERLAP_REASON, decide
 from reservation_threads import (
-    MESSAGE_LIMIT, owned_reservation, render_inbox, render_thread, reservations_for, save_message, timestamp,
+    MESSAGE_LIMIT, has_unread_operator_messages, message_text, owned_reservation, render_inbox, render_thread,
+    reservations_for, save_message, timestamp,
 )
+from stay_reviews import has_unread_reviews, mark_reviews_read, reviews_for
 from amenities import FEATURES
 
 ISTANBUL = ZoneInfo("Europe/Istanbul")
@@ -74,15 +77,17 @@ def register_operator_panel(app, database):
     def check_session():
         if not current_app.secret_key:
             abort(404)
-        if request.endpoint != "operator.login" and "operator_id" not in session:
-            return redirect(url_for("operator.login"))
+        if request.endpoint not in ("operator.login", "operator.admin_login") and "operator_id" not in session:
+            login_endpoint = "operator.admin_login" if request.path.startswith("/isletmeci/yonetim") else "operator.login"
+            return redirect(url_for(login_endpoint))
         if request.method == "POST":
             if request.endpoint == "operator.profile":
                 request.max_content_length = MAX_PHOTO_BYTES + 64 * 1024
             elif request.endpoint in ("operator.new_listing", "operator.edit_listing"):
                 request.max_content_length = MAX_PHOTOS * MAX_PHOTO_BYTES + 64 * 1024
                 request.max_form_parts = 32
-            elif request.endpoint in ("operator.reservation_thread", "operator.decision", "operator.inquiry"):
+            elif request.endpoint in ("operator.reservation_thread", "operator.decision", "operator.inquiry",
+                                      "operator.admin_detail", "operator.review_reply"):
                 request.max_content_length = 16 * 1024
             token = session.get("operator_csrf", "")
             submitted = request.form.get("csrf", "")
@@ -95,25 +100,31 @@ def register_operator_panel(app, database):
         return response
 
     @panel.route("/giris", methods=["GET", "POST"])
+    @panel.route("/yonetim/giris", endpoint="admin_login", methods=["GET", "POST"])
     def login():
+        administrator_login = request.endpoint == "operator.admin_login"
         error = None
         username = ""
         if request.method == "POST":
             username = request.form.get("username", "").strip().lower()
             with closing(connect(database)) as connection:
                 operator = connection.execute(
-                    "SELECT id, password_hash FROM operators WHERE username = ?",
+                    """SELECT o.id, o.password_hash, a.operator_id AS administrator FROM operators o
+                       LEFT JOIN administrators a ON a.operator_id = o.id WHERE o.username = ?""",
                     (username,),
                 ).fetchone()
             password_hash = operator["password_hash"] if operator else dummy_hash
-            if check_password_hash(password_hash, request.form.get("password", "")) and operator:
+            if (check_password_hash(password_hash, request.form.get("password", "")) and operator
+                    and (not administrator_login or operator["administrator"] is not None)):
                 session.clear()
                 session.update(operator_id=operator["id"], operator_csrf=token_urlsafe())
-                return redirect(url_for("operator.dashboard"), code=303)
+                endpoint = "operator.admin_catalog" if operator["administrator"] is not None else "operator.dashboard"
+                return redirect(url_for(endpoint), code=303)
             error = "Kullanıcı adı veya parola geçersiz."
         if "operator_csrf" not in session:
             session["operator_csrf"] = token_urlsafe()
-        return render_template("operator_login.html", error=error, username=username), 401 if error else 200
+        return render_template("operator_login.html", error=error, username=username,
+                               administrator_login=administrator_login), 401 if error else 200
 
     @panel.get("/")
     def dashboard():
@@ -125,7 +136,7 @@ def register_operator_panel(app, database):
         reviews_by_listing = {}
         with closing(connect(database)) as connection:
             if is_admin(connection, session["operator_id"]):
-                return redirect(url_for("operator.review_queue"))
+                return redirect(url_for("operator.admin_catalog"))
             account = connection.execute(
                 """SELECT o.username, COALESCE(o.display_name, o.username) AS name, p.operator_id AS avatar FROM operators o
                    LEFT JOIN operator_profiles p ON p.operator_id = o.id WHERE o.id = ?""",
@@ -134,13 +145,15 @@ def register_operator_panel(app, database):
             if account is None:
                 session.clear()
                 return redirect(url_for("operator.login"))
+            unread_messages = has_unread_operator_messages(connection, session["operator_id"])
             listings = [dict(row) for row in connection.execute(
-                """SELECT l.id, l.name, l.area, l.source, u.listing_id AS unpublished,
+                """SELECT l.id, l.name, l.area, l.source, u.listing_id AS unpublished, a.archived_at,
                           CASE WHEN EXISTS (
                               SELECT 1 FROM listing_revisions r WHERE r.listing_id = l.id AND r.status = 'pending'
                           ) THEN 1 ELSE 0 END AS under_review
                    FROM listings l JOIN operator_listings o ON o.listing_id = l.id
                    LEFT JOIN unpublished_listings u ON u.listing_id = l.id
+                   LEFT JOIN archived_listings a ON a.listing_id = l.id
                    WHERE o.operator_id = ? ORDER BY l.name""",
                 (session["operator_id"],),
             ).fetchall()]
@@ -164,16 +177,11 @@ def register_operator_panel(app, database):
                 key=lambda item: item["status"] != "pending",
             )
             if section == "yorumlar":
-                for review in connection.execute(
-                    """SELECT r.listing_id, v.body, v.created_at, COALESCE(g.display_name, g.username) AS author
-                       FROM stay_reviews v JOIN reservation_requests r ON r.reference = v.reference
-                       JOIN operator_listings o ON o.listing_id = r.listing_id
-                       JOIN guest_reservations gr ON gr.reference = r.reference JOIN guests g ON g.id = gr.guest_id
-                       WHERE o.operator_id = ? ORDER BY v.created_at DESC, v.reference""", (session["operator_id"],),
-                ):
-                    reviews_by_listing.setdefault(review["listing_id"], []).append({
-                        **dict(review), "date": datetime.fromisoformat(review["created_at"]).astimezone(ISTANBUL).date(),
-                    })
+                reviews = reviews_for(connection, operator_id=session["operator_id"])
+                for review in reviews:
+                    reviews_by_listing.setdefault(review["listing_id"], []).append(review)
+                mark_reviews_read(connection, session["operator_id"], reviews)
+            unread_reviews = has_unread_reviews(connection, session["operator_id"])
         now = datetime.now(ISTANBUL)
         current_month = now.strftime("%Y-%m")
         month = request.args.get("ay", current_month)
@@ -184,6 +192,9 @@ def register_operator_panel(app, database):
                                month=month, activity_total=activity_total, activity=activity,
                                statuses=statuses, account_name=account["name"], avatar=account["avatar"], features=FEATURES,
                                pending_count=sum(item["status"] == "pending" for item in requests),
+                               unread_messages=unread_messages,
+                               unread_reviews=unread_reviews,
+                               reply_notice=session.pop("reply_notice", None) if section == "yorumlar" else None,
                                reviews_by_listing=reviews_by_listing,
                                month_options=month_options(requests, now, month))
 
@@ -357,8 +368,7 @@ def register_operator_panel(app, database):
     @panel.get("/yonetim")
     def review_queue():
         with closing(connect(database)) as connection:
-            if not is_admin(connection, session["operator_id"]):
-                abort(403)
+            account = admin_account(connection)
             published_fields = ", ".join(f"l.{key} AS published_{key}" for key in LISTING_CONTENT_FIELDS)
             revisions = [dict(row) for row in connection.execute(
                 f"""SELECT r.*, {published_fields}, u.listing_id AS unpublished,
@@ -372,7 +382,7 @@ def register_operator_panel(app, database):
                     "SELECT id FROM listing_photos WHERE revision_reference = ? ORDER BY position",
                     (revision["reference"],),
                 ).fetchall()
-        return render_template("admin_reviews.html", revisions=revisions, features=FEATURES)
+        return render_template("admin_reviews.html", revisions=revisions, features=FEATURES, admin_name=account["name"])
 
     @panel.get("/yonetim/fotograflar/<uuid:photo_id>")
     def review_photo(photo_id):
@@ -436,7 +446,44 @@ def register_operator_panel(app, database):
         with closing(connect(database)) as connection:
             operator_id = session["operator_id"]
             return render_inbox(connection, reservations_for(connection, operator_id=operator_id), host=True,
-                                inquiries=inquiries_for(connection, operator_id, host=True))
+                                inquiries=inquiries_for(connection, operator_id, host=True),
+                                edit_requests=edit_requests_for(connection, operator_id))
+
+    @panel.get("/mesajlar/okunmamis")
+    def unread_messages():
+        with closing(connect(database)) as connection:
+            return jsonify(unread=has_unread_operator_messages(connection, session["operator_id"]))
+
+    @panel.get("/yorumlar/okunmamis")
+    def unread_reviews():
+        with closing(connect(database)) as connection:
+            return jsonify(unread=has_unread_reviews(connection, session["operator_id"]))
+
+    @panel.post("/yorumlar/<uuid:reference>/cevap")
+    def review_reply(reference):
+        operator_id = session["operator_id"]
+        with closing(connect(database)) as connection, write_transaction(connection):
+            if is_admin(connection, operator_id):
+                abort(403)
+            review = connection.execute(
+                """SELECT v.reference FROM stay_reviews v JOIN reservation_requests r ON r.reference = v.reference
+                   JOIN operator_listings o ON o.listing_id = r.listing_id
+                   WHERE o.operator_id = ? AND v.reference = ?""", (operator_id, str(reference)),
+            ).fetchone()
+            if review is None:
+                abort(404)
+            try:
+                body = message_text(request.form.get("reply", ""))
+            except ValueError:
+                session["reply_notice"] = f"Cevap 1–{MESSAGE_LIMIT} karakter olmalı."
+            else:
+                saved = connection.execute(
+                    """INSERT INTO stay_review_replies (reference, operator_id, body, created_at)
+                       VALUES (?, ?, ?, ?) ON CONFLICT (reference) DO NOTHING""",
+                    (str(reference), operator_id, body, timestamp()),
+                )
+                session["reply_notice"] = "Cevabın yayımlandı." if saved.rowcount else "Bu yoruma zaten cevap verdin."
+        return redirect(url_for("operator.dashboard", bolum="yorumlar", _anchor=f"yorum-{reference}"), code=303)
 
     @panel.route("/mesajlar/ilan/<uuid:reference>", methods=["GET", "POST"])
     def inquiry(reference):
@@ -504,7 +551,7 @@ def register_operator_panel(app, database):
         session.clear()
         return redirect(url_for("index"), code=303)
 
-    def create_account(username, listing_ids=(), *, administrator=False):
+    def create_account(username, listing_ids=(), *, administrator=False, name=None):
         username = username.strip().lower()
         if not re.fullmatch(r"[a-z0-9_.-]{3,64}", username):
             raise click.ClickException("Kullanıcı adı 3–64 harf, rakam, nokta, tire veya alt çizgi içermeli.")
@@ -512,10 +559,14 @@ def register_operator_panel(app, database):
         if not 12 <= len(password) <= 128:
             raise click.ClickException("Parola 12–128 karakter olmalı.")
         try:
+            name = display_name(name) if name is not None else None
+        except ValueError as error:
+            raise click.ClickException(str(error)) from error
+        try:
             with closing(connect(database)) as connection, write_transaction(connection):
                 operator_id = connection.execute(
-                    "INSERT INTO operators (username, password_hash) VALUES (?, ?) RETURNING id",
-                    (username, generate_password_hash(password)),
+                    "INSERT INTO operators (username, password_hash, display_name) VALUES (?, ?, ?) RETURNING id",
+                    (username, generate_password_hash(password), name),
                 ).fetchone()["id"]
                 if listing_ids:
                     connection.executemany(
@@ -536,8 +587,10 @@ def register_operator_panel(app, database):
 
     @app.cli.command("create-admin")
     @click.argument("username")
-    def create_admin(username):
-        create_account(username, administrator=True)
+    @click.option("--name", help="Yönetici panelinde gösterilecek ad.")
+    def create_admin(username, name):
+        create_account(username, administrator=True, name=name)
         click.echo("Yönetici hesabı oluşturuldu.")
 
+    register_admin_listings(panel, database)
     app.register_blueprint(panel)
