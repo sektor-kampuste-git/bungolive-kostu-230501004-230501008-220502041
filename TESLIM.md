@@ -27,7 +27,7 @@
 
 | Ekip üyesi | Repodaki katkı | GitHub kaydı |
 |---|---|---|
-| Beyza Bayrak | Misafir akışı, ilan karşılaştırma, rezervasyon ekranları | [PR #1](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/1) |
+| Beyza Bayrak | Misafir akışı, ilan karşılaştırma, rezervasyon ve mesajlaşma, yönetici paneli, Seyahatlerim, konaklama yorumları ve yanıtları, bildirimler ve sesli demo videosu | [PR #1](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/1), [PR #3](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/3), [Sesli demo](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/f84b1f6f45120df40c1a482973498ef3ec07001f) |
 | Gürel Bilgin | TF-IDF önerileri, 30 vakalık veri seti, canlı ve çevrimdışı eval raporları | [PR #2](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/pull/2) |
 | Sudenaz Gündoğdu | İşletmeci paneli ve ilan yönetimi, Pydantic doğrulamaları, CI ve canlı eval düzeltmeleri | [İşletmeci paneli](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cf74c0a), [doğrulama](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/cb2e7fa), [canlı eval güncellemesi](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/commit/c067cc6) |
 
