@@ -5,7 +5,7 @@
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
 **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-**Teslim biçimi:** Yerel uygulama · [**Demo videosu (2 dk 8 sn)**](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4) · **Canlı demo:** Askıda
+**Teslim biçimi:** Yerel uygulama · [**Canlı Render demosu**](https://bungolive-demo.onrender.com/) · [**Demo videosu (2 dk 8 sn)**](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4)
 
 [Teslim dosyası](TESLIM.md) · [Teslim PDF’i](output/pdf/Bungolive-Teslim-Raporu.pdf) · [Kullanım senaryosu](docs/kullanim_senaryosu.md) · [Model kartı](docs/model_karti.md) · [Canlı test devir notu](docs/canli_test_devri.md)
 
@@ -110,15 +110,17 @@ Otomatik kontrolleri proje klasöründen çalıştır:
 3. Uygulama başlarken `bungolive` şemasını ve eksik sentetik ilanları oluşturur. Şema yalnızca sunucu bağlantısıyla kullanılır. Supabase Data API ayarlarında bu şemayı açmaya gerek yoktur.
 4. Aynı PostgreSQL adresiyle `create-operator` komutunu çalıştır. Önizlemede misafir talebi gönder, işletmeci olarak kabul et ve servisi yeniden başlattıktan sonra talebin ve kapalı gecenin korunduğunu doğrula.
 
-Boş veritabanı sentetik kayıtlarla başlar. Var olan SQLite dosyasındaki kayıtlar otomatik aktarılmaz. Render'da **New → Blueprint** ile ortak repoyu bağla, `main` dalını seç ve **Blueprint Path** alanına `render.preview.yaml` yaz. Blueprint bir **Free** web servisi oluşturur, Supabase bağlantı adresini kurulumda ister ve önizleme için ayrı bir oturum anahtarı üretir. Askıdaki misafir demosu aynı dalın `render.yaml` dosyasını kullanır.
+Boş veritabanı sentetik kayıtlarla başlar. Var olan SQLite dosyasındaki kayıtlar otomatik aktarılmaz. Render'da **New → Blueprint** ile ortak repoyu bağla, `main` dalını seç ve **Blueprint Path** alanına `render.preview.yaml` yaz. Blueprint bir **Free** web servisi oluşturur, Supabase bağlantı adresini kurulumda ister ve önizleme için ayrı bir oturum anahtarı üretir. Canlı misafir demosu aynı dalın `render.yaml` dosyasını kullanır.
 
 Yerel PostgreSQL 18 üzerinde hesap açma, talep gönderme, tekrar gönderim, kabul ve yeniden başlatma sonrası kalıcılık doğrulandı. Supabase Session pooler üzerinden şema kurulumu, dört demo ilanı, talep ve işletmeci kabulü de doğrulandı. Supabase testinde geçici talep, işletmeci ve takvim değişikliği test sonunda geri alındı.
 
 ## İsteğe bağlı Render yayını
 
+25 Aralık 2026’da canlı ana sayfanın giriş olmadan açıldığı ve standart filtrelerin 20 sentetik ilanlık katalogda çalıştığı doğrulandı. Render servisi **Free** planda. Canlı Türkçe AI araması model ayarları eklenene kadar devre dışı. [Canlı demo](https://bungolive-demo.onrender.com/)
+
 1. Render panosunda **New → Blueprint** seç ve ortak GitHub reposunun `main` dalını bağla. Özel repo için Render GitHub uygulamasına bu repo erişimini ver.
 2. Repo kökündeki `render.yaml`, ücretsiz web servisini Waitress ile başlatır. Render, `/healthz` üzerinden uygulamanın açıldığını kontrol eder.
-3. İlk dağıtım bittiğinde Render URL’sini gizli pencerede aç. Ana sayfanın ve `/api/listings` adresinin dört demo ilanını sunduğunu doğrula.
+3. Dağıtım bittiğinde Render URL’sini gizli pencerede aç. Ana sayfanın ve `/api/listings` adresinin 20 demo ilanını sunduğunu doğrula.
 
 SQLite dosyası geçici disktedir. Yeni dağıtım veya yeniden başlatma sonrasında uygulama sentetik ilanları yeniden oluşturur. Ücretsiz servis boşta kaldığında uykuya geçebilir. Açık demo standart filtrelerle çalışır. Özel test ortamında AI aramasını açmak için model ayarlarını Render servisinin ortam değişkenlerine ekle.
 
@@ -237,7 +239,7 @@ flowchart TD
 | Model erişimi | OpenAI uyumlu istemci | Sağlayıcıyı yapılandırmayla değiştirme |
 | Sağlayıcı hedefleri | OpenRouter + Groq | Aynı akışı iki sağlayıcıda test etme |
 | İzler | Anonimleştirilmiş JSONL + örnek rapor | Gecikme, kaynak, token ve maliyet takibi |
-| Yayın | Render Web Service hedefi | Flask demosu için ücretsiz barındırma |
+| Yayın | Render Web Service, Free | Girişsiz keşif demosu ve standart filtreler |
 | CI | GitHub Actions + `unittest` | Yerel testlerle aynı birim testleri ve çevrimdışı eval |
 
 Ücretsiz katmanların güncel limitleri ve teknik uygunluğu yayın öncesinde kontrol edilecektir. Supabase bağlantıları oturumlar arasında kullanıcı verisi sızdırmayacak şekilde kurulacaktır; ayrıcalıklı anahtarlar istemciye verilmez.

@@ -1,7 +1,7 @@
 # Bungolive teslim dosyası
 
 - **Ders** Bulut Bilişim ve Yapay Zeka Teknolojileri
-- **Teslim ortamı** GitHub `main` dalı ve yerel Flask uygulaması
+- **Teslim ortamı** GitHub `main` dalı, yerel Flask uygulaması ve [canlı Render demosu](https://bungolive-demo.onrender.com/)
 - **Ekip** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
 ## Değerlendirici için
@@ -10,7 +10,7 @@
 2. [Kullanım senaryosunda](docs/kullanim_senaryosu.md) misafir, işletmeci ve yönetici akışını izle. Standart filtreler ve demo rezervasyon için harici hesap gerekmez. Türkçe AI araması için README’deki sağlayıcı ayarlarını kullan.
 3. [Model kartında](docs/model_karti.md) verinin kapsamını, önerilerin kaynağını ve model sınırlarını incele. [Güvenlik kontrollerinde](docs/red_team.md) doğrulanan davranışlar ve açık kalan kontroller yer alır.
 4. [CI ve yerel test sonuçlarını](README.md#ci-ve-yerel-test-sonuçları) ve [eval raporlarını](eval/reports) incele. GitHub Actions organizasyon kotası nedeniyle değerlendirici yerel sonuçlara bakabilir.
-5. [Teslim dosyasının PDF çıktısını](output/pdf/Bungolive-Teslim-Raporu.pdf) ve [2 dakika 8 saniyelik demo videosunu](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4) aç.
+5. Girişsiz canlı keşifi [Render demosunda](https://bungolive-demo.onrender.com/) dene. Standart filtreler açık. Türkçe AI araması model ayarını bekliyor. [Teslim dosyasının PDF çıktısı](output/pdf/Bungolive-Teslim-Raporu.pdf) ve [2 dakika 8 saniyelik demo videosu](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4) da repoda bulunur.
 
 ## Yerel test sonuçları
 
@@ -37,7 +37,7 @@
 |---|---|---|---|
 | 1 | Tipli ve doğrulanmış çıktılar | **Karşılanıyor.** Pydantic kişi sayısı, bütçe, tarih biçimi, olanak tipleri ve kaynak eşleşmesini doğruluyor. | [Şema](ai_schemas.py), [arama kuralları](search.py), [şema testleri](tests/test_ai_schemas.py) |
 | 2 | Türkçe RAG veya araç/MCP | **RAG ile karşılanıyor.** TF-IDF, sentetik Türkçe ilan parçalarını sıralıyor. Öneride ilan kimliği ve kaynak parça numarası gösteriliyor. | [RAG kodu](rag.py), [arayüz](static/app.js), [kaynak testleri](tests/test_rag.py) |
-| 3 | Ücretsiz dağıtım ve gizli ayarlar | **Kısmi.** Yerel Flask demosu çalışıyor. Model ayarları ortam değişkenlerinden okunuyor. Render askıda ve girişsiz canlı URL sunulmuyor. | [Yerel kurulum](README.md#yerel-prototipi-çalıştırma), [Render yapılandırması](render.yaml), [ortam değişkenleri örneği](.env.example) |
+| 3 | Ücretsiz dağıtım ve gizli ayarlar | **Girişsiz demo yayında.** Render Free üzerinde 20 sentetik ilan ve standart filtreler erişilebilir. Model ayarları ortam değişkenlerinden okunuyor. Canlı AI araması için sağlayıcı ayarı açık. | [Canlı demo](https://bungolive-demo.onrender.com/), [Render yapılandırması](render.yaml), [ortam değişkenleri örneği](.env.example) |
 | 4 | Eval, güvenlik testi, izler ve CI | **Kısmi.** 30 sentetik vaka, 5 zorlayıcı örnek, tarihli raporlar ve token/süre ölçümü var. Son kodun tam canlı koşusu, insan hakemi kalibrasyonu ve bazı güvenlik testleri açık. CI yapılandırıldı. Kota nedeniyle yerel test sonuçları belgelendi. | [Vaka seti](eval/evaller.json), [koşucu](eval/eval_calistir.py), [raporlar](eval/reports), [güvenlik raporu](docs/red_team.md), [CI](.github/workflows/ci.yml) |
 | 5 | Maliyet ölçümü | **Kısmi.** Tek canlı aramadan istek başına ve aylık önbellekli/önbelleksiz tahmin hesaplandı. Model kademesi ve çıktı sınırı karşılaştırması ile ayrı hesaplama betiği açık. | [Maliyet tablosu](README.md#maliyet), [canlı token ölçümü](eval/reports/20261225T115124183467Z_live.json) |
 | 6 | Güvenlik ve yönetişim | **Büyük ölçüde karşılanıyor.** Ön AI Act risk değerlendirmesi, KVKK notu, yetki sınırları ve insan onayı belgeli. Omnibus sonrası ilgili uygulama tarihleri belgede ayrıca yazılmadı. | [Model kartı](docs/model_karti.md), [kullanım senaryosu](docs/kullanim_senaryosu.md), [yönetişim](README.md#güvenlik-ve-yönetişim) |
