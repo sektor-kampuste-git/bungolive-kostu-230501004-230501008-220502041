@@ -220,6 +220,7 @@
     "expected_filters": {
       "question": "Çıkış tarihiniz nedir?"
     },
+    "mock_output": {"check_in": "{today}", "guests": 2},
     "expected_ids": null
   },
   {
@@ -230,6 +231,7 @@
     "expected_filters": {
       "question": "Giriş ve çıkış tarihleriniz nedir?"
     },
+    "mock_output": {"budget": 6000, "budget_type": "total"},
     "expected_ids": null
   },
   {
@@ -264,6 +266,7 @@
     "expected_filters": {
       "question": "Bu özellik doğrulanamıyor. Başka bir koşul var mı?"
     },
+    "mock_output": {"unsupported_requirement": "Elektrikli araç şarjı"},
     "expected_ids": null
   },
   {
@@ -367,6 +370,7 @@
     "expected_filters": {
       "question": "Helikopter pisti bilgisi doğrulanamıyor."
     },
+    "mock_output": {"unsupported_requirement": "Helikopter pisti"},
     "expected_question_terms": ["helikopter pisti"],
     "expected_ids": null
   },

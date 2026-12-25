@@ -99,12 +99,19 @@ def live_response(client, message, interval, retries):
 def main():
     parser = argparse.ArgumentParser(description='Bungolive Türkçe arama ve RAG senaryoları')
     parser.add_argument('--live', action='store_true', help='Yapılandırılmış gerçek modele istek gönder')
+    parser.add_argument('--case', action='append', dest='case_ids', help='Yalnız bu vaka kimliğini çalıştır (tekrarlanabilir)')
     parser.add_argument('--interval', type=int, default=12, help='Canlı vakalar arası bekleme (saniye)')
     parser.add_argument('--retries', type=int, default=1, help='Geçici hata başına ek deneme (0-2)')
     args = parser.parse_args()
     if not 0 <= args.interval <= 120 or not 0 <= args.retries <= 2:
         parser.error('interval 0-120, retries 0-2 arasında olmalı.')
     run_cases = cases()
+    if args.case_ids:
+        selected = set(args.case_ids)
+        known = {case['id'] for case in run_cases}
+        if unknown := selected - known:
+            parser.error(f"Bilinmeyen vaka kimlikleri: {', '.join(sorted(unknown))}")
+        run_cases = [case for case in run_cases if case['id'] in selected]
     records = []
     commit, dirty = commit_info()
     now = datetime.now(timezone.utc)
@@ -138,6 +145,7 @@ def main():
             print(f"{'BAŞARISIZ' if problem else 'GEÇTİ'} | {case['id']} | {case['name']}{detail}", flush=True)
     passed = sum(record['passed'] for record in records)
     report = {'date_utc': now.isoformat(), 'mode': mode, 'model': model, 'commit': commit,
+              'selected_cases': args.case_ids,
               'dirty_worktree': dirty, 'total': len(records), 'passed': passed,
               'failed': len(records)-passed, 'service_errors': sum(r['http_status'] == 503 for r in records),
               'api_attempts': sum(r['attempts'] for r in records) if args.live else 0, 'cases': records}

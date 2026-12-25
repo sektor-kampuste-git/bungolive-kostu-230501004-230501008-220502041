@@ -17,7 +17,7 @@ class SearchFields(BaseModel):
     check_out: ISO_DATE | None = None
     budget: int | None = Field(default=None, ge=1, le=10_000_000)
     budget_type: Literal["nightly", "total"] | None = None
-    question: str | None = Field(default=None, max_length=400)
+    unsupported_requirement: str | None = Field(default=None, max_length=120)
 
 
 SearchOutput = create_model(

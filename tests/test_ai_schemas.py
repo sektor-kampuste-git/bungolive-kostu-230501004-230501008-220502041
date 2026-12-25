@@ -3,10 +3,17 @@ import unittest
 from pydantic import ValidationError
 
 from ai_schemas import GroundedRecommendation, SearchOutput
-from ai_search import response_settings
+from ai_search import explicit_filters, response_settings
 
 
 class AiSchemaTests(unittest.TestCase):
+    def test_explicit_search_facts_preserve_declared_group_and_typed_budget(self):
+        self.assertEqual(
+            explicit_filters("Yedi kişiyiz, gecelik en çok 9.500 TL. Manzara tercihtir."),
+            {"guests": 7, "budget": 9500, "budget_type": "nightly"},
+        )
+        self.assertEqual(explicit_filters("İki kişilik bir yer. Bütçe 9500 TL."), {})
+
     def test_groq_strict_schema_requires_nullable_fields_and_excludes_unknown_fields(self):
         settings = response_settings("https://api.groq.com/openai/v1", "openai/gpt-oss-20b")
         output = settings["response_format"]["json_schema"]
