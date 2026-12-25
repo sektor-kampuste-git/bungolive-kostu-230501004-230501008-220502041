@@ -23,6 +23,6 @@
 
 ## Demo videosu
 
-[2 dakika 19 saniyelik demo videosunu aç](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4).
+[2 dakika 8 saniyelik demo videosunu aç](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4).
 
 Kayıtta yalnız demo hesaplarını ve sentetik ilan verisini göster. Parola ve API anahtarı girişlerini kayıt dışında yap.
