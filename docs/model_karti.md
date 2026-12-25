@@ -6,7 +6,7 @@
 
 ## Amaç ve veri
 
-Model arama metninden kişi sayısını, tarihleri, bütçeyi ve zorunlu olanakları çıkarır. Arama metni model sağlayıcısına gönderilir. Model çağrısı hesap bilgilerini, rezervasyon kayıtlarını, ilan koleksiyonunu veya sağlayıcı anahtarını model girdisine eklemez. Kullanıcı arama kutusuna kişisel bilgi yazmamalıdır. Demo dört sentetik ilan, temsili görseller ve sentetik takvim kayıtlarıyla başlar.
+Model arama metninden kişi sayısını, tarihleri, bütçeyi ve zorunlu olanakları çıkarır. Arama metni model sağlayıcısına gönderilir. Model çağrısı hesap bilgilerini, rezervasyon kayıtlarını, ilan koleksiyonunu veya sağlayıcı anahtarını model girdisine eklemez. Kullanıcı arama kutusuna kişisel bilgi yazmamalıdır. Demo 20 sentetik ilan, temsili görseller ve sentetik takvim kayıtlarıyla başlar.
 
 ## Karar ve kaynaklar
 

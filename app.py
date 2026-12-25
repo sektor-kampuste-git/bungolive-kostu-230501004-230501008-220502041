@@ -1,4 +1,5 @@
 import os
+import mimetypes
 from contextlib import closing
 from datetime import date, timedelta
 from pathlib import Path
@@ -22,7 +23,8 @@ from stay_reviews import has_unread_review_replies, reviews_for
 from search import find_listings
 
 
-def create_app(database_path=None):
+def create_app(database_path=None, demo_limit=None):
+    mimetypes.add_type("image/webp", ".webp")
     load_dotenv()
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 4096
@@ -35,7 +37,7 @@ def create_app(database_path=None):
     if database_path is None and database_url and not is_postgres(database_url):
         raise RuntimeError("BUNGOLIVE_DATABASE_URL için PostgreSQL bağlantı adresi gerekli.")
     database = database_path or database_url or Path(app.instance_path) / "bungolive.sqlite3"
-    initialize(database)
+    initialize(database, demo_limit=demo_limit)
     register_operator_panel(app, database)
     register_guest_accounts(app, database)
 

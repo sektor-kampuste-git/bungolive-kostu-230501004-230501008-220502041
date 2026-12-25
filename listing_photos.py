@@ -16,7 +16,7 @@ def gallery_override(connection, listing_id):
 
 
 def demo_photo_files(listing_id, source):
-    if source != "Sentetik demo verisi" or listing_id not in (1, 2, 3, 4):
+    if source != "Sentetik demo verisi" or listing_id not in range(1, 21):
         return []
     return [f"images/cabin-{listing_id}{suffix}.webp" for suffix in ("", "-interior")]
 

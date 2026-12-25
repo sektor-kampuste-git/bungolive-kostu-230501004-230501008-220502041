@@ -20,7 +20,7 @@ python -m venv .venv
 ```
 
 Tarayıcıda [http://127.0.0.1:5000](http://127.0.0.1:5000) adresini aç.
-İlk açılışta `instance/bungolive.sqlite3` dosyasına dört sentetik ilan ve ilan başına 180 günlük fiyat ve müsaitlik kaydı eklenir. Yerel demo için bir bulut hesabı, PostgreSQL sunucusu veya API anahtarı gerekmez. SQLite kullanmak için `BUNGOLIVE_DATABASE_URL` değerini boş bırak.
+İlk açılışta `instance/bungolive.sqlite3` dosyasına 20 sentetik ilan ve ilan başına 181 günlük fiyat ve müsaitlik kaydı eklenir. Yerel demo için bir bulut hesabı, PostgreSQL sunucusu veya API anahtarı gerekmez. SQLite kullanmak için `BUNGOLIVE_DATABASE_URL` değerini boş bırak.
 Tarihli aramada çıkış günü hariç tutulur ve toplam fiyata kayıtlı temizlik ücreti eklenir.
 Gecelik bütçe, tarihli aramada kalınan her geceye uygulanır. Tarihsiz aramada ilanın gecelik fiyatı kullanılır.
 Misafirler iki veya üç ilanın kapasitesini, fiyatını, temizlik ücretini, olanaklarını ve veri kaynağını karşılaştırabilir. Karşılaştırma penceresinde yalnızca farkları göstermek de mümkün.
@@ -170,9 +170,9 @@ Yapay zekâ, serbest Türkçe ifadeleri yapılandırılmış tercihlere dönüş
 
 ### Veri Kaynağı
 
-Pilot hedefi, işletmelerden izinle alınmış **15–25 gerçek ilan**dır; bu sayıya ulaşıldığı henüz doğrulanmamıştır. Fotoğraflar ve metinler izin/lisans kontrolünden sonra kullanılacaktır. Haricî platformlardan izinsiz ilan veya yorum kopyalanmayacaktır.
+Prototip, altı farklı bölgede bulunan **20 sentetik bungalov ilanı** ile çalışır. İlan adları, fiyatlar, olanaklar ve müsaitlik kayıtları demo amaçlıdır.
 
-Veri elde edilemezse açıkça **“demo/sentetik ilan”** etiketli veriyle prototip hazırlanabilir; bu veri gerçek işletmeymiş gibi sunulmaz. Dersin gerçek/anonim veri beklentisini karşılamak için izinli gerçek ilanlar ve anonimleştirilmiş gerçek kullanıcı arama senaryoları hedeflenecektir. Yalnızca sentetik veriyle teslim seçeneği hocanın kapsam onayına bağlıdır.
+Demo verileri gerçek işletme kayıtları olarak sunulmaz. Temsili görseller birden fazla ilanda kullanılabilir. Gerçek veya anonim veri gereksinimi açısından sentetik veriyle teslim seçeneği ders sorumlusunun onayına bağlıdır.
 
 Her ilanda kaynak kimliği, veri sağlayan işletme, son güncelleme tarihi ve alan bazında bilinmeyen değerler korunacaktır. “Bilinmiyor”, “yok” olarak yorumlanmayacaktır.
 
@@ -316,7 +316,7 @@ README.md
 
 ### Eval Planı
 
-En az **30 vaka**, bunların en az **5'i zorlayıcı/adversarial** olacaktır. Gerçek ilan kayıtlarıyla temellendirilmiş, izinli ve anonim kullanıcı arama örnekleri kullanılacaktır. Beklenen filtreler, aday ilanlar ve kaynaklar elle kontrol edilecektir. Sentetik saldırılar ayrıca işaretlenecektir.
+Regresyon eval veri seti **30 senaryo** içerir; bunların 5'i zorlayıcı/adversarial senaryodur. Tekrarlanabilirlik için mevcut eval senaryoları dört sentetik ilandan oluşan sabit veri setinde çalıştırılır. Uygulamanın normal kataloğu 20 sentetik ilan içerir.
 
 | Vaka grubu | İlk hedef sayı | Örnek |
 |---|---:|---|

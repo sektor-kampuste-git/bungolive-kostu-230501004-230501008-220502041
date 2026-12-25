@@ -6,7 +6,7 @@
 
 ## Değerlendirici için
 
-1. Ortak repoda `main` dalını aç ve [README’deki yerel kurulumu](README.md#yerel-prototipi-çalıştırma) izle. Kurulum Python 3.13 ile sınandı. Uygulama ilk açılışta dört sentetik ilanı ve fiyat takvimlerini SQLite’a ekler.
+1. Ortak repoda `main` dalını aç ve [README’deki yerel kurulumu](README.md#yerel-prototipi-çalıştırma) izle. Kurulum Python 3.13 ile sınandı. Uygulama ilk açılışta 20 sentetik ilanı ve fiyat takvimlerini SQLite’a ekler.
 2. [Kullanım senaryosunda](docs/kullanim_senaryosu.md) misafir, işletmeci ve yönetici akışını izle. Standart filtreler ve demo rezervasyon için harici hesap gerekmez. Türkçe AI araması için README’deki sağlayıcı ayarlarını kullan.
 3. [Model kartında](docs/model_karti.md) verinin kapsamını, önerilerin kaynağını ve model sınırlarını incele. [Güvenlik kontrollerinde](docs/red_team.md) doğrulanan davranışlar ve açık kalan kontroller yer alır.
 4. [CI ve yerel test sonuçlarını](README.md#ci-ve-yerel-test-sonuçları) ve [eval raporlarını](eval/reports) incele. GitHub Actions organizasyon kotası nedeniyle değerlendirici yerel sonuçlara bakabilir.

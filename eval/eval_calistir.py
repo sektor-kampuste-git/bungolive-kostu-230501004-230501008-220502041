@@ -116,7 +116,7 @@ def main():
     commit, dirty = commit_info()
     now = datetime.now(timezone.utc)
     with TemporaryDirectory() as directory:
-        app = create_app(Path(directory) / 'eval.sqlite3')
+        app = create_app(Path(directory) / 'eval.sqlite3', demo_limit=4)
         client = app.test_client()
         if args.live and not ai_search.enabled():
             parser.exit(2, 'Canlı kontrol için üç LLM ayarı da gerekli.\n')
