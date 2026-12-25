@@ -2,12 +2,13 @@ import os
 import mimetypes
 from contextlib import closing
 from datetime import date, timedelta
+from logging import INFO
 from pathlib import Path
 from secrets import token_urlsafe
 from uuid import uuid4
 
 from dotenv import load_dotenv
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, after_this_request, jsonify, redirect, render_template, request, session, url_for
 
 import ai_search
 import reservations
@@ -27,10 +28,13 @@ def create_app(database_path=None, demo_limit=None):
     mimetypes.add_type("image/webp", ".webp")
     load_dotenv()
     app = Flask(__name__)
+    on_render = os.getenv("RENDER") == "true"
+    if on_render:
+        app.logger.setLevel(INFO)
     app.config["MAX_CONTENT_LENGTH"] = 4096
     app.config.update(
         SECRET_KEY=os.getenv("BUNGOLIVE_SESSION_KEY") or token_urlsafe(32),
-        SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true",
+        SESSION_COOKIE_SECURE=on_render,
         SESSION_COOKIE_SAMESITE="Lax",
     )
     database_url = os.getenv("BUNGOLIVE_DATABASE_URL")
@@ -197,10 +201,23 @@ def create_app(database_path=None, demo_limit=None):
         message = payload.get("message") if isinstance(payload, dict) else None
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 800:
             return jsonify(error="1–800 karakter arasında bir konaklama isteği yaz."), 400
+        record_usage = app.config.get("LLM_USAGE_RECORDER")
+        if on_render and record_usage is None:
+            def record_usage(usage):
+                request_id = uuid4().hex
+                app.logger.info(
+                    "ai_usage request_id=%s prompt_tokens=%d completion_tokens=%d cached_prompt_tokens=%s",
+                    request_id, usage["prompt_tokens"], usage["completion_tokens"],
+                    usage.get("cached_prompt_tokens"),
+                )
+
+                @after_this_request
+                def add_request_id(response):
+                    response.headers["X-Bungolive-Request-Id"] = request_id
+                    return response
+
         try:
-            filters, question = ai_search.extract_filters(
-                message.strip(), record_usage=app.config.get("LLM_USAGE_RECORDER"),
-            )
+            filters, question = ai_search.extract_filters(message.strip(), record_usage=record_usage)
             if question:
                 return jsonify(question=question)
             return jsonify(filters=filters, listings=rag.recommend(message.strip(), results(filters)))
