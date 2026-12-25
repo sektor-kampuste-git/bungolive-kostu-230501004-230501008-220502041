@@ -352,6 +352,8 @@ Varsayılan koşu taklit model yanıtlarıyla uygulama ve kaynak kontrollerini �
 
 Ara koşuda toplam veya belirsiz bütçenin türü boş bırakıldı (E18, E19) ve elektrikli araç şarjı otoparkla karıştırıldı (E21). Son düzenlemede doğal dilde açıkça belirtilen grup sayısı ve türü belli fiyat sınırı uygulamada korunuyor. Eksik tarih veya bütçe türü için uygulama açıklama istiyor. Model desteklenmeyen zorunlu olanağı ayrı bir alanda bildiriyor. Açıkça belirtilen tek zorunlu olanağın adı çevrilmişse uygulama kullanıcının ifadesini kullanıyor.
 
+25 Aralık 2026 tarihinde `c067cc6` commit’iyle başlatılan 30 vakalık canlı koşu, Groq’nun 100 istekli günlük kotası kalan vakaları çalıştırmaya yetmediği için durduruldu. E01 ve E02 canlı koşuda geçti. Ayrı E03 kontrolünde beklenen kişi sayısı çıkarıldı. Bu denemeden tam set geçme oranı üretilmedi.
+
 | Metrik | Değer | Nasıl ölçülecek? |
 |---|---|---|
 | Eval geçme oranı | Çevrimdışı 30/30. Canlı başlangıç 22/30, ardından hedefli koşu 14/15. Türkçe olanak adı düzeltmesinden sonra E21 ve E28 tekrarında 2/2. Son kodla canlı doğrulama hedefli yapıldı. | [Çevrimdışı rapor](eval/reports/20261225T113514209695Z_offline_mock.json), [Başlangıç canlı koşusu](eval/reports/20261224T205154047627Z_live.json), [15 vakalık canlı koşu](eval/reports/20261225T113128744772Z_live.json), [Son iki vakanın canlı tekrarı](eval/reports/20261225T113516442328Z_live.json) |
