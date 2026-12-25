@@ -5,7 +5,7 @@
 **Ders:** Bulut Bilişim ve Yapay Zeka Teknolojileri
 **Ekip:** 230501004 Sudenaz Gündoğdu, 230501008 Beyza Bayrak, 220502041 Gürel Bilgin
 
-**Teslim biçimi:** Yerel uygulama · [**Demo videosu (1 dk 53 sn)**](output/demo/Bungolive-Yerel-Demo.mp4) · **Canlı demo:** Askıda
+**Teslim biçimi:** Yerel uygulama · [**Demo videosu (2 dk 19 sn)**](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4) · **Canlı demo:** Askıda
 
 [Teslim dosyası](TESLIM.md) · [Teslim PDF’i](output/pdf/Bungolive-Teslim-Raporu.pdf) · [Kullanım senaryosu](docs/kullanim_senaryosu.md) · [Model kartı](docs/model_karti.md) · [Canlı test devir notu](docs/canli_test_devri.md)
 

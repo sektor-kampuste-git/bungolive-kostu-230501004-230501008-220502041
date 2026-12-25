@@ -21,16 +21,8 @@
 - Fiyat veya müsaitlik değişirse sunucu eski koşullarla talebi kabul etmez. Misafir güncel şartları inceler.
 - Kabul edilmiş talep için iptal, karşı taraf onayından sonra tamamlanır. Takvim açılmadan önce başka rezervasyon çakışması denetlenir.
 
-## Demo videosu akışı
+## Demo videosu
 
-[1 dakika 53 saniyelik yerel demo](../output/demo/Bungolive-Yerel-Demo.mp4), uygulamanın gerçek ekranlarından ve Türkçe açıklamalardan oluşur. AI sahnesi çevrimdışı örnek yanıtla çekildi.
-
-| Süre | Gösterilecek ekran |
-|---|---|
-| 00:00–00:12 | Yerel keşif ekranı ve temsili ilanlar |
-| 00:12–00:41 | Türkçe arama, sonuç kartındaki kaynak ve ilan ayrıntıları |
-| 00:41–01:11 | Tarihli toplam fiyat ve misafirin gönderdiği talep |
-| 01:11–01:39 | İşletmeci paneli ve talebin kabulü |
-| 01:39–01:53 | Yeni ilanın yönetici incelemesi |
+[2 dakika 19 saniyelik demo videosunu aç](https://github.com/sektor-kampuste-git/bungolive-kostu-230501004-230501008-220502041/raw/refs/heads/main/output/demo/Bungolive-Yerel-Demo.mp4).
 
 Kayıtta yalnız demo hesaplarını ve sentetik ilan verisini göster. Parola ve API anahtarı girişlerini kayıt dışında yap.
